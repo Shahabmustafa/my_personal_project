@@ -199,8 +199,9 @@ class _BranchStockReturnScreenState
                                   ),
                                 ),
                               );
-                              if (context.mounted)
+                              if (context.mounted) {
                                 ref.invalidate(sentStockReturnsProvider);
+                              }
                             },
                           ),
                         ),
@@ -266,8 +267,9 @@ class _BranchStockReturnScreenState
                             ),
                           ),
                         );
-                        if (context.mounted)
+                        if (context.mounted) {
                           ref.invalidate(sentStockReturnsProvider);
+                        }
                       },
                     ),
                   ],

@@ -959,8 +959,9 @@ class _ManagerWarningBanner extends ConsumerWidget {
     final managerAsync = ref.watch(branchManagerProvider);
     final manager = managerAsync.value;
 
-    if (!managerAsync.hasValue || manager != null)
+    if (!managerAsync.hasValue || manager != null) {
       return const SizedBox.shrink();
+    }
 
     const fg = Color(0xFFC62828);
 

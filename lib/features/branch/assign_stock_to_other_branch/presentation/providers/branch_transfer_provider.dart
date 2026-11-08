@@ -200,8 +200,9 @@ class BranchTransferNotifier extends StateNotifier<BranchTransferState> {
 
   Future<String?> saveTransfer({String? notes}) async {
     if (state.cartItems.isEmpty) return 'Cart is empty';
-    if (state.destinationBranch == null)
+    if (state.destinationBranch == null) {
       return 'Please select a destination branch';
+    }
 
     state = state.copyWith(isSaving: true, clearError: true);
     try {

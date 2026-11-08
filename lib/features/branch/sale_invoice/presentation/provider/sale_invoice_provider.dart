@@ -677,8 +677,9 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
       return 'Select a bank account for card sale';
     }
     if (state.paymentType == 'cash_card') {
-      if (state.bankEntry == null)
+      if (state.bankEntry == null) {
         return 'Select a bank account for the card portion';
+      }
       if (state.cashAmount <= 0 || state.cashAmount >= state.totalAmount) {
         return 'Enter a cash amount between 0 and the net amount';
       }
@@ -766,8 +767,9 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
           }
           return null;
         } catch (e2) {
-          if (mounted)
+          if (mounted) {
             state = state.copyWith(isSaving: false, error: e2.toString());
+          }
           return e2.toString();
         }
       }

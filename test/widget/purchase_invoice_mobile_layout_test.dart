@@ -12,7 +12,7 @@ import 'package:safishoe_app/features/warehouse/purchase_invoice/presentation/sc
 
 class _FakeNotifier extends StateNotifier<PurchaseInvoiceState>
     implements PurchaseInvoiceNotifier {
-  _FakeNotifier(PurchaseInvoiceState s) : super(s);
+  _FakeNotifier(super.s);
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }

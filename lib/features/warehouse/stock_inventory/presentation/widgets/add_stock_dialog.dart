@@ -14,10 +14,10 @@ import 'package:safishoe_app/core/utils/error_text.dart';
 // ── Per-size entry model ──────────────────────────────────────────────────
 class _SizeQtyEntry {
   StockLookupItem? size;
-  int quantity;
+  int quantity = 1;
   final TextEditingController qtyCtrl;
 
-  _SizeQtyEntry({this.size, this.quantity = 1})
+  _SizeQtyEntry()
       : qtyCtrl = TextEditingController(text: '1');
 
   void dispose() => qtyCtrl.dispose();
@@ -102,7 +102,9 @@ class _AddStockDialogState extends ConsumerState<AddStockDialog> {
         _sizesError != null ||
         _colorsError != null ||
         _categoriesError != null ||
-        _typesError != null) ok = false;
+        _typesError != null) {
+      ok = false;
+    }
 
     return ok;
   }

@@ -136,14 +136,18 @@ class _CartRowState extends ConsumerState<_CartRow> {
   @override
   void didUpdateWidget(_CartRow old) {
     super.didUpdateWidget(old);
-    if (old.item.salePrice != widget.item.salePrice)
+    if (old.item.salePrice != widget.item.salePrice) {
       _priceCtrl.text = widget.item.salePrice.toStringAsFixed(0);
-    if (old.item.purchasePrice != widget.item.purchasePrice)
+    }
+    if (old.item.purchasePrice != widget.item.purchasePrice) {
       _ppCtrl.text = widget.item.purchasePrice.toStringAsFixed(0);
-    if (old.item.discountPct != widget.item.discountPct)
+    }
+    if (old.item.discountPct != widget.item.discountPct) {
       _discCtrl.text = widget.item.discountPct.toStringAsFixed(0);
-    if (old.item.quantity != widget.item.quantity)
+    }
+    if (old.item.quantity != widget.item.quantity) {
       _qtyCtrl.text = widget.item.quantity.toString();
+    }
   }
 
   @override
@@ -191,8 +195,9 @@ class _CartRowState extends ConsumerState<_CartRow> {
               controller: _priceCtrl,
               onCommit: (v) {
                 final p = double.tryParse(v);
-                if (p != null && p >= 0)
+                if (p != null && p >= 0) {
                   notifier.updateItemSalePrice(item.stockId, p);
+                }
               },
             ),
           ),
@@ -205,8 +210,9 @@ class _CartRowState extends ConsumerState<_CartRow> {
               textColor: Colors.purple.shade600,
               onCommit: (v) {
                 final p = double.tryParse(v);
-                if (p != null && p >= 0)
+                if (p != null && p >= 0) {
                   notifier.updateItemPurchasePrice(item.stockId, p);
+                }
               },
             ),
           ),
@@ -219,8 +225,9 @@ class _CartRowState extends ConsumerState<_CartRow> {
               suffix: '%',
               onCommit: (v) {
                 final d = double.tryParse(v);
-                if (d != null && d >= 0 && d <= 100)
+                if (d != null && d >= 0 && d <= 100) {
                   notifier.updateItemDiscount(item.stockId, d);
+                }
               },
             ),
           ),

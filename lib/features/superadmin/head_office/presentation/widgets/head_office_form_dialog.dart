@@ -65,7 +65,7 @@ class _HeadOfficeFormDialogState extends State<HeadOfficeFormDialog> {
                   keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _status,
+                initialValue: _status,
                 decoration: _decor('Status'),
                 items: const [
                   DropdownMenuItem(value: 'active', child: Text('Active')),

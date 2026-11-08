@@ -147,7 +147,8 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
             : null;
 
     return DropdownButtonFormField<BankHeadModel>(
-      value: selected,
+      key: ValueKey(selected?.id),
+      initialValue: selected,
       isExpanded: true,
       decoration: _decor('Bank *', AppIcons.accountBalanceOutlined),
       items: banks
@@ -168,7 +169,8 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
         .where((b) => b.isActive)
         .toList();
     return DropdownButtonFormField<String>(
-      value: branches.any((b) => b.id == _selectedBranchId)
+      key: ValueKey(_selectedBranchId),
+      initialValue: branches.any((b) => b.id == _selectedBranchId)
           ? _selectedBranchId
           : null,
       isExpanded: true,

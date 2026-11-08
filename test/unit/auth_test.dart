@@ -64,15 +64,13 @@ void main() {
       expect(c.read(authProvider).isAuthenticated, isFalse);
     });
 
-    test('[BUG-L1] network error message must stay readable (Exception: stripping)', () async {
+    test('[BUG-L1] network error shows a friendly offline message', () async {
       when(() => repo.login(email: any(named: 'email'), password: any(named: 'password')))
           .thenThrow(Exception('SocketException: Failed host lookup'));
       final c = make();
       await c.read(authProvider.notifier).login('a@b.c', 'x');
       expect(c.read(authProvider).user, isNull);
-      expect(c.read(authProvider).errorMessage, contains('Failed host lookup'));
-      // replaceAll('Exception: ','') also eats the tail of 'SocketException: '
-      expect(c.read(authProvider).errorMessage, contains('SocketException'));
+      expect(c.read(authProvider).errorMessage, contains('No internet connection'));
     });
   });
 

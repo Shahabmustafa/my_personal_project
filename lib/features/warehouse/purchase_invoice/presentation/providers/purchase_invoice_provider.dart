@@ -180,10 +180,9 @@ class PurchaseInvoiceState {
 }
 
 class PurchaseInvoiceNotifier extends StateNotifier<PurchaseInvoiceState> {
-  final PurchaseInvoiceRepository _repo;
   final String _warehouseId;
 
-  PurchaseInvoiceNotifier(this._repo, this._warehouseId)
+  PurchaseInvoiceNotifier(this._warehouseId)
       : super(const PurchaseInvoiceState()) {
     _loadInvoiceNumber();
   }
@@ -396,7 +395,6 @@ final purchaseInvoiceProvider =
 StateNotifierProvider<PurchaseInvoiceNotifier, PurchaseInvoiceState>(
         (ref) {
       return PurchaseInvoiceNotifier(
-        ref.read(purchaseInvoiceRepositoryProvider),
         ref.watch(currentWarehouseIdProvider),
       );
     });

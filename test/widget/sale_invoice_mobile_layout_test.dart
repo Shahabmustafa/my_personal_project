@@ -11,7 +11,7 @@ import 'package:safishoe_app/features/branch/sale_invoice/presentation/screens/s
 
 class _FakeNotifier extends StateNotifier<SaleInvoiceState>
     implements SaleInvoiceNotifier {
-  _FakeNotifier(SaleInvoiceState s) : super(s);
+  _FakeNotifier(super.s);
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -113,7 +113,7 @@ void main() {
         await t.pumpWidget(_app(size, type));
         await t.pump(const Duration(milliseconds: 200));
         expect(t.takeException(), isNull);
-        expect(find.text('Invoice Number :'), findsWidgets);
+        expect(find.text('Invoice Number'), findsWidgets);
       });
     }
   }

@@ -358,7 +358,10 @@ class _TierFormDialogState extends ConsumerState<_TierFormDialog> {
               },
             ),
             const SizedBox(height: 14),
-            Row(
+            RadioGroup<DiscountTierType>(
+              groupValue: _type,
+              onChanged: (v) => setState(() => _type = v!),
+              child: Row(
               children: [
                 Expanded(
                   child: RadioListTile<DiscountTierType>(
@@ -366,8 +369,6 @@ class _TierFormDialogState extends ConsumerState<_TierFormDialog> {
                     dense: true,
                     title: const Text('Flat (Rs.)'),
                     value: DiscountTierType.flat,
-                    groupValue: _type,
-                    onChanged: (v) => setState(() => _type = v!),
                   ),
                 ),
                 Expanded(
@@ -376,11 +377,10 @@ class _TierFormDialogState extends ConsumerState<_TierFormDialog> {
                     dense: true,
                     title: const Text('Percent (%)'),
                     value: DiscountTierType.percent,
-                    groupValue: _type,
-                    onChanged: (v) => setState(() => _type = v!),
                   ),
                 ),
               ],
+              ),
             ),
             const SizedBox(height: 8),
             TextFormField(cursorHeight: 16, 

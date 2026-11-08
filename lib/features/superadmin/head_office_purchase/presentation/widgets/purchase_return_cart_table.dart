@@ -129,10 +129,12 @@ class _ReturnCartRowState extends ConsumerState<_ReturnCartRow> {
   @override
   void didUpdateWidget(_ReturnCartRow old) {
     super.didUpdateWidget(old);
-    if (old.item.purchasePrice != widget.item.purchasePrice)
+    if (old.item.purchasePrice != widget.item.purchasePrice) {
       _ppCtrl.text = widget.item.purchasePrice.toStringAsFixed(0);
-    if (old.item.quantity != widget.item.quantity)
+    }
+    if (old.item.quantity != widget.item.quantity) {
       _qtyCtrl.text = widget.item.quantity.toString();
+    }
   }
 
   @override
@@ -173,8 +175,9 @@ class _ReturnCartRowState extends ConsumerState<_ReturnCartRow> {
               textColor: Colors.purple.shade600,
               onCommit: (v) {
                 final p = double.tryParse(v);
-                if (p != null && p >= 0)
+                if (p != null && p >= 0) {
                   notifier.updateItemPurchasePrice(item.stockId, p);
+                }
               },
             ),
           ),

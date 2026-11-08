@@ -246,9 +246,9 @@ void main() {
         B1g1OfferModel(id: 'o', name: 'o', productIds: ['p1'])
       ]);
       final n = await notifier(c);
-      n.addCartItem(stock('1', price: 1000));
+      // free pair is no longer auto-added: cashier adds both units
+      n.addCartItem(stock('1', price: 1000), quantity: 2);
       final s = c.read(saleInvoiceProvider);
-      // second (free) unit is auto added
       expect(s.totalQuantity, 2);
       expect(s.totalAmount, 1000);
       expect(s.b1g1Discount, 1000);
@@ -259,7 +259,7 @@ void main() {
         B1g1OfferModel(id: 'o', name: 'o', productIds: ['p1'])
       ]);
       final n = await notifier(c);
-      n.addCartItem(stock('1', price: 1000));
+      n.addCartItem(stock('1', price: 1000), quantity: 2);
       n.setBranchDiscountPct(10);
       expect(c.read(saleInvoiceProvider).invoiceDiscount, 0);
     });
@@ -588,7 +588,7 @@ void main() {
       stubSave(error: Exception('SocketException: Failed host lookup'));
       final (c, n) = await ready();
       final err = await n.saveInvoice();
-      expect(err, contains('SocketException'));
+      expect(err, contains('No internet connection'));
       final s = c.read(saleInvoiceProvider);
       expect(s.isSaving, isFalse);
       expect(s.cartItems, isNotEmpty);

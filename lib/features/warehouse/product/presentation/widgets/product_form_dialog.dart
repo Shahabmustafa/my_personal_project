@@ -259,10 +259,12 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
                   ],
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty)
+                    if (v == null || v.trim().isEmpty) {
                       return 'Sale price is required';
-                    if (double.tryParse(v.trim()) == null)
+                    }
+                    if (double.tryParse(v.trim()) == null) {
                       return 'Enter a valid amount';
+                    }
                     return null;
                   },
                 ),
@@ -278,10 +280,12 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
                   ],
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty)
+                    if (v == null || v.trim().isEmpty) {
                       return 'Purchase price is required';
-                    if (double.tryParse(v.trim()) == null)
+                    }
+                    if (double.tryParse(v.trim()) == null) {
                       return 'Enter a valid amount';
+                    }
                     return null;
                   },
                 ),

@@ -68,7 +68,8 @@ class UserCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: user.role,
+                    key: ValueKey('role_${user.id}_${user.role}'),
+                    initialValue: user.role,
                     decoration: _inputDecor('Role'),
                     isDense: true,
                     items: roles

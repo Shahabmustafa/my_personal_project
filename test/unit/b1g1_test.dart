@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safishoe_app/features/superadmin/discount/data/model/b1g1_offer_model.dart';
 
-typedef _Line = ({
+typedef Line = ({
   double price,
   int quantity,
   String productId,
@@ -10,7 +10,7 @@ typedef _Line = ({
   String categoryId
 });
 
-_Line line(String p, double price, int qty) => (
+Line line(String p, double price, int qty) => (
       price: price,
       quantity: qty,
       productId: p,

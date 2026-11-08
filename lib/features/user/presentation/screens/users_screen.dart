@@ -236,7 +236,8 @@ class _DesktopTable extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             child: canEdit
                                 ? DropdownButtonFormField<String>(
-                              value: u.role,
+                              key: ValueKey('role_${u.id}_${u.role}'),
+                              initialValue: u.role,
                               isDense: true,
                               isExpanded: true,
                               decoration: InputDecoration(

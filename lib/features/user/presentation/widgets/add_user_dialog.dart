@@ -206,7 +206,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
 
                 // Role
                 DropdownButtonFormField<String>(
-                  value: _role,
+                  initialValue: _role,
                   decoration: _decor('Role *', AppIcons.badgeOutlined),
                   isExpanded: true,
                   items: _availableRoles
