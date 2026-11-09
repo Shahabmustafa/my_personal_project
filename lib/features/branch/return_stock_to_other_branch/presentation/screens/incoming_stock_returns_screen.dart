@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/min_width_scroll.dart';
@@ -382,7 +383,7 @@ class _ReturnsTable extends ConsumerWidget {
               ),
               const Divider(height: 1, color: Color(0xFFEEF0F6)),
               Expanded(
-                child: ListView.separated(
+                child: LoadMoreListView(
                   itemCount: rows.length,
                   separatorBuilder: (_, __) =>
                       const Divider(height: 1, color: Color(0xFFEEF0F6)),

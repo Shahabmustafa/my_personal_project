@@ -1,10 +1,10 @@
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
+import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:safishoe_app/core/widget/assign_filter_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../report/presentation/widgets/report_detail_panel.dart';
-import '../../../report/presentation/widgets/report_pagination_bar.dart';
 import '../../../report/presentation/widgets/report_summary_card.dart';
 import '../../../report/presentation/widgets/report_table_shell.dart';
 import '../../data/models/ho_assign_stock_model.dart';
@@ -36,7 +36,6 @@ class HoAssignStockListScreen extends ConsumerStatefulWidget {
 class _HoAssignStockListScreenState
     extends ConsumerState<HoAssignStockListScreen> {
   static const _accent = Color(0xFF1565C0);
-  static const _pageSize = 50;
 
   List<StatusFilterOption> _statusOptions = const [];
   String _filterStatus = 'all';
@@ -44,7 +43,7 @@ class _HoAssignStockListScreenState
   String? _filterFrom; // sending branch name (branch-to-branch only)
   DateTime? _startDate;
   DateTime? _endDate;
-  int _page = 1;
+  late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
   HoAssignStockModel? _selected;
 
   StateNotifierProvider<HoAssignListNotifier, HoAssignListState>
@@ -56,6 +55,12 @@ class _HoAssignStockListScreenState
 
   String _senderOf(HoAssignStockModel a) =>
       a.assignedByName ?? (widget.byBranch ? '—' : 'Head Office');
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -96,10 +101,7 @@ class _HoAssignStockListScreenState
 
     final filtered = _applyFilters(listState.assignments);
     final totalCount = filtered.length;
-    final totalPages = totalCount == 0 ? 1 : ((totalCount - 1) ~/ _pageSize) + 1;
-    final page = _page.clamp(1, totalPages);
-    final pageRows =
-        filtered.skip((page - 1) * _pageSize).take(_pageSize).toList();
+    final pageRows = _pager.take(filtered);
 
     final totalPairs = filtered.fold<int>(0, (s, a) => s + a.totalPairs);
     final totalValue = filtered.fold<double>(0, (s, a) => s + a.totalValue);
@@ -129,7 +131,7 @@ class _HoAssignStockListScreenState
             onPressed: () => setState(() {
               _startDate = null;
               _endDate = null;
-              _page = 1;
+              _pager.reset();
             }),
             icon: const AppIcon(AppIcons.clear, size: 16),
             label: Text(_rangeLabel(_startDate, _endDate)),
@@ -167,7 +169,7 @@ class _HoAssignStockListScreenState
               }
               _startDate = r.from;
               _endDate = r.to;
-              _page = 1;
+              _pager.reset();
               _selected = null;
             });
           },
@@ -281,6 +283,8 @@ class _HoAssignStockListScreenState
                                   ),
                                 )
                               : ReportTableShell(
+ onLoadMore: () => _pager.loadMore(filtered.length),
+ isLoadingMore: _pager.isLoading,
                                   columns: const [
                                     DataColumn(label: Text('Assignment No')),
                                     DataColumn(label: Text('Assigned By')),
@@ -331,14 +335,6 @@ class _HoAssignStockListScreenState
                   ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          ReportPaginationBar(
-            page: page,
-            totalPages: totalPages,
-            totalCount: totalCount,
-            pageSize: _pageSize,
-            onPageChange: (p) => setState(() => _page = p),
           ),
         ],
       ),

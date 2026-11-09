@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
+import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../head_office_purchase/data/models/purchase_invoice_model.dart';
 import '../../../head_office_purchase/data/models/purchase_return_model.dart';
@@ -6,7 +8,6 @@ import '../../data/model/purchase_transaction_row.dart';
 import '../providers/purchase_summary_provider.dart';
 import '../widgets/report_date_filter_dialog.dart';
 import '../widgets/report_detail_panel.dart';
-import '../widgets/report_pagination_bar.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 
@@ -33,6 +34,18 @@ class _PurchaseSummaryReportScreenState
   static const _returnColor = Colors.red;
   static const _netColor = Color(0xFF3E63DD);
   static const _creditColor = Color(0xFFE08A00);
+
+  late final _pager = ClientPager(
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   PurchaseTransactionRow? _selectedRow;
   Widget? _selectedBody;
@@ -221,7 +234,9 @@ class _PurchaseSummaryReportScreenState
               : state.transactions.isEmpty
               ? const Center(child: Text('No transactions found'))
               : _MobileTransactionList(
-                  transactions: state.pageRows,
+                  transactions: _pager.take(state.transactions),
+                  onLoadMore: () => _pager.loadMore(state.transactions.length),
+                  isLoadingMore: _pager.isLoading,
                   loadingId: _loadingId,
                   rowColor: _rowColor,
                   fmtDateTime: _fmtDateTime,
@@ -234,8 +249,9 @@ class _PurchaseSummaryReportScreenState
                     ? const Center(child: CircularProgressIndicator())
                     : state.transactions.isEmpty
                     ? const Center(child: Text('No transactions found'))
-                    : SingleChildScrollView(
-                        child: ReportTableShell(
+                    : ReportTableShell(
+                          onLoadMore: () => _pager.loadMore(state.transactions.length),
+                          isLoadingMore: _pager.isLoading,
                           columns: const [
                             DataColumn(label: Text('#'), numeric: true),
                             DataColumn(label: Text('Type')),
@@ -246,16 +262,13 @@ class _PurchaseSummaryReportScreenState
                             DataColumn(label: Text('Amount'), numeric: true),
                             DataColumn(label: Text('Actions')),
                           ],
-                          rows: state.pageRows
+                          rows: _pager.take(state.transactions)
                               .asMap()
                               .entries
                               .map(
                                 (e) => (
                                   e.value,
-                                  (state.page - 1) *
-                                          PurchaseSummaryState.pageSize +
-                                      e.key +
-                                      1,
+                                  e.key + 1,
                                 ),
                               )
                               .map((entry) {
@@ -320,7 +333,6 @@ class _PurchaseSummaryReportScreenState
                               })
                               .toList(),
                         ),
-                      ),
               ),
               if (_selectedRow != null && _selectedBody != null)
                 ReportDetailOverlay(
@@ -352,16 +364,6 @@ class _PurchaseSummaryReportScreenState
             ),
           const SizedBox(height: 16),
           Expanded(child: content),
-          if (!state.isLoading && state.transactions.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ReportPaginationBar(
-              page: state.page,
-              totalPages: state.totalPages,
-              totalCount: state.transactions.length,
-              pageSize: PurchaseSummaryState.pageSize,
-              onPageChange: notifier.goToPage,
-            ),
-          ],
         ],
       ),
     );
@@ -574,8 +576,12 @@ class _MobileTransactionList extends StatelessWidget {
   final Color Function(PurchaseTransactionType) rowColor;
   final String Function(DateTime) fmtDateTime;
   final ValueChanged<PurchaseTransactionRow> onView;
+  final VoidCallback? onLoadMore;
+  final bool isLoadingMore;
 
   const _MobileTransactionList({
+    this.onLoadMore,
+    this.isLoadingMore = false,
     required this.transactions,
     required this.loadingId,
     required this.rowColor,
@@ -585,7 +591,9 @@ class _MobileTransactionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    return LoadMoreListView(
+      onLoadMore: onLoadMore,
+      isLoadingMore: isLoadingMore,
       padding: const EdgeInsets.only(bottom: 8),
       itemCount: transactions.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),

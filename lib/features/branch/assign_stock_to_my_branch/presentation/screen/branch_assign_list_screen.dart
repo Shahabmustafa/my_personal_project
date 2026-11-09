@@ -1,4 +1,6 @@
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
+import 'package:safishoe_app/core/pagination/client_pager.dart';
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/min_width_scroll.dart';
 
@@ -8,7 +10,6 @@ import '../../../../superadmin/branch/presentation/providers/branch_provider.dar
 import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import '../../../shared/current_branch_provider.dart';
 import '../../../../superadmin/report/presentation/widgets/report_detail_panel.dart';
-import '../../../../superadmin/report/presentation/widgets/report_pagination_bar.dart';
 import '../../../../superadmin/report/presentation/widgets/report_summary_card.dart';
 import '../provider/branch_assign_provider.dart';
 
@@ -34,13 +35,18 @@ class _BranchAssignListScreenState
   String? _filterSource; // assigned-by (branch / warehouse) id
   DateTime? _fromDate; // assigned-on range (inclusive)
   DateTime? _toDate;
-  static const _pageSize = 50;
-  int _page = 1;
+  late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
   static const _primary = Color(0xFF3E63DD);
 
   AssignStockModel? _selected; // list row (brief)
   AssignStockModel? _detail; // loaded detail (items with names)
   bool _loadingDetail = false;
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -72,7 +78,7 @@ class _BranchAssignListScreenState
       _filterSource = r.branch;
       _fromDate = r.from;
       _toDate = r.to;
-      _page = 1;
+      _pager.reset();
       _selected = null;
       _detail = null;
     });
@@ -180,11 +186,7 @@ class _BranchAssignListScreenState
       return a.status == _filterStatus;
     }).toList();
 
-    final totalPages =
-        filtered.isEmpty ? 1 : ((filtered.length - 1) ~/ _pageSize) + 1;
-    final page = _page.clamp(1, totalPages);
-    final pageRows =
-        filtered.skip((page - 1) * _pageSize).take(_pageSize).toList();
+    final pageRows = _pager.take(filtered);
 
     final pendingCount = listState.assignments
         .where((a) => a.status == 'pending')
@@ -317,6 +319,8 @@ class _BranchAssignListScreenState
                       ? _EmptyView(status: _filterStatus)
                       : _AssignTable(
                           rows: pageRows,
+                          onLoadMore: () => _pager.loadMore(filtered.length),
+                          isLoadingMore: _pager.isLoading,
                           selectedId: _selected?.id,
                           onView: _openDetail,
                           onPrint: _printSlip,
@@ -343,20 +347,6 @@ class _BranchAssignListScreenState
               ],
             ),
           ),
-          if (filtered.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ReportPaginationBar(
-              page: page,
-              totalPages: totalPages,
-              totalCount: filtered.length,
-              pageSize: _pageSize,
-              onPageChange: (p) => setState(() {
-                _page = p;
-                _selected = null;
-                _detail = null;
-              }),
-            ),
-          ],
         ],
       ),
     );
@@ -392,8 +382,12 @@ class _AssignTable extends ConsumerWidget {
   final void Function(AssignStockModel) onView;
   final void Function(AssignStockModel) onPrint;
   final void Function(String id) onActionDone;
+  final VoidCallback? onLoadMore;
+  final bool isLoadingMore;
 
   const _AssignTable({
+    this.onLoadMore,
+    this.isLoadingMore = false,
     required this.rows,
     required this.selectedId,
     required this.onView,
@@ -446,7 +440,9 @@ class _AssignTable extends ConsumerWidget {
               const Divider(height: 1, color: Color(0xFFEEF0F6)),
               // Body
               Expanded(
-                child: ListView.separated(
+                child: LoadMoreListView(
+                  onLoadMore: onLoadMore,
+                  isLoadingMore: isLoadingMore,
                   itemCount: rows.length,
                   separatorBuilder: (_, __) =>
                       const Divider(height: 1, color: Color(0xFFEEF0F6)),

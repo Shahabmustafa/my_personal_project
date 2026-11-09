@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/head_office_cash_counter_model.dart';
@@ -315,7 +316,7 @@ class _DesktopTable extends StatelessWidget {
                 ]),
               ),
               Expanded(
-                child: ListView.builder(
+                child: LoadMoreListView(
                   itemCount: records.length,
                   itemBuilder: (_, i) {
                     final r = records[i];
@@ -424,7 +425,7 @@ class _MobileList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    return LoadMoreListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       itemCount: records.length,
       itemBuilder: (_, i) {

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -247,7 +248,7 @@ class _DesktopTable extends StatelessWidget {
               ),
               // Data rows
               Expanded(
-                child: ListView.builder(
+                child: LoadMoreListView(
                   itemCount: entries.length,
                   itemBuilder: (_, i) {
                     final e      = entries[i];
@@ -453,7 +454,7 @@ class _MobileList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    return LoadMoreListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       itemCount: entries.length,
       itemBuilder: (_, i) => BankEntryCard(

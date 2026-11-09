@@ -6,7 +6,6 @@ import 'package:safishoe_app/features/warehouse/stock_inventory/data/barcode_pri
 import '../../data/model/stock_inventory_model.dart';
 import '../providers/stock_inventory_provider.dart';
 import '../widgets/add_stock_inventory_dialog.dart';
-import '../../../report/presentation/widgets/report_pagination_bar.dart';
 import '../../../report/presentation/widgets/report_summary_card.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
@@ -344,18 +343,6 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
       ),
     ];
 
-    final pagination = state.totalCount > 0 && state.error == null
-        ? Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ReportPaginationBar(
-              page: state.page,
-              totalPages: notifier.totalPages,
-              totalCount: state.totalCount,
-              pageSize: state.pageSize,
-              onPageChange: notifier.goToPage,
-            ),
-          )
-        : null;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
@@ -366,7 +353,6 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
               top: top,
               state: state,
               notifier: notifier,
-              pagination: pagination,
               onOpen: (s) => _open(s, true, state.rows),
             )
           : Stack(
@@ -382,7 +368,6 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
                         onOpen: (s) => _open(s, false, state.rows),
                       ),
                     ),
-                    if (pagination != null) pagination,
                   ],
                 ),
                 if (_selected != null)
@@ -848,8 +833,7 @@ class _DesktopTableState extends State<_DesktopTable> {
                           child: PaginatedListView<_Grp>(
                             state: _groupedState(widget.state),
                             padding: EdgeInsets.zero,
-                            // Page-by-page — scroll par aur rows load nahi hoti.
-                            onLoadMore: () async {},
+                            onLoadMore: widget.notifier.loadMore,
                             onRefresh: widget.notifier.refresh,
                             emptyText: 'No stock entries found',
                             separatorBuilder: (_, __) => const Divider(
@@ -857,11 +841,7 @@ class _DesktopTableState extends State<_DesktopTable> {
                               color: Color(0xFFE7E9F0),
                             ),
                             itemBuilder: (_, g, index) {
-                              final serial =
-                                  (widget.state.page - 1) *
-                                      widget.state.pageSize +
-                                  index +
-                                  1;
+                              final serial = index + 1;
                               return InkWell(
                                 onTap: () => widget.onOpen(g.first),
                                 child: Padding(
@@ -996,13 +976,11 @@ class _MobileBody extends StatelessWidget {
   final List<Widget> top;
   final PaginatedListState<StockInventoryModel> state;
   final HeadOfficeStockNotifier notifier;
-  final Widget? pagination;
   final void Function(StockInventoryModel) onOpen;
   const _MobileBody({
     required this.top,
     required this.state,
     required this.notifier,
-    required this.pagination,
     required this.onOpen,
   });
 
@@ -1030,7 +1008,14 @@ class _MobileBody extends StatelessWidget {
     final rows = _groupState(state).rows;
     return RefreshIndicator(
       onRefresh: notifier.refresh,
-      child: ListView(
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 400) {
+            notifier.loadMore();
+          }
+          return false;
+        },
+        child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 24),
         children: [
@@ -1043,12 +1028,23 @@ class _MobileBody extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _MobileCard(
                   g: rows[index],
-                  serial: (state.page - 1) * state.pageSize + index + 1,
+                  serial: index + 1,
                   onTap: () => onOpen(rows[index].first),
                 ),
               ),
-          if (pagination != null) pagination!,
+          if (state.isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
         ],
+        ),
       ),
     );
   }

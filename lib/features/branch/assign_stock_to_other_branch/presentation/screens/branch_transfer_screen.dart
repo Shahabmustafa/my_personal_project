@@ -1,10 +1,10 @@
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
+import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../superadmin/branch/presentation/providers/branch_provider.dart';
 import '../../../../superadmin/report/presentation/widgets/report_detail_panel.dart';
-import '../../../../superadmin/report/presentation/widgets/report_pagination_bar.dart';
 import '../../../../superadmin/report/presentation/widgets/report_summary_card.dart';
 import '../../../../superadmin/report/presentation/widgets/report_table_shell.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
@@ -48,8 +48,13 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
   String? _filterBranch; // destination branch id
   DateTime? _fromDate; // assigned-on range (inclusive)
   DateTime? _toDate;
-  static const _pageSize = 50;
-  int _page = 1;
+  late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   AssignStockModel? _selected; // list row (brief)
   AssignStockModel? _detail; // loaded detail (items with names)
@@ -166,7 +171,7 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       _filterBranch = r.branch;
       _fromDate = r.from;
       _toDate = r.to;
-      _page = 1;
+      _pager.reset();
       _selected = null;
       _detail = null;
     });
@@ -400,34 +405,18 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
                           ),
                         );
                       }
-                      final totalPages =
-                          ((filtered.length - 1) ~/ _pageSize) + 1;
-                      final page = _page.clamp(1, totalPages);
-                      final pageRows = filtered
-                          .skip((page - 1) * _pageSize)
-                          .take(_pageSize)
-                          .toList();
+                      final pageRows = _pager.take(filtered);
                       return Column(
                         children: [
                           Expanded(
                             child: _TransferTable(
                               rows: pageRows,
+                              onLoadMore: () => _pager.loadMore(filtered.length),
+                              isLoadingMore: _pager.isLoading,
                               selectedId: _selected?.id,
                               onView: _openDetail,
                               onPrint: _printSlip,
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          ReportPaginationBar(
-                            page: page,
-                            totalPages: totalPages,
-                            totalCount: filtered.length,
-                            pageSize: _pageSize,
-                            onPageChange: (p) => setState(() {
-                              _page = p;
-                              _selected = null;
-                              _detail = null;
-                            }),
                           ),
                         ],
                       );
@@ -1046,8 +1035,12 @@ class _TransferTable extends StatelessWidget {
   final String? selectedId;
   final void Function(AssignStockModel) onView;
   final void Function(AssignStockModel) onPrint;
+  final VoidCallback? onLoadMore;
+  final bool isLoadingMore;
 
   const _TransferTable({
+    this.onLoadMore,
+    this.isLoadingMore = false,
     required this.rows,
     required this.selectedId,
     required this.onView,
@@ -1057,6 +1050,8 @@ class _TransferTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReportTableShell(
+      onLoadMore: onLoadMore,
+      isLoadingMore: isLoadingMore,
       columns: [for (final l in _colLabels) DataColumn(label: Text(l))],
       rows: [for (var i = 0; i < rows.length; i++) _row(rows[i], i)],
     );

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -505,7 +506,7 @@ class _ReturnTable extends StatelessWidget {
               ),
               const Divider(height: 1, color: Color(0xFFEEF0F6)),
               Expanded(
-                child: ListView.separated(
+                child: LoadMoreListView(
                   itemCount: rows.length,
                   separatorBuilder: (_, __) =>
                       const Divider(height: 1, color: Color(0xFFEEF0F6)),

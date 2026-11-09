@@ -13,6 +13,7 @@ class SaleSummaryState {
   final String? branchId;
   final int page;
   final bool isLoading;
+  final bool isLoadingMore;
   final String? error;
 
   const SaleSummaryState({
@@ -23,6 +24,7 @@ class SaleSummaryState {
     this.branchId,
     this.page = 1,
     this.isLoading = false,
+    this.isLoadingMore = false,
     this.error,
   });
 
@@ -31,6 +33,7 @@ class SaleSummaryState {
   bool get hasFilter => startDate != null || endDate != null;
 
   int get totalCount => totals.invoiceCount + totals.returnCount + totals.exchangeCount;
+  bool get hasMore => transactions.length < totalCount;
   int get totalPages => totalCount == 0 ? 1 : ((totalCount - 1) ~/ pageSize) + 1;
 
   SaleSummaryState copyWith({
@@ -44,6 +47,7 @@ class SaleSummaryState {
     bool clearBranchId = false,
     int? page,
     bool? isLoading,
+    bool? isLoadingMore,
     String? error,
     bool clearError = false,
   }) =>
@@ -55,6 +59,7 @@ class SaleSummaryState {
         branchId: clearBranchId ? null : branchId ?? this.branchId,
         page: page ?? this.page,
         isLoading: isLoading ?? this.isLoading,
+        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
         error: clearError ? null : error ?? this.error,
       );
 }
@@ -86,9 +91,8 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         branchId: state.branchId,
       );
       state = state.copyWith(totals: totals);
-      final page = state.page.clamp(1, state.totalPages);
-      final rows = await _fetchPage(page);
-      state = state.copyWith(transactions: rows, page: page, isLoading: false);
+      final rows = await _fetchPage(1);
+      state = state.copyWith(transactions: rows, page: 1, isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
@@ -102,15 +106,20 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         pageSize: SaleSummaryState.pageSize,
       );
 
-  /// Sirf list ka page badalta hai — totals dobara nahi mangta.
-  Future<void> goToPage(int page) async {
-    final target = page.clamp(1, state.totalPages);
-    state = state.copyWith(page: target, isLoading: true, clearError: true);
+  /// Scroll neeche pahunchne par agla page append karta hai.
+  Future<void> loadMore() async {
+    if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
+    final next = state.page + 1;
+    state = state.copyWith(isLoadingMore: true);
     try {
-      final rows = await _fetchPage(target);
-      state = state.copyWith(transactions: rows, isLoading: false);
+      final rows = await _fetchPage(next);
+      state = state.copyWith(
+        transactions: [...state.transactions, ...rows],
+        page: next,
+        isLoadingMore: false,
+      );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: friendlyError(e));
+      state = state.copyWith(isLoadingMore: false);
     }
   }
 

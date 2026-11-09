@@ -1,10 +1,11 @@
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
+import 'package:safishoe_app/core/pagination/client_pager.dart';
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/min_width_scroll.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/assign_stock_model.dart';
 import '../providers/assign_stock_provider.dart';
-import '../../../../superadmin/report/presentation/widgets/report_pagination_bar.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -25,8 +26,13 @@ class _AssignStockListScreenState extends ConsumerState<AssignStockListScreen> {
   String? _filterBranch; // receiving branch id
   DateTime? _fromDate; // assigned-on range (inclusive)
   DateTime? _toDate;
-  static const _pageSize = 50;
-  int _page = 1;
+  late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -64,7 +70,7 @@ class _AssignStockListScreenState extends ConsumerState<AssignStockListScreen> {
       _filterBranch = r.branch;
       _fromDate = r.from;
       _toDate = r.to;
-      _page = 1;
+      _pager.reset();
     });
   }
 
@@ -88,11 +94,7 @@ class _AssignStockListScreenState extends ConsumerState<AssignStockListScreen> {
       return a.status == _filterStatus;
     }).toList();
 
-    final totalPages =
-        filtered.isEmpty ? 1 : ((filtered.length - 1) ~/ _pageSize) + 1;
-    final page = _page.clamp(1, totalPages);
-    final pageRows =
-        filtered.skip((page - 1) * _pageSize).take(_pageSize).toList();
+    final pageRows = _pager.take(filtered);
 
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -218,7 +220,9 @@ class _AssignStockListScreenState extends ConsumerState<AssignStockListScreen> {
                                 ],
                               ),
                             )
-                          : ListView.separated(
+                          : LoadMoreListView(
+                              onLoadMore: () => _pager.loadMore(filtered.length),
+                              isLoadingMore: _pager.isLoading,
                               itemCount: pageRows.length,
                               separatorBuilder: (_, __) => Divider(
                                 height: 1,
@@ -233,16 +237,6 @@ class _AssignStockListScreenState extends ConsumerState<AssignStockListScreen> {
               ),
             ),
           ),
-          if (filtered.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ReportPaginationBar(
-              page: page,
-              totalPages: totalPages,
-              totalCount: filtered.length,
-              pageSize: _pageSize,
-              onPageChange: (p) => setState(() => _page = p),
-            ),
-          ],
         ],
       ),
     );

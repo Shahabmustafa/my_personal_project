@@ -14,6 +14,16 @@ const _supabaseUrl = 'https://jjqhglmaxlcrusmmxwgi.supabase.co';
 void main()async{
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Debug web: Flutter ka default error dump (widget inspector) kuch errors par
+  // khud crash ho jata hai aur asli wajah chhup jati hai. Isliye asli
+  // exception + stack seedha print karte hain.
+  if (kDebugMode) {
+    FlutterError.onError = (details) {
+      debugPrint('=== FLUTTER ERROR ===\n${details.exceptionAsString()}\n'
+          '${details.stack}\n=== END ===');
+    };
+  }
+
   // Web serves the POS at /, and the customer website at /shop.
   // Desktop/mobile builds always run the POS.
   if (kIsWeb && Uri.base.path.startsWith('/shop')) {

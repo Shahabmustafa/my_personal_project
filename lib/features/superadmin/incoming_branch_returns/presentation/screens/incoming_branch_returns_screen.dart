@@ -1,4 +1,5 @@
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
+import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:safishoe_app/core/widget/assign_filter_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,6 @@ import '../../../../branch/return_stock_to_warehouse/data/model/branch_warehouse
 import '../../../../branch/return_stock_to_warehouse/presentation/providers/branch_warehouse_return_provider.dart'
     show branchWarehouseReturnRepositoryProvider;
 import '../../../report/presentation/widgets/report_detail_panel.dart';
-import '../../../report/presentation/widgets/report_pagination_bar.dart';
 import '../../../report/presentation/widgets/report_summary_card.dart';
 import '../../../report/presentation/widgets/report_table_shell.dart';
 import '../providers/incoming_branch_return_provider.dart';
@@ -37,14 +37,17 @@ class IncomingBranchReturnsScreen extends ConsumerStatefulWidget {
 class _IncomingBranchReturnsScreenState
     extends ConsumerState<IncomingBranchReturnsScreen> {
   static const _accent = Color(0xFF1565C0);
-  static const _pageSize = 20;
 
   List<StatusFilterOption> _statusOptions = const [];
   String _filterStatus = 'all'; // all | pending | accepted | rejected
   String? _filterBranch; // returning branch id
   DateTime? _startDate;
   DateTime? _endDate;
-  int _page = 1;
+  late final _pager = ClientPager(
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
   BranchWarehouseReturnModel? _selected;
 
   bool get _hasDateFilter => _startDate != null || _endDate != null;
@@ -77,10 +80,7 @@ class _IncomingBranchReturnsScreenState
 
     final filtered = _applyFilters(all);
     final totalCount = filtered.length;
-    final totalPages = totalCount == 0 ? 1 : ((totalCount - 1) ~/ _pageSize) + 1;
-    final page = _page.clamp(1, totalPages);
-    final pageRows =
-        filtered.skip((page - 1) * _pageSize).take(_pageSize).toList();
+    final pageRows = _pager.take(filtered);
 
     final totalPairs = filtered.fold<int>(0, (s, r) => s + _pairs(r));
     final totalValue = filtered.fold<double>(0, (s, r) => s + _value(r));
@@ -91,8 +91,10 @@ class _IncomingBranchReturnsScreenState
         const AppIcon(AppIcons.moveToInboxOutlined, color: _accent, size: 24),
         const SizedBox(width: 8),
         const Expanded(
-          child: Text('Incoming Branch Returns',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Incoming Branch Returns',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
@@ -107,7 +109,7 @@ class _IncomingBranchReturnsScreenState
             onPressed: () => setState(() {
               _startDate = null;
               _endDate = null;
-              _page = 1;
+              _pager.reset();
             }),
             icon: const AppIcon(AppIcons.clear, size: 16),
             label: Text(_rangeLabel(_startDate, _endDate)),
@@ -127,16 +129,16 @@ class _IncomingBranchReturnsScreenState
                 from: _startDate,
                 to: _endDate,
               ),
-      statusOptions: _statusOptions,
-      status: _filterStatus,
-      onStatus: (v) => _filterStatus = v,
-    );
+              statusOptions: _statusOptions,
+              status: _filterStatus,
+              onStatus: (v) => _filterStatus = v,
+            );
             if (r == null) return;
             setState(() {
               _filterBranch = r.branch;
               _startDate = r.from;
               _endDate = r.to;
-              _page = 1;
+              _pager.reset();
               _selected = null;
             });
           },
@@ -184,17 +186,28 @@ class _IncomingBranchReturnsScreenState
           isMobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [titleRow, const SizedBox(height: 8), headerActions],
+                  children: [
+                    titleRow,
+                    const SizedBox(height: 8),
+                    headerActions,
+                  ],
                 )
               : Row(
                   children: [
-                    const AppIcon(AppIcons.moveToInboxOutlined,
-                        color: _accent, size: 24),
+                    const AppIcon(
+                      AppIcons.moveToInboxOutlined,
+                      color: _accent,
+                      size: 24,
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
-                      child: Text('Incoming Branch Returns',
-                          style: TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        'Incoming Branch Returns',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     headerActions,
                   ],
@@ -203,7 +216,11 @@ class _IncomingBranchReturnsScreenState
           LayoutBuilder(
             builder: (ctx, c) {
               final w = c.maxWidth;
-              final cols = w > 900 ? 4 : w > 560 ? 2 : 1;
+              final cols = w > 900
+                  ? 4
+                  : w > 560
+                  ? 2
+                  : 1;
               const gap = 14.0;
               final cardW = (w - gap * (cols - 1)) / cols;
               return Wrap(
@@ -217,10 +234,12 @@ class _IncomingBranchReturnsScreenState
             },
           ),
           const SizedBox(height: 16),
-          Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(all, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+          Builder(
+            builder: (_) {
+              _statusOptions = buildStatusOptions(all, (x) => x.status);
+              return const SizedBox.shrink();
+            },
+          ),
           Expanded(
             child: Stack(
               children: [
@@ -228,59 +247,65 @@ class _IncomingBranchReturnsScreenState
                   child: returnsAsync.isLoading && !returnsAsync.hasValue
                       ? const Center(child: CircularProgressIndicator())
                       : returnsAsync.hasError && !returnsAsync.hasValue
-                          ? _ErrorView(
-                              message: '${returnsAsync.error}',
-                              onRetry: () =>
-                                  ref.invalidate(incomingBranchReturnsProvider),
-                            )
-                          : pageRows.isEmpty
-                              ? Center(
-                                  child: Text(
-                                    _filterStatus == 'all' &&
-                                            !_hasDateFilter &&
-                                            _filterBranch == null
-                                        ? 'No returns received yet'
-                                        : 'No returns match this filter',
-                                    style: TextStyle(
-                                        color: Colors.grey.shade500,
-                                        fontSize: 15),
-                                  ),
-                                )
-                              : ReportTableShell(
-                                  columns: const [
-                                    DataColumn(label: Text('Return No')),
-                                    DataColumn(label: Text('From Branch')),
-                                    DataColumn(
-                                        label: Text('Pairs'), numeric: true),
-                                    DataColumn(
-                                        label: Text('Purchase Value'),
-                                        numeric: true),
-                                    DataColumn(label: Text('Date')),
-                                    DataColumn(label: Text('Status')),
-                                    DataColumn(label: Text('Actions')),
-                                  ],
-                                  rows: [
-                                    for (final r in pageRows)
-                                      DataRow(
-                                        selected: _selected?.id == r.id,
-                                        cells: [
-                                          DataCell(Text(r.returnNumber,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontFamily: 'monospace',
-                                                  color: _accent))),
-                                          DataCell(
-                                              Text(r.branchName ?? r.branchId)),
-                                          DataCell(Text('${_pairs(r)}')),
-                                          DataCell(Text(
-                                              _value(r).toStringAsFixed(0))),
-                                          DataCell(Text(_fmtDate(r.returnedAt))),
-                                          DataCell(StatusChip(r.status)),
-                                          DataCell(_rowActions(r)),
-                                        ],
+                      ? _ErrorView(
+                          message: '${returnsAsync.error}',
+                          onRetry: () =>
+                              ref.invalidate(incomingBranchReturnsProvider),
+                        )
+                      : pageRows.isEmpty
+                      ? Center(
+                          child: Text(
+                            _filterStatus == 'all' &&
+                                    !_hasDateFilter &&
+                                    _filterBranch == null
+                                ? 'No returns received yet'
+                                : 'No returns match this filter',
+                            style: TextStyle(
+                              color: Colors.grey.shade500,
+                              fontSize: 15,
+                            ),
+                          ),
+                        )
+                      : ReportTableShell(
+                          onLoadMore: () => _pager.loadMore(filtered.length),
+                          isLoadingMore: _pager.isLoading,
+                          columns: const [
+                            DataColumn(label: Text('Return No')),
+                            DataColumn(label: Text('From Branch')),
+                            DataColumn(label: Text('Pairs'), numeric: true),
+                            DataColumn(
+                              label: Text('Purchase Value'),
+                              numeric: true,
+                            ),
+                            DataColumn(label: Text('Date')),
+                            DataColumn(label: Text('Status')),
+                            DataColumn(label: Text('Actions')),
+                          ],
+                          rows: [
+                            for (final r in pageRows)
+                              DataRow(
+                                selected: _selected?.id == r.id,
+                                cells: [
+                                  DataCell(
+                                    Text(
+                                      r.returnNumber,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'monospace',
+                                        color: _accent,
                                       ),
-                                  ],
-                                ),
+                                    ),
+                                  ),
+                                  DataCell(Text(r.branchName ?? r.branchId)),
+                                  DataCell(Text('${_pairs(r)}')),
+                                  DataCell(Text(_value(r).toStringAsFixed(0))),
+                                  DataCell(Text(_fmtDate(r.returnedAt))),
+                                  DataCell(StatusChip(r.status)),
+                                  DataCell(_rowActions(r)),
+                                ],
+                              ),
+                          ],
+                        ),
                 ),
                 if (_selected != null)
                   ReportDetailOverlay(
@@ -294,14 +319,6 @@ class _IncomingBranchReturnsScreenState
                   ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          ReportPaginationBar(
-            page: page,
-            totalPages: totalPages,
-            totalCount: totalCount,
-            pageSize: _pageSize,
-            onPageChange: (p) => setState(() => _page = p),
           ),
         ],
       ),
@@ -324,14 +341,20 @@ class _IncomingBranchReturnsScreenState
         ),
         if (r.status == 'pending') ...[
           IconButton(
-            icon: AppIcon(AppIcons.checkCircleOutline,
-                size: 19, color: Colors.green.shade600),
+            icon: AppIcon(
+              AppIcons.checkCircleOutline,
+              size: 19,
+              color: Colors.green.shade600,
+            ),
             tooltip: 'Accept',
             onPressed: () => _onAccept(r),
           ),
           IconButton(
-            icon: AppIcon(AppIcons.cancelOutlined,
-                size: 19, color: Colors.red.shade600),
+            icon: AppIcon(
+              AppIcons.cancelOutlined,
+              size: 19,
+              color: Colors.red.shade600,
+            ),
             tooltip: 'Reject',
             onPressed: () => _onReject(r),
           ),
@@ -343,8 +366,9 @@ class _IncomingBranchReturnsScreenState
   Future<void> _onPrint(BranchWarehouseReturnModel r) async {
     try {
       // The list rows only carry raw item ids — load names for the slip.
-      final detail =
-          await ref.read(incomingBranchReturnDetailProvider(r.id).future);
+      final detail = await ref.read(
+        incomingBranchReturnDetailProvider(r.id).future,
+      );
       await ThermalPrintService.printStockSlip(
         title: 'STOCK RETURN',
         documentNumberLabel: 'Return #',
@@ -353,12 +377,14 @@ class _IncomingBranchReturnsScreenState
         fromName: r.branchName,
         toName: detail.headOfficeName ?? 'Head Office',
         lines: detail.items
-            .map((i) => StockSlipLine(
-                  name: i.productName ?? '-',
-                  sizeName: i.sizeName,
-                  colorName: i.colorName,
-                  quantity: i.quantity,
-                ))
+            .map(
+              (i) => StockSlipLine(
+                name: i.productName ?? '-',
+                sizeName: i.sizeName,
+                colorName: i.colorName,
+                quantity: i.quantity,
+              ),
+            )
             .toList(),
         footerNote: switch (r.status) {
           'accepted' => 'Accepted by Head Office.',
@@ -406,9 +432,11 @@ class _IncomingBranchReturnsScreenState
       ),
     );
     if (confirm != true) return;
-    await _run(() => ref
-        .read(branchWarehouseReturnRepositoryProvider)
-        .acceptReturn(r.id), r.id);
+    await _run(
+      () =>
+          ref.read(branchWarehouseReturnRepositoryProvider).acceptReturn(r.id),
+      r.id,
+    );
   }
 
   Future<void> _onReject(BranchWarehouseReturnModel r) async {
@@ -440,9 +468,11 @@ class _IncomingBranchReturnsScreenState
       ),
     );
     if (confirm != true) return;
-    await _run(() => ref
-        .read(branchWarehouseReturnRepositoryProvider)
-        .rejectReturn(r.id), r.id);
+    await _run(
+      () =>
+          ref.read(branchWarehouseReturnRepositoryProvider).rejectReturn(r.id),
+      r.id,
+    );
   }
 
   Future<void> _run(Future<void> Function() action, String returnId) async {
@@ -455,12 +485,13 @@ class _IncomingBranchReturnsScreenState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text(friendlyError(e, prefix: 'Error: ')),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
-
-  
 
   String _rangeLabel(DateTime? start, DateTime? end) {
     final s = start == null ? '…' : dfmt.fmtDateOnly(start);
@@ -483,12 +514,16 @@ class _ReturnDetailBody extends ConsumerWidget {
         padding: EdgeInsets.symmetric(vertical: 40),
         child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       ),
-      error: (e, _) =>
-          ErrorView(error: e, onRetry: () => ref.invalidate(incomingBranchReturnDetailProvider)),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(incomingBranchReturnDetailProvider),
+      ),
       data: (r) {
         final items = r.items;
         final saleVal = items.fold<double>(
-            0, (s, it) => s + it.salePrice * it.quantity);
+          0,
+          (s, it) => s + it.salePrice * it.quantity,
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,8 +550,12 @@ class _ReturnDetailBody extends ConsumerWidget {
               ),
             const DetailDivider(),
             DetailKV('Total Pairs', '${_pairs(r)}'),
-            DetailKV('Purchase Value', 'Rs. ${_value(r).toStringAsFixed(0)}',
-                bold: true, valueColor: const Color(0xFF22A06B)),
+            DetailKV(
+              'Purchase Value',
+              'Rs. ${_value(r).toStringAsFixed(0)}',
+              bold: true,
+              valueColor: const Color(0xFF22A06B),
+            ),
             DetailKV('Sale Value', 'Rs. ${saleVal.toStringAsFixed(0)}'),
           ],
         );

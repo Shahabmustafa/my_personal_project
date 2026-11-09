@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/overview_datasource.dart';
 import '../providers/overview_provider.dart';
+import '../widgets/admin_dashboard_charts.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -178,6 +179,8 @@ class _Content extends StatelessWidget {
         _TopArticleCard(article: stats.topArticle),
         const SizedBox(height: 20),
         _TodayByBranch(rows: stats.todaySaleByBranch),
+        const SizedBox(height: 28),
+        const AdminDashboardCharts(),
       ],
     );
   }

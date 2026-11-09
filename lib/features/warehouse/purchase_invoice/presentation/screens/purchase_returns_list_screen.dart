@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/purchase_return_model.dart';
@@ -197,7 +198,7 @@ class _DesktopReturnTable extends StatelessWidget {
         ),
         // Rows
         Expanded(
-          child: ListView.builder(
+          child: LoadMoreListView(
             itemCount: returns.length,
             itemBuilder: (context, i) {
               final ret = returns[i];
@@ -319,7 +320,7 @@ class _MobileReturnList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    return LoadMoreListView(
       padding: const EdgeInsets.all(8),
       itemCount: returns.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),

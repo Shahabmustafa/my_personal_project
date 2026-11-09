@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'admin_charts.dart';
+
 /// SuperAdmin dashboard — sab high-level numbers ek jagah.
 class OverviewStats {
   final int totalArticles;
@@ -209,5 +211,15 @@ class OverviewDatasource {
       todaySaleByBranch: todayByBranch,
       topArticle: topArticle,
     );
+  }
+
+  /// Dashboard graphs: [branchId] null = sab branches, [days] 7 = Weekly,
+  /// 30 = Monthly. Sab aggregation server-side RPC mein hoti hai.
+  Future<AdminCharts> fetchCharts({String? branchId, int days = 7}) async {
+    final res = await _client.rpc(
+      'admin_dashboard_charts',
+      params: {'p_branch_id': branchId, 'p_days': days},
+    );
+    return AdminCharts.fromJson(Map<String, dynamic>.from(res as Map));
   }
 }

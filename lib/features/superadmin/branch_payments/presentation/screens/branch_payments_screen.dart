@@ -1,4 +1,5 @@
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
+import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/branch_payment/data/model/branch_payment_model.dart';
@@ -8,7 +9,6 @@ import '../../../../branch/return_stock_to_other_branch/presentation/screens/bra
 import '../../../branch/presentation/providers/branch_provider.dart';
 import 'package:safishoe_app/core/widget/assign_filter_dialog.dart';
 import '../../../report/presentation/widgets/report_detail_panel.dart';
-import '../../../report/presentation/widgets/report_pagination_bar.dart';
 import '../../../report/presentation/widgets/report_summary_card.dart';
 import '../../../report/presentation/widgets/report_table_shell.dart';
 import '../providers/branch_payments_provider.dart';
@@ -34,14 +34,23 @@ class BranchPaymentsScreen extends ConsumerStatefulWidget {
 
 class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
   static const _accent = Color(0xFF1565C0);
-  static const _pageSize = 20;
 
   List<StatusFilterOption> _statusOptions = const [];
   String _filterStatus = 'all'; // all | pending | accepted | rejected
   String? _branchId;
   DateTime? _startDate;
   DateTime? _endDate;
-  int _page = 1;
+  late final _pager = ClientPager(
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -52,6 +61,7 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
       }
     });
   }
+
   BranchPaymentModel? _selected;
 
   /// Branch + date scope. Status chips count within this, so they always add
@@ -97,7 +107,7 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
       _branchId = r.branch;
       _startDate = r.from;
       _endDate = r.to;
-      _page = 1;
+      _pager.reset();
       _selected = null;
     });
   }
@@ -114,10 +124,7 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
         : scoped.where((p) => p.status == _filterStatus).toList();
 
     final totalCount = filtered.length;
-    final totalPages = totalCount == 0 ? 1 : ((totalCount - 1) ~/ _pageSize) + 1;
-    final page = _page.clamp(1, totalPages);
-    final pageRows =
-        filtered.skip((page - 1) * _pageSize).take(_pageSize).toList();
+    final pageRows = _pager.take(filtered);
 
     double sum(Iterable<BranchPaymentModel> l) =>
         l.fold<double>(0, (s, p) => s + p.amount);
@@ -130,8 +137,10 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
         const AppIcon(AppIcons.paymentsOutlined, color: _accent, size: 24),
         const SizedBox(width: 8),
         const Expanded(
-          child: Text('Branch Payments',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Branch Payments',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
@@ -193,17 +202,28 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
           isMobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [titleRow, const SizedBox(height: 8), headerActions],
+                  children: [
+                    titleRow,
+                    const SizedBox(height: 8),
+                    headerActions,
+                  ],
                 )
               : Row(
                   children: [
-                    const AppIcon(AppIcons.paymentsOutlined,
-                        color: _accent, size: 24),
+                    const AppIcon(
+                      AppIcons.paymentsOutlined,
+                      color: _accent,
+                      size: 24,
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
-                      child: Text('Branch Payments',
-                          style: TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        'Branch Payments',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     headerActions,
                   ],
@@ -212,7 +232,11 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
           LayoutBuilder(
             builder: (ctx, c) {
               final w = c.maxWidth;
-              final cols = w > 900 ? 4 : w > 560 ? 2 : 1;
+              final cols = w > 900
+                  ? 4
+                  : w > 560
+                  ? 2
+                  : 1;
               const gap = 14.0;
               final cardW = (w - gap * (cols - 1)) / cols;
               return Wrap(
@@ -226,10 +250,12 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
             },
           ),
           const SizedBox(height: 16),
-          Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(scoped, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+          Builder(
+            builder: (_) {
+              _statusOptions = buildStatusOptions(scoped, (x) => x.status);
+              return const SizedBox.shrink();
+            },
+          ),
           Expanded(
             child: Stack(
               children: [
@@ -237,56 +263,65 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
                   child: paymentsAsync.isLoading && !paymentsAsync.hasValue
                       ? const Center(child: CircularProgressIndicator())
                       : paymentsAsync.hasError && !paymentsAsync.hasValue
-                          ? _ErrorView(
-                              message: '${paymentsAsync.error}',
-                              onRetry: () =>
-                                  ref.invalidate(incomingBranchPaymentsProvider),
-                            )
-                          : pageRows.isEmpty
-                              ? Center(
-                                  child: Text(
-                                    all.isEmpty
-                                        ? 'No payments received yet'
-                                        : 'No payments match this filter',
-                                    style: TextStyle(
-                                        color: Colors.grey.shade500,
-                                        fontSize: 15),
-                                  ),
-                                )
-                              : ReportTableShell(
-                                  columns: const [
-                                    DataColumn(label: Text('Payment No')),
-                                    DataColumn(label: Text('From Branch')),
-                                    DataColumn(
-                                        label: Text('Amount'), numeric: true),
-                                    DataColumn(label: Text('Date')),
-                                    DataColumn(label: Text('Status')),
-                                    DataColumn(label: Text('Actions')),
-                                  ],
-                                  rows: [
-                                    for (final p in pageRows)
-                                      DataRow(
-                                        selected: _selected?.id == p.id,
-                                        cells: [
-                                          DataCell(Text(p.paymentNumber,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontFamily: 'monospace',
-                                                  color: _accent))),
-                                          DataCell(
-                                              Text(p.branchName ?? p.branchId)),
-                                          DataCell(Text(
-                                              'Rs. ${_money(p.amount)}',
-                                              style: const TextStyle(
-                                                  fontWeight:
-                                                      FontWeight.w600))),
-                                          DataCell(Text(_fmtDate(p.paidAt))),
-                                          DataCell(StatusChip(p.status)),
-                                          DataCell(_rowActions(p)),
-                                        ],
+                      ? _ErrorView(
+                          message: '${paymentsAsync.error}',
+                          onRetry: () =>
+                              ref.invalidate(incomingBranchPaymentsProvider),
+                        )
+                      : pageRows.isEmpty
+                      ? Center(
+                          child: Text(
+                            all.isEmpty
+                                ? 'No payments received yet'
+                                : 'No payments match this filter',
+                            style: TextStyle(
+                              color: Colors.grey.shade500,
+                              fontSize: 15,
+                            ),
+                          ),
+                        )
+                      : ReportTableShell(
+                          onLoadMore: () => _pager.loadMore(filtered.length),
+                          isLoadingMore: _pager.isLoading,
+                          columns: const [
+                            DataColumn(label: Text('Payment No')),
+                            DataColumn(label: Text('From Branch')),
+                            DataColumn(label: Text('Amount'), numeric: true),
+                            DataColumn(label: Text('Date')),
+                            DataColumn(label: Text('Status')),
+                            DataColumn(label: Text('Actions')),
+                          ],
+                          rows: [
+                            for (final p in pageRows)
+                              DataRow(
+                                selected: _selected?.id == p.id,
+                                cells: [
+                                  DataCell(
+                                    Text(
+                                      p.paymentNumber,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'monospace',
+                                        color: _accent,
                                       ),
-                                  ],
-                                ),
+                                    ),
+                                  ),
+                                  DataCell(Text(p.branchName ?? p.branchId)),
+                                  DataCell(
+                                    Text(
+                                      'Rs. ${_money(p.amount)}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(Text(_fmtDate(p.paidAt))),
+                                  DataCell(StatusChip(p.status)),
+                                  DataCell(_rowActions(p)),
+                                ],
+                              ),
+                          ],
+                        ),
                 ),
                 if (_selected != null)
                   ReportDetailOverlay(
@@ -299,14 +334,6 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
                   ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          ReportPaginationBar(
-            page: page,
-            totalPages: totalPages,
-            totalCount: totalCount,
-            pageSize: _pageSize,
-            onPageChange: (p) => setState(() => _page = p),
           ),
         ],
       ),
@@ -324,14 +351,20 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
         ),
         if (p.status == 'pending') ...[
           IconButton(
-            icon: AppIcon(AppIcons.checkCircleOutline,
-                size: 19, color: Colors.green.shade600),
+            icon: AppIcon(
+              AppIcons.checkCircleOutline,
+              size: 19,
+              color: Colors.green.shade600,
+            ),
             tooltip: 'Accept',
             onPressed: () => _onAccept(p),
           ),
           IconButton(
-            icon: AppIcon(AppIcons.cancelOutlined,
-                size: 19, color: Colors.red.shade600),
+            icon: AppIcon(
+              AppIcons.cancelOutlined,
+              size: 19,
+              color: Colors.red.shade600,
+            ),
             tooltip: 'Reject',
             onPressed: () => _onReject(p),
           ),
@@ -370,9 +403,9 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
       ),
     );
     if (confirm != true) return;
-    await _run(() => ref
-        .read(branchPaymentRepositoryProvider)
-        .acceptPayment(p.id));
+    await _run(
+      () => ref.read(branchPaymentRepositoryProvider).acceptPayment(p.id),
+    );
   }
 
   Future<void> _onReject(BranchPaymentModel p) async {
@@ -405,9 +438,9 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
       ),
     );
     if (confirm != true) return;
-    await _run(() => ref
-        .read(branchPaymentRepositoryProvider)
-        .rejectPayment(p.id));
+    await _run(
+      () => ref.read(branchPaymentRepositoryProvider).rejectPayment(p.id),
+    );
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -419,12 +452,13 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text(friendlyError(e, prefix: 'Error: ')),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
-
-  
 }
 
 // ── Detail panel body ─────────────────────────────────────────────────────
@@ -449,8 +483,12 @@ class _PaymentDetailBody extends StatelessWidget {
         if (p.acceptedAt != null) DetailKV('Accepted', _fmtDate(p.acceptedAt!)),
         if ((p.notes ?? '').isNotEmpty) DetailKV('Notes', p.notes!),
         const DetailDivider(),
-        DetailKV('Amount', 'Rs. ${_money(p.amount)}',
-            bold: true, valueColor: const Color(0xFF22A06B)),
+        DetailKV(
+          'Amount',
+          'Rs. ${_money(p.amount)}',
+          bold: true,
+          valueColor: const Color(0xFF22A06B),
+        ),
       ],
     );
   }

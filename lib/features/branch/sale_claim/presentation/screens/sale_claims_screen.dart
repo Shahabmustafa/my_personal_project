@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -225,7 +226,7 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
                                     color: Colors.grey.shade500, fontSize: 15)),
                           )
                         : isMobile
-                            ? ListView.builder(
+                            ? LoadMoreListView(
                                 itemCount: filtered.length,
                                 itemBuilder: (_, i) => SaleClaimCard(
                                   claim: filtered[i],

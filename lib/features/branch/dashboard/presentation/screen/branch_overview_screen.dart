@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/branch_overview_model.dart';
 import '../provider/branch_overview_provider.dart';
+import '../../../../superadmin/overview/presentation/widgets/admin_dashboard_charts.dart';
+import '../../../shared/current_branch_provider.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -78,6 +80,10 @@ class BranchOverviewScreen extends ConsumerWidget {
                     _CardGrid(data: data),
                     const SizedBox(height: 20),
                     _ChartsRow(data: data),
+                    const SizedBox(height: 28),
+                    AdminDashboardCharts(
+                      fixedBranchId: ref.watch(currentBranchIdProvider),
+                    ),
                   ],
                 ),
               ),

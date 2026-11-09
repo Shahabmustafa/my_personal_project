@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/purchase_invoice_model.dart';
@@ -136,7 +137,7 @@ class _DesktopInvoiceTable extends StatelessWidget {
         ),
         // Rows
         Expanded(
-          child: ListView.builder(
+          child: LoadMoreListView(
             itemCount: invoices.length,
             itemBuilder: (context, i) {
               final inv = invoices[i];
@@ -273,7 +274,7 @@ class _MobileInvoiceList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    return LoadMoreListView(
       padding: const EdgeInsets.all(8),
       itemCount: invoices.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),

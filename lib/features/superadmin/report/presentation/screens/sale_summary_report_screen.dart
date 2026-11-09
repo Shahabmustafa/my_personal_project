@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/sale_transaction_row.dart';
 import '../providers/sale_report_providers.dart' show saleReportRepositoryProvider;
@@ -6,7 +7,6 @@ import '../providers/sale_summary_provider.dart';
 import '../widgets/report_branch_filter_dropdown.dart';
 import '../widgets/report_date_filter_dialog.dart';
 import '../widgets/report_detail_panel.dart';
-import '../widgets/report_pagination_bar.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
@@ -303,6 +303,8 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                     rowColor: _rowColor,
                     fmtDateTime: _fmtDateTime,
                     onView: _viewDetail,
+                    onLoadMore: notifier.loadMore,
+                    isLoadingMore: state.isLoadingMore,
                   ))
         : Stack(
             children: [
@@ -311,8 +313,9 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                     ? const Center(child: CircularProgressIndicator())
                     : state.transactions.isEmpty
                         ? const Center(child: Text('No transactions found'))
-                        : SingleChildScrollView(
-                            child: ReportTableShell(
+                        : ReportTableShell(
+                              onLoadMore: notifier.loadMore,
+                              isLoadingMore: state.isLoadingMore,
                               columns: [
                                 const DataColumn(label: Text('Type')),
                                 const DataColumn(label: Text('Number')),
@@ -362,7 +365,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                       ))
                                   .toList(),
                             ),
-                          ),
               ),
               if (_selectedRow != null && _selectedBody != null)
                 ReportDetailOverlay(
@@ -394,22 +396,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
             ),
           const SizedBox(height: 16),
           Expanded(child: content),
-          if (state.totalCount > 0) ...[
-            const SizedBox(height: 12),
-            ReportPaginationBar(
-              page: state.page,
-              totalPages: state.totalPages,
-              totalCount: state.totalCount,
-              pageSize: SaleSummaryState.pageSize,
-              onPageChange: (p) {
-                setState(() {
-                  _selectedRow = null;
-                  _selectedBody = null;
-                });
-                notifier.goToPage(p);
-              },
-            ),
-          ],
         ],
       ),
     );
@@ -470,8 +456,12 @@ class _MobileTransactionList extends StatelessWidget {
   final Color Function(SaleTransactionType) rowColor;
   final String Function(DateTime) fmtDateTime;
   final ValueChanged<SaleTransactionRow> onView;
+  final VoidCallback? onLoadMore;
+  final bool isLoadingMore;
 
   const _MobileTransactionList({
+    this.onLoadMore,
+    this.isLoadingMore = false,
     required this.transactions,
     required this.restrictToOwnBranch,
     required this.loadingId,
@@ -482,7 +472,9 @@ class _MobileTransactionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    return LoadMoreListView(
+      onLoadMore: onLoadMore,
+      isLoadingMore: isLoadingMore,
       padding: const EdgeInsets.only(bottom: 8),
       itemCount: transactions.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),

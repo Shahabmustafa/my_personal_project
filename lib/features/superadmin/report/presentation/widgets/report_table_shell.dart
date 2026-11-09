@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 /// Sale / Return / Exchange report screens ki table ka common shell —
@@ -6,10 +8,105 @@ import 'package:flutter/material.dart';
 ///
 /// Height bounded ho (e.g. `Expanded` ke andar) to header sticky rehta hai —
 /// rows neeche scroll hoti hain, header upar tikka rehta hai.
-class ReportTableShell extends StatelessWidget {
+class ReportTableShell extends StatefulWidget {
   final List<DataColumn> columns;
   final List<DataRow> rows;
-  const ReportTableShell({super.key, required this.columns, required this.rows});
+
+  /// Server-side infinite scroll: scroll neeche pahunchne par call hota hai.
+  /// Null ho to shell khud client-side paging karta hai (30 rows, phir spinner
+  /// ke saath agli 30) — iske liye shell ko bounded height milni chahiye.
+  final VoidCallback? onLoadMore;
+
+  /// True ho to table ke neeche loading spinner dikhta hai.
+  final bool isLoadingMore;
+
+  const ReportTableShell({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.onLoadMore,
+    this.isLoadingMore = false,
+  });
+
+  @override
+  State<ReportTableShell> createState() => _ReportTableShellState();
+}
+
+class _ReportTableShellState extends State<ReportTableShell> {
+  final _vScroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _vScroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _vScroll.dispose();
+    super.dispose();
+  }
+
+  static const _clientPage = 30;
+  int _limit = _clientPage;
+  bool _clientLoading = false;
+  Timer? _timer;
+
+  @override
+  void didUpdateWidget(covariant ReportTableShell old) {
+    super.didUpdateWidget(old);
+    if (widget.rows.length < old.rows.length) _limit = _clientPage;
+  }
+
+  bool get _loading =>
+      widget.onLoadMore != null ? widget.isLoadingMore : _clientLoading;
+
+  List<DataRow> get _shownRows =>
+      widget.onLoadMore != null || widget.rows.length <= _limit
+          ? widget.rows
+          : widget.rows.sublist(0, _limit);
+
+  void _onScroll() {
+    if (!_vScroll.hasClients) return;
+    final pos = _vScroll.position;
+    if (pos.pixels < pos.maxScrollExtent - 300) return;
+    if (widget.onLoadMore != null) {
+      widget.onLoadMore!();
+      return;
+    }
+    if (_clientLoading || _limit >= widget.rows.length) return;
+    setState(() => _clientLoading = true);
+    _timer = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      setState(() {
+        _limit += _clientPage;
+        _clientLoading = false;
+      });
+    });
+  }
+
+  Widget _body(double width) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _table(),
+          if (_loading)
+            SizedBox(
+              width: width,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
 
   static const _headingHeight = 48.0;
 
@@ -22,8 +119,8 @@ class ReportTableShell extends StatelessWidget {
         dataRowMaxHeight: 60,
         columnSpacing: 34,
         horizontalMargin: 20,
-        columns: columns,
-        rows: rows,
+        columns: widget.columns,
+        rows: _shownRows,
       );
 
   @override
@@ -47,7 +144,8 @@ class ReportTableShell extends StatelessWidget {
                       // minWidth (full width) table tak pahunche.
                       fit: StackFit.passthrough,
                       children: [
-                        SingleChildScrollView(child: _table()),
+                        SingleChildScrollView(
+                            controller: _vScroll, child: _body(c.maxWidth)),
                         // Sticky header: poori table ki copy, sirf heading
                         // row tak clip — is tarah column widths bilkul
                         // neeche wali table jaisi rehti hain.
@@ -68,7 +166,7 @@ class ReportTableShell extends StatelessWidget {
                       ],
                     ),
                   )
-                : SingleChildScrollView(child: _table()),
+                : SingleChildScrollView(child: _body(c.maxWidth)),
           ),
         ),
       ),

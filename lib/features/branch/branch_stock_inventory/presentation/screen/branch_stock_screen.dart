@@ -367,15 +367,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
               icon: AppIcons.straightenOutlined,
               color: Colors.green.shade700,
             ),
-            const SizedBox(width: 10),
-            _SummaryCard(
-              label: 'Low Stock (<5)',
-              value: groupThousands(stats.lowCount),
-              icon: AppIcons.warningAmberOutlined,
-              color: stats.lowCount > 0
-                  ? Colors.orange.shade700
-                  : Colors.grey.shade400,
-            ),
           ],
         ),
         const SizedBox(height: 10),
@@ -399,14 +390,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
               color: Colors.green.shade700,
             ),
             const SizedBox(width: 12),
-            _SummaryCard(
-              label: 'Low Stock (<5)',
-              value: groupThousands(stats.lowCount),
-              icon: AppIcons.warningAmberOutlined,
-              color: stats.lowCount > 0
-                  ? Colors.orange.shade700
-                  : Colors.grey.shade400,
-            ),
             const SizedBox(width: 12),
             _SummaryCard(
               label: 'Total Sale Price',
@@ -646,57 +629,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                           ),
                         ),
                       ),
-
-                      // ── Footer ────────────────────────────────────────────────────
-                      if (state.rows.isNotEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(top: 10),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFE7E9F0)),
-                          ),
-                          child: Row(
-                            children: [
-                              const AppIcon(
-                                AppIcons.infoOutline,
-                                size: 14,
-                                color: Color(0xFF8A8FA3),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Showing ${groupStock<BranchStockModel>(state.rows, _key).length} articles (${state.rows.length} of ${groupThousands(state.totalCount)} products)',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF8A8FA3),
-                                ),
-                              ),
-                              const Spacer(),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEAEFFD),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  'Total: ${groupThousands(stats.totalQuantity)} pairs',
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                     ],
                   ),
                 ),

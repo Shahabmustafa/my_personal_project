@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -614,7 +615,7 @@ class _DesktopTable extends ConsumerWidget {
               ),
               // Rows
               Expanded(
-                child: ListView.separated(
+                child: LoadMoreListView(
                   itemCount: entries.length,
                   separatorBuilder: (_, __) =>
                       const Divider(height: 1, color: Color(0xFFE7E9F0)),
@@ -818,7 +819,7 @@ class _MobileList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListView.builder(
+    return LoadMoreListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       itemCount: entries.length,
       itemBuilder: (_, i) {
