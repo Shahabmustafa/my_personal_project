@@ -187,7 +187,10 @@ class _SaleInvoicesListScreenState extends ConsumerState<SaleInvoicesListScreen>
               decoration: InputDecoration(
                 hintText: 'Search by invoice number (all branches, any date)...',
                 hintStyle: const TextStyle(fontSize: 13),
-                prefixIcon: const AppIcon(AppIcons.search, size: 18),
+                prefixIcon: const Center(
+                  widthFactor: 1,
+                  child: AppIcon(AppIcons.search, size: 17, color: Colors.grey),
+                ),
                 isDense: true,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -208,7 +211,7 @@ class _SaleInvoicesListScreenState extends ConsumerState<SaleInvoicesListScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppIcon(AppIcons.receiptLongOutlined, size: 64, color: Colors.grey),
+                    const AppIcon(AppIcons.receiptLongOutlined, size: 36, color: Colors.grey),
                     const SizedBox(height: 12),
                     Text(
                         !widget.allBranchesByDate

@@ -28,8 +28,19 @@ class ThermalPrintService {
   /// Receipt header ka naam — printer design preview isi ko dikhata hai.
   static const String defaultShopName = _defaultShopName;
 
+  /// 80mm roll — thermal printer ka printable area paper se chhota hota hai,
+  /// is liye right margin zyada rakha taake text/amounts kat na jayein.
+  static final _rollFormat = PdfPageFormat(
+    80 * PdfPageFormat.mm,
+    double.infinity,
+    marginLeft: 4 * PdfPageFormat.mm,
+    marginRight: 9 * PdfPageFormat.mm,
+    marginTop: 5 * PdfPageFormat.mm,
+    marginBottom: 5 * PdfPageFormat.mm,
+  );
+
   static final _boldFont = pw.Font.helveticaBold();
-  static final _regularFont = pw.Font.helvetica();
+  static final _regularFont = pw.Font.helveticaBold();
 
   // ═══════════════════════════════════════════════════════════════════════
   // SALE INVOICE
@@ -166,7 +177,7 @@ class ThermalPrintService {
 
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.roll80,
+        pageFormat: _rollFormat,
         build: (pw.Context ctx) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
@@ -188,12 +199,12 @@ class ThermalPrintService {
             if (headerAddress != null && headerAddress.isNotEmpty)
               pw.Center(
                 child: pw.Text(headerAddress,
-                    style: pw.TextStyle(font: _regularFont, fontSize: 8.5, color: PdfColors.grey700)),
+                    style: pw.TextStyle(font: _boldFont, fontSize: 8.5, color: PdfColors.black)),
               ),
             if (headerPhone != null && headerPhone.isNotEmpty)
               pw.Center(
                 child: pw.Text(headerPhone,
-                    style: pw.TextStyle(font: _regularFont, fontSize: 8.5, color: PdfColors.grey700)),
+                    style: pw.TextStyle(font: _boldFont, fontSize: 8.5, color: PdfColors.black)),
               ),
             pw.SizedBox(height: 10),
             pw.Center(
@@ -250,16 +261,16 @@ class ThermalPrintService {
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
                 pw.Text('Sent by: ________',
-                    style: pw.TextStyle(font: _regularFont, fontSize: 7.5, color: PdfColors.grey700)),
+                    style: pw.TextStyle(font: _boldFont, fontSize: 7.5, color: PdfColors.black)),
                 pw.Text('Received by: ________',
-                    style: pw.TextStyle(font: _regularFont, fontSize: 7.5, color: PdfColors.grey700)),
+                    style: pw.TextStyle(font: _boldFont, fontSize: 7.5, color: PdfColors.black)),
               ],
             ),
             pw.SizedBox(height: 8),
             _dashedDivider(),
             pw.SizedBox(height: 6),
             pw.Text(footerNote,
-                style: pw.TextStyle(font: _regularFont, fontSize: 6.5, color: PdfColors.grey700)),
+                style: pw.TextStyle(font: _boldFont, fontSize: 6.5, color: PdfColors.black)),
           ],
         ),
       ),
@@ -333,7 +344,7 @@ class ThermalPrintService {
 
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.roll80,
+        pageFormat: _rollFormat,
         build: (pw.Context ctx) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
@@ -362,7 +373,7 @@ class ThermalPrintService {
               _dashedDivider(),
               pw.SizedBox(height: 4),
               pw.Text('RETURNED ITEMS',
-                  style: pw.TextStyle(font: _boldFont, fontSize: 8, color: PdfColors.grey700)),
+                  style: pw.TextStyle(font: _boldFont, fontSize: 8, color: PdfColors.black)),
               pw.SizedBox(height: 4),
               _itemsHeader(o),
               _dashedDivider(),
@@ -380,7 +391,7 @@ class ThermalPrintService {
             _dashedDivider(),
             pw.SizedBox(height: 4),
             pw.Text('NEW ITEMS',
-                style: pw.TextStyle(font: _boldFont, fontSize: 7.5, color: PdfColors.grey700)),
+                style: pw.TextStyle(font: _boldFont, fontSize: 7.5, color: PdfColors.black)),
             pw.SizedBox(height: 2),
             _itemsHeader(o),
             _dashedDivider(),
@@ -409,7 +420,7 @@ class ThermalPrintService {
               _dashedDivider(),
               pw.SizedBox(height: 4),
               pw.Text('PAYMENT',
-                  style: pw.TextStyle(font: _boldFont, fontSize: 8, color: PdfColors.grey700)),
+                  style: pw.TextStyle(font: _boldFont, fontSize: 8, color: PdfColors.black)),
               pw.SizedBox(height: 4),
               for (final p in exchange.payments.where((p) => p.amount > 0.01))
                 _kv(
@@ -423,7 +434,7 @@ class ThermalPrintService {
 
             if (o.showNotes)
               pw.Text('Exchanged pairs are subject to inspection before acceptance.',
-                  style: pw.TextStyle(font: _regularFont, fontSize: 6.5, color: PdfColors.grey700)),
+                  style: pw.TextStyle(font: _boldFont, fontSize: 6.5, color: PdfColors.black)),
             ..._footerLines(o),
           ],
         ),
@@ -465,7 +476,7 @@ class ThermalPrintService {
 
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.roll80,
+        pageFormat: _rollFormat,
         build: (pw.Context ctx) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
@@ -516,7 +527,7 @@ class ThermalPrintService {
               _dashedDivider(),
               pw.SizedBox(height: 4),
               pw.Text(paymentsHeading,
-                  style: pw.TextStyle(font: _boldFont, fontSize: 8, color: PdfColors.grey700)),
+                  style: pw.TextStyle(font: _boldFont, fontSize: 8, color: PdfColors.black)),
               pw.SizedBox(height: 4),
               for (final p in payments.where((p) => p.amount > 0.01)) _kv(_payLabel(p.method), _fmt(p.amount)),
             ],
@@ -529,7 +540,7 @@ class ThermalPrintService {
               for (final note in footerNotes)
                 pw.Padding(
                   padding: const pw.EdgeInsets.only(bottom: 3),
-                  child: pw.Text(note, style: pw.TextStyle(font: _regularFont, fontSize: 7.5, color: PdfColors.grey700)),
+                  child: pw.Text(note, style: pw.TextStyle(font: _boldFont, fontSize: 7.5, color: PdfColors.black)),
                 ),
             ..._footerLines(o),
           ],
@@ -564,7 +575,7 @@ class ThermalPrintService {
           child: pw.Text(text, style: style, textAlign: textAlign),
         );
     final smallStyle =
-        pw.TextStyle(font: _regularFont, fontSize: 8.5, color: PdfColors.grey700);
+        pw.TextStyle(font: _boldFont, fontSize: 8.5, color: PdfColors.black);
 
     return [
       if (logo != null && (printer?.showLogo ?? true))
@@ -599,7 +610,7 @@ class ThermalPrintService {
             child: pw.Text(o.extraNote,
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(
-                    font: _regularFont, fontSize: 8, color: PdfColors.grey700)),
+                    font: _boldFont, fontSize: 8, color: PdfColors.black)),
           ),
         ],
         if (o.showThankYou) ...[
@@ -608,7 +619,7 @@ class ThermalPrintService {
             child: pw.Text(o.thankYouText,
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(
-                    font: _regularFont, fontSize: 9, color: PdfColors.grey700)),
+                    font: _boldFont, fontSize: 9, color: PdfColors.black)),
           ),
         ],
       ];
@@ -623,7 +634,12 @@ class ThermalPrintService {
       h('ITEM', 3, pw.TextAlign.left),
       if (o.showColorColumn) h('COLOR', 2, pw.TextAlign.center),
       if (o.showSizeColumn) h('SIZE', 2, pw.TextAlign.center),
-      h('QTY', 1, pw.TextAlign.center),
+      pw.SizedBox(
+        width: 26,
+        child: pw.Text('QTY',
+            style: pw.TextStyle(font: _boldFont, fontSize: 8),
+            textAlign: pw.TextAlign.center),
+      ),
       if (o.showDiscountColumn) h('DIS', 2, pw.TextAlign.center),
       h('TOTAL', 2, pw.TextAlign.right),
     ]);
@@ -649,7 +665,12 @@ class ThermalPrintService {
             c(line.colorName ?? '-', 2, pw.TextAlign.center),
           if (o.showSizeColumn)
             c(line.sizeName ?? '-', 2, pw.TextAlign.center),
-          c('${line.quantity}', 1, pw.TextAlign.center),
+          pw.SizedBox(
+            width: 26,
+            child: pw.Text('${line.quantity}',
+                style: pw.TextStyle(font: _regularFont, fontSize: 8),
+                textAlign: pw.TextAlign.center),
+          ),
           if (o.showDiscountColumn)
             c(line.discount > 0 ? line.discount.toStringAsFixed(0) : '-', 2,
                 pw.TextAlign.center),
@@ -665,7 +686,7 @@ class ThermalPrintService {
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text(label, style: pw.TextStyle(font: _regularFont, fontSize: 8.5, color: PdfColors.grey700)),
+            pw.Text(label, style: pw.TextStyle(font: _boldFont, fontSize: 8.5, color: PdfColors.black)),
             pw.Text(value, style: pw.TextStyle(font: _boldFont, fontSize: 8.5)),
           ],
         ),
@@ -678,7 +699,7 @@ class ThermalPrintService {
         decoration: const pw.BoxDecoration(
           border: pw.Border(
             bottom: pw.BorderSide(
-              color: PdfColors.grey600,
+              color: PdfColors.black,
               width: 0.7,
               style: pw.BorderStyle.dashed,
             ),

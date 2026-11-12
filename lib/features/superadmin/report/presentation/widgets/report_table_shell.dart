@@ -90,7 +90,14 @@ class _ReportTableShellState extends State<ReportTableShell> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _table(),
+          // IntrinsicWidth + minWidth: table kam-az-kam poori screen width le,
+          // taake rows header ke barabar phailen (sirf left mein na simatein).
+          IntrinsicWidth(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: width),
+              child: _table(),
+            ),
+          ),
           if (_loading)
             SizedBox(
               width: width,

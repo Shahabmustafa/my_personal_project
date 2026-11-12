@@ -82,7 +82,11 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
   }
 
   /// Filter badalne ya refresh par: totals + pehla page.
+  int _loadSeq = 0;
+
   Future<void> load() async {
+    // Purani (stale) load ka result naye filter ke data ko overwrite na kare.
+    final seq = ++_loadSeq;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final totals = await _repo.getSummaryTotals(
@@ -90,10 +94,13 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         endDate: state.endDate,
         branchId: state.branchId,
       );
+      if (seq != _loadSeq) return;
       state = state.copyWith(totals: totals);
       final rows = await _fetchPage(1);
+      if (seq != _loadSeq) return;
       state = state.copyWith(transactions: rows, page: 1, isLoading: false);
     } catch (e) {
+      if (seq != _loadSeq) return;
       state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }

@@ -20,3 +20,13 @@ final adminChartsProvider =
           .watch(overviewDatasourceProvider)
           .fetchCharts(branchId: q.$1, days: q.$2),
     );
+
+/// (branchId, from, to) — Branch Reports ka date-range data.
+typedef ReportRangeQuery = (String?, DateTime, DateTime);
+
+final reportRangeProvider =
+    FutureProvider.autoDispose.family<AdminCharts, ReportRangeQuery>(
+      (ref, q) => ref
+          .watch(overviewDatasourceProvider)
+          .fetchReportRange(branchId: q.$1, from: q.$2, to: q.$3),
+    );

@@ -222,4 +222,20 @@ class OverviewDatasource {
     );
     return AdminCharts.fromJson(Map<String, dynamic>.from(res as Map));
   }
+
+  /// Branch Reports: [from]..[to] (dono din shamil) ka poora detail, bina top-N
+  /// limit ke. RPC `branch_report_range` (branch_report_range_migration.sql).
+  Future<AdminCharts> fetchReportRange({
+    String? branchId,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    String d(DateTime x) =>
+        '${x.year}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
+    final res = await _client.rpc(
+      'branch_report_range',
+      params: {'p_branch_id': branchId, 'p_from': d(from), 'p_to': d(to)},
+    );
+    return AdminCharts.fromJson(Map<String, dynamic>.from(res as Map));
+  }
 }

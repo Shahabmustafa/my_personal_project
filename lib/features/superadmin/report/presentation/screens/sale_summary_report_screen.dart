@@ -16,6 +16,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/service/print/print_service.dart';
 
 /// Sale Invoice, Sale Return aur Sale Exchange teeno — ek hi combined list
 /// mein (newest first), top par Total Sale / Total Return / Exchange /
@@ -60,6 +61,39 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
         SaleTransactionType.saleReturn => _returnColor,
         SaleTransactionType.exchange => _exchangeColor,
       };
+
+  /// Row ka invoice / return / exchange us branch ke assigned printer ke
+  /// design mein thermal printer par print karta hai.
+  Future<void> _print(SaleTransactionRow t) async {
+    setState(() => _loadingId = t.id);
+    final repo = ref.read(saleReportRepositoryProvider);
+    try {
+      switch (t.type) {
+        case SaleTransactionType.sale:
+          final inv = await repo.getInvoiceById(t.id);
+          final printer = await repo.getBranchPrinter(inv.branchId);
+          await ThermalPrintService.printSaleInvoice(inv, printer: printer);
+        case SaleTransactionType.saleReturn:
+          final ret = await repo.getReturnById(t.id);
+          final printer = await repo.getBranchPrinter(ret.branchId);
+          await ThermalPrintService.printSaleReturn(ret, printer: printer);
+        case SaleTransactionType.exchange:
+          final exc = await repo.getExchangeById(t.id);
+          final printer = await repo.getBranchPrinter(exc.branchId);
+          await ThermalPrintService.printSaleExchange(exc, printer: printer);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyError(e, prefix: 'Print failed: ')),
+          backgroundColor: Colors.orange.shade700,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loadingId = null);
+    }
+  }
 
   Future<void> _viewDetail(SaleTransactionRow t) async {
     setState(() => _loadingId = t.id);
@@ -353,12 +387,24 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                                     child:
                                                         CircularProgressIndicator(strokeWidth: 2),
                                                   )
-                                                : IconButton(
-                                                    icon: const AppIcon(
-                                                        AppIcons.visibilityOutlined,
-                                                        size: 19),
-                                                    tooltip: 'View',
-                                                    onPressed: () => _viewDetail(t),
+                                                : Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      IconButton(
+                                                        icon: const AppIcon(
+                                                            AppIcons.visibilityOutlined,
+                                                            size: 19),
+                                                        tooltip: 'View',
+                                                        onPressed: () => _viewDetail(t),
+                                                      ),
+                                                      IconButton(
+                                                        icon: const AppIcon(
+                                                            AppIcons.printOutlined,
+                                                            size: 19),
+                                                        tooltip: 'Print',
+                                                        onPressed: () => _print(t),
+                                                      ),
+                                                    ],
                                                   ),
                                           ),
                                         ],
