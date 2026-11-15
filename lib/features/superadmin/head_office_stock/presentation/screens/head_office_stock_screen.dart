@@ -1303,6 +1303,9 @@ class _BarcodeLabel extends StatelessWidget {
                           colorName: stock.colorName,
                           categoryName: stock.categoryName,
                           typeName: stock.typeName,
+                          productName: stock.productName,
+                          salePrice: stock.salePrice,
+                          discount: stock.discount,
                         );
                       },
                     ),

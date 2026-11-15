@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:safishoe_app/core/widget/dash_charts.dart' show fullNum;
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:safishoe_app/features/branch/shared/current_branch_provider.dart';
 
 import '../providers/branch_report_provider.dart';
@@ -114,8 +115,19 @@ class _BranchGraphReportScreenState
     super.dispose();
   }
 
+  // Khali branch = "sab branches" sirf superadmin ke liye; baqi roles ko
+  // branch na mile to koi data nahi (nil uuid kisi branch se match nahi karti).
+  String get _branchId {
+    final id = ref.read(currentBranchIdProvider);
+    if (id.isNotEmpty) return id;
+    final user = ref.read(authProvider).user;
+    return (user?.isSuperAdmin ?? false)
+        ? ''
+        : '00000000-0000-0000-0000-000000000000';
+  }
+
   ReportPageQuery _query(String kind) => (
-        ref.read(currentBranchIdProvider),
+        _branchId,
         kind,
         _start,
         _end,

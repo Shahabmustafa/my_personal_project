@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
 import 'package:safishoe_app/core/constants/app_constants.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../auth/data/model/user_model.dart';
@@ -68,47 +71,75 @@ class UserRemoteDatasource {
     String phoneNumber = '',
     List<String> branchIds = const [],
   }) async {
-    // Step 1: Supabase Auth signup — alag, session-less client se. Main client
-    // par signUp karne se app ka session naye user par chala jata hai aur
-    // superadmin ki baad ki writes (assign, etc.) RLS se reject ho jati hain.
-    final signupClient = SupabaseClient(
-      AppConstants.supabaseUrl,
-      AppConstants.supabaseAnonKey,
-      authOptions: const AuthClientOptions(
-        autoRefreshToken: false,
-        authFlowType: AuthFlowType.implicit,
-      ),
+    // Step 1: Supabase Auth signup — seedhe REST call se. GoTrueClient use
+    // karne par web par uska SIGNED_IN event BroadcastChannel se main client
+    // tak pahunch jata hai aur admin ki session naye user par badal jati hai
+    // (phir agli create RLS se reject hoti hai). REST call ka koi session /
+    // broadcast nahi hota, admin ki session safe rehti hai.
+    final res = await http.post(
+      Uri.parse('${AppConstants.supabaseUrl}/auth/v1/signup'),
+      headers: {
+        'apikey': AppConstants.supabaseAnonKey,
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'email': email, 'password': password}),
     );
-    final User? signedUp;
-    try {
-      signedUp = (await signupClient.auth.signUp(
-        email: email,
-        password: password,
-      ))
-          .user;
-    } finally {
-      await signupClient.dispose();
+    final body = jsonDecode(res.body);
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      final msg = body is Map
+          ? (body['msg'] ?? body['error_description'] ?? body['message'])
+          : null;
+      throw Exception(msg ?? 'Failed to create auth user');
     }
-    if (signedUp == null) throw Exception('Failed to create auth user');
-    final authUser = signedUp;
+    // Auto-confirm on ho to user top-level `id` mein aata hai, warna `user.id`.
+    final userMap = body is Map
+        ? (body['user'] is Map ? body['user'] as Map : body)
+        : null;
+    final authId = userMap?['id'] as String?;
+    if (authId == null) throw Exception('Failed to create auth user');
+    // Pehle se registered email par Supabase (confirm-email on) fake user
+    // wapas karta hai jiski `identities` khali hoti hai.
+    final identities = userMap?['identities'];
+    if (identities is List && identities.isEmpty) {
+      throw Exception('This email is already registered');
+    }
+    final authUser = (id: authId);
 
     // Step 2: Insert into users table
-    await _client.from('users').insert({
-      'id': authUser.id,
-      'username': username,
-      'email': email,
-      'phone_number': phoneNumber,
-      'role': role,
-      'is_active': true,
-    });
+    try {
+      await _client.from('users').insert({
+        'id': authUser.id,
+        'username': username,
+        'email': email,
+        'phone_number': phoneNumber,
+        'role': role,
+        'is_active': true,
+      });
+    } catch (e) {
+      throw Exception(
+        'Auth account was created but the profile could not be saved '
+        '($e). Contact the administrator before retrying with this email.',
+      );
+    }
 
     // Step 3: Auto assign branches if provided
     if (branchIds.isNotEmpty) {
-      await _client.from('user_branches').insert(
-            branchIds
-                .map((bid) => {'user_id': authUser.id, 'branch_id': bid})
-                .toList(),
-          );
+      try {
+        await _client.from('user_branches').insert(
+              branchIds
+                  .map((bid) => {'user_id': authUser.id, 'branch_id': bid})
+                  .toList(),
+            );
+      } catch (e) {
+        // Adhoora user na chhode — profile row wapas hata do.
+        try {
+          await _client.from('users').delete().eq('id', authUser.id);
+        } catch (_) {}
+        throw Exception(
+          'Branch assignment failed, user was not created ($e). '
+          'Contact the administrator before retrying with this email.',
+        );
+      }
     }
 
     // Step 4: Fetch full user with relations

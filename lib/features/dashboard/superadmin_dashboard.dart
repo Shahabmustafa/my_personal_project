@@ -30,7 +30,9 @@ import '../superadmin/report/presentation/screens/branch_reports_screens.dart';
 import '../superadmin/report/presentation/screens/pair_incentive_report_screen.dart';
 import '../superadmin/report/presentation/screens/employee_salary_report_screen.dart';
 import '../branch/attendance/presentation/screens/staff_attendance_screen.dart';
+import '../branch/reports/presentation/screens/branch_graph_report_screen.dart';
 import '../superadmin/report/presentation/screens/sale_summary_report_screen.dart';
+import '../superadmin/report/presentation/screens/profit_loss_report_screen.dart';
 import '../superadmin/warehouse/presentation/screens/warehouse_screen.dart';
 import '../warehouse/company/presentation/screens/companies_screen.dart';
 import '../user/presentation/screens/users_screen.dart';
@@ -318,6 +320,56 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       group: 'Reports',
     ),
     SidebarItem(
+      icon: AppIcons.trendingUpOutlined,
+      label: 'Profit & Loss',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.listAlt,
+      label: 'Daily Sale Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.accessTimeOutlined,
+      label: 'Hourly Sale Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.trendingUpOutlined,
+      label: 'Top Selling Articles',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.sellOutlined,
+      label: 'Category Wise Sale',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.inventory2Outlined,
+      label: 'Brand Wise Sale',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.apartmentOutlined,
+      label: 'Size Wise Sale',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.errorOutline,
+      label: 'Stock Alert Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.badgeOutlined,
+      label: 'Staff Wise Sale',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.peopleOutline,
+      label: 'Top Customers',
+      group: 'Reports',
+    ),
+    SidebarItem(
       icon: AppIcons.accessTimeOutlined,
       label: 'Staff Attendance',
       shortcut: 'N',
@@ -393,6 +445,16 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     StockReturnReportScreen(),
     StockReportScreen(),
     BranchPaymentReportScreen(),
+    ProfitLossReportScreen(),
+    BranchGraphReportScreen(report: BranchGraphReport.dailySale),
+    BranchGraphReportScreen(report: BranchGraphReport.hourlySale),
+    BranchGraphReportScreen(report: BranchGraphReport.topArticles),
+    BranchGraphReportScreen(report: BranchGraphReport.category),
+    BranchGraphReportScreen(report: BranchGraphReport.brand),
+    BranchGraphReportScreen(report: BranchGraphReport.size),
+    BranchGraphReportScreen(report: BranchGraphReport.stockAlert),
+    BranchGraphReportScreen(report: BranchGraphReport.staff),
+    BranchGraphReportScreen(report: BranchGraphReport.customers),
     StaffAttendanceScreen(allBranches: true),
   ];
 

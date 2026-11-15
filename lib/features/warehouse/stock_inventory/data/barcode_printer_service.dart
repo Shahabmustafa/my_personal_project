@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -23,6 +24,9 @@ class BarcodePrintService {
         colorName: stock.colorName,
         categoryName: stock.categoryName,
         typeName: stock.typeName,
+        productName: stock.productName,
+        salePrice: stock.salePrice,
+        discount: stock.discount,
       );
 
   /// Same label, but from plain fields — usable with any stock model.
@@ -32,6 +36,9 @@ class BarcodePrintService {
     String? colorName,
     String? categoryName,
     String? typeName,
+    String? productName,
+    double salePrice = 0,
+    double discount = 0,
   }) async {
     await Printing.layoutPdf(
       name: 'Barcode_$barcode',
@@ -46,9 +53,30 @@ class BarcodePrintService {
         colorName: colorName,
         categoryName: categoryName,
         typeName: typeName,
+        productName: productName,
+        salePrice: salePrice,
+        discount: discount,
       ),
     );
   }
+
+  @visibleForTesting
+  static Future<Uint8List> buildPdfForTest(
+    PdfPageFormat format, {
+    required String barcode,
+    String? sizeName,
+    String? colorName,
+    String? productName,
+    double salePrice = 0,
+    double discount = 0,
+  }) =>
+      _buildPdf(format,
+          barcode: barcode,
+          sizeName: sizeName,
+          colorName: colorName,
+          productName: productName,
+          salePrice: salePrice,
+          discount: discount);
 
   // ── PDF builder ──────────────────────────────────────────────────────
   static Future<Uint8List> _buildPdf(
@@ -58,6 +86,9 @@ class BarcodePrintService {
     String? colorName,
     String? categoryName,
     String? typeName,
+    String? productName,
+    double salePrice = 0,
+    double discount = 0,
   }) async {
     final doc = pw.Document();
 
@@ -80,7 +111,7 @@ class BarcodePrintService {
               style: pw.TextStyle(
                 font: boldFont,
                 fontSize: 12,
-                color: PdfColors.blue800,
+                color: PdfColors.black,
               ),
             ),
             pw.SizedBox(height: 4),
@@ -105,35 +136,85 @@ class BarcodePrintService {
                 letterSpacing: 1.5,
               ),
             ),
-            pw.SizedBox(height: 4),
-
-            pw.Divider(color: PdfColors.grey400, thickness: 0.5),
             pw.SizedBox(height: 3),
 
-            // Size & Color
+            // Article name
+            if ((productName ?? '').isNotEmpty)
+              pw.Text(
+                productName!,
+                maxLines: 1,
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(font: boldFont, fontSize: 9),
+              ),
+            pw.SizedBox(height: 2),
+
+            // Size | Color
             pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: pw.MainAxisAlignment.center,
               children: [
                 _detail('Size', sizeName ?? '—', regularFont, boldFont),
+                pw.SizedBox(width: 10),
                 _detail('Color', colorName ?? '—', regularFont, boldFont),
               ],
             ),
             pw.SizedBox(height: 3),
 
-            // Category & Type
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
-              children: [
-                _detail('Category', categoryName ?? '—', regularFont, boldFont),
-                _detail('Type', typeName ?? '—', regularFont, boldFont),
-              ],
-            ),
+            // Price (+ discount)
+            if (salePrice > 0) _priceRow(salePrice, discount, boldFont),
           ],
         ),
       ),
     );
 
     return Uint8List.fromList(await doc.save());
+  }
+
+  static String _money(double v) {
+    final n = v.round().toString();
+    final b = StringBuffer();
+    for (var i = 0; i < n.length; i++) {
+      if (i > 0 && (n.length - i) % 3 == 0) b.write(',');
+      b.write(n[i]);
+    }
+    return 'Rs $b';
+  }
+
+  static pw.Widget _priceRow(double price, double discount, pw.Font bold) {
+    if (discount <= 0) {
+      return pw.Text(_money(price),
+          style: pw.TextStyle(font: bold, fontSize: 13));
+    }
+    final net = price * (1 - discount / 100);
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.center,
+      crossAxisAlignment: pw.CrossAxisAlignment.center,
+      children: [
+        pw.Text(
+          _money(price),
+          style: pw.TextStyle(
+            font: bold,
+            fontSize: 7.5,
+            color: PdfColors.grey700,
+            decoration: pw.TextDecoration.lineThrough,
+          ),
+        ),
+        pw.SizedBox(width: 4),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+          decoration: const pw.BoxDecoration(
+            color: PdfColors.black,
+            borderRadius: pw.BorderRadius.all(pw.Radius.circular(2)),
+          ),
+          child: pw.Text(
+            '${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}% OFF',
+            style: pw.TextStyle(
+                font: bold, fontSize: 7, color: PdfColors.white),
+          ),
+        ),
+        pw.SizedBox(width: 4),
+        pw.Text(_money(net), style: pw.TextStyle(font: bold, fontSize: 13)),
+      ],
+    );
   }
 
   // ── Label detail row helper ──────────────────────────────────────────

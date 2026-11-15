@@ -127,7 +127,9 @@ class BranchWarehouseReturnNotifier
           clearDestination: headOffice == null,
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) state = state.copyWith(error: friendlyError(e));
+    }
   }
 
   /// Returns null = success | error message = validation failed.
