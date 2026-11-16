@@ -10,9 +10,9 @@ import 'package:safishoe_app/features/warehouse/stock_inventory/data/models/ware
 class BarcodePrintService {
   BarcodePrintService._(); // non-instantiable
 
-  // ── Label dimensions (58mm × 40mm — standard thermal label) ─────────
-  static const double _labelWidthMm = 58;
-  static const double _labelHeightMm = 40;
+  // ── Label dimensions (100mm × 50mm sticker) ─────────────────────────
+  static const double _labelWidthMm = 100;
+  static const double _labelHeightMm = 50;
 
   // ── Shop name printed on every label ────────────────────────────────
   static const String _shopName = 'Safi Shoe';
@@ -95,12 +95,11 @@ class BarcodePrintService {
     // Use built-in fonts — no network call, works on web + mobile + desktop
     final boldFont = pw.Font.helveticaBold();
     final regularFont = pw.Font.helvetica();
-    final monoFont = pw.Font.courier();
-
+    
     doc.addPage(
       pw.Page(
         pageFormat: format,
-        margin: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        margin: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         build: (pw.Context ctx) => pw.Column(
           mainAxisAlignment: pw.MainAxisAlignment.center,
           crossAxisAlignment: pw.CrossAxisAlignment.center,
@@ -110,7 +109,7 @@ class BarcodePrintService {
               _shopName,
               style: pw.TextStyle(
                 font: boldFont,
-                fontSize: 12,
+                fontSize: 13,
                 color: PdfColors.black,
               ),
             ),
@@ -121,7 +120,7 @@ class BarcodePrintService {
               barcode: pw.Barcode.code128(),
               data: barcode,
               width: double.infinity,
-              height: 28,
+              height: 32,
               drawText: false,
               color: PdfColors.black,
             ),
@@ -131,9 +130,10 @@ class BarcodePrintService {
             pw.Text(
               barcode,
               style: pw.TextStyle(
-                font: monoFont,
-                fontSize: 7,
-                letterSpacing: 1.5,
+                font: boldFont,
+                fontSize: 9,
+                letterSpacing: 2.5,
+                color: PdfColors.black,
               ),
             ),
             pw.SizedBox(height: 3),
@@ -144,7 +144,7 @@ class BarcodePrintService {
                 productName!,
                 maxLines: 1,
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(font: boldFont, fontSize: 9),
+                style: pw.TextStyle(font: boldFont, fontSize: 12),
               ),
             pw.SizedBox(height: 2),
 
@@ -153,7 +153,7 @@ class BarcodePrintService {
               mainAxisAlignment: pw.MainAxisAlignment.center,
               children: [
                 _detail('Size', sizeName ?? '—', regularFont, boldFont),
-                pw.SizedBox(width: 10),
+                pw.SizedBox(width: 14),
                 _detail('Color', colorName ?? '—', regularFont, boldFont),
               ],
             ),
@@ -182,7 +182,7 @@ class BarcodePrintService {
   static pw.Widget _priceRow(double price, double discount, pw.Font bold) {
     if (discount <= 0) {
       return pw.Text(_money(price),
-          style: pw.TextStyle(font: bold, fontSize: 13));
+          style: pw.TextStyle(font: bold, fontSize: 16));
     }
     final net = price * (1 - discount / 100);
     return pw.Row(
@@ -193,7 +193,7 @@ class BarcodePrintService {
           _money(price),
           style: pw.TextStyle(
             font: bold,
-            fontSize: 7.5,
+            fontSize: 10,
             color: PdfColors.grey700,
             decoration: pw.TextDecoration.lineThrough,
           ),
@@ -208,11 +208,11 @@ class BarcodePrintService {
           child: pw.Text(
             '${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}% OFF',
             style: pw.TextStyle(
-                font: bold, fontSize: 7, color: PdfColors.white),
+                font: bold, fontSize: 9, color: PdfColors.white),
           ),
         ),
         pw.SizedBox(width: 4),
-        pw.Text(_money(net), style: pw.TextStyle(font: bold, fontSize: 13)),
+        pw.Text(_money(net), style: pw.TextStyle(font: bold, fontSize: 16)),
       ],
     );
   }
@@ -231,13 +231,13 @@ class BarcodePrintService {
           '$label: ',
           style: pw.TextStyle(
             font: regular,
-            fontSize: 7,
-            color: PdfColors.grey700,
+            fontSize: 10,
+            color: PdfColors.black,
           ),
         ),
         pw.Text(
           value,
-          style: pw.TextStyle(font: bold, fontSize: 7),
+          style: pw.TextStyle(font: bold, fontSize: 11),
         ),
       ],
     );

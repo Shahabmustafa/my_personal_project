@@ -11,6 +11,9 @@ class SaleSummaryState {
   final DateTime? startDate;
   final DateTime? endDate;
   final String? branchId;
+
+  /// null = All; 'sale' | 'return' | 'exchange' = sirf wahi type.
+  final String? typeFilter;
   final int page;
   final bool isLoading;
   final bool isLoadingMore;
@@ -22,6 +25,7 @@ class SaleSummaryState {
     this.startDate,
     this.endDate,
     this.branchId,
+    this.typeFilter,
     this.page = 1,
     this.isLoading = false,
     this.isLoadingMore = false,
@@ -32,7 +36,12 @@ class SaleSummaryState {
 
   bool get hasFilter => startDate != null || endDate != null;
 
-  int get totalCount => totals.invoiceCount + totals.returnCount + totals.exchangeCount;
+  int get totalCount => switch (typeFilter) {
+        'sale' => totals.invoiceCount,
+        'return' => totals.returnCount,
+        'exchange' => totals.exchangeCount,
+        _ => totals.invoiceCount + totals.returnCount + totals.exchangeCount,
+      };
   bool get hasMore => transactions.length < totalCount;
   int get totalPages => totalCount == 0 ? 1 : ((totalCount - 1) ~/ pageSize) + 1;
 
@@ -45,6 +54,8 @@ class SaleSummaryState {
     bool clearEndDate = false,
     String? branchId,
     bool clearBranchId = false,
+    String? typeFilter,
+    bool clearTypeFilter = false,
     int? page,
     bool? isLoading,
     bool? isLoadingMore,
@@ -57,6 +68,7 @@ class SaleSummaryState {
         startDate: clearStartDate ? null : startDate ?? this.startDate,
         endDate: clearEndDate ? null : endDate ?? this.endDate,
         branchId: clearBranchId ? null : branchId ?? this.branchId,
+        typeFilter: clearTypeFilter ? null : typeFilter ?? this.typeFilter,
         page: page ?? this.page,
         isLoading: isLoading ?? this.isLoading,
         isLoadingMore: isLoadingMore ?? this.isLoadingMore,
@@ -109,6 +121,7 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         startDate: state.startDate,
         endDate: state.endDate,
         branchId: state.branchId,
+        type: state.typeFilter,
         page: page,
         pageSize: SaleSummaryState.pageSize,
       );
@@ -143,6 +156,16 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
 
   void clearDateRange() {
     state = state.copyWith(clearStartDate: true, clearEndDate: true, page: 1);
+    load();
+  }
+
+  void setType(String? type) {
+    final none = type == null || type.isEmpty;
+    state = state.copyWith(
+      typeFilter: none ? null : type,
+      clearTypeFilter: none,
+      page: 1,
+    );
     load();
   }
 

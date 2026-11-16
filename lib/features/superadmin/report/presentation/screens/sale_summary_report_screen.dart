@@ -17,6 +17,7 @@ import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
 import 'package:safishoe_app/core/service/print/print_service.dart';
+import 'package:safishoe_app/core/widget/branch_filter_dropdown.dart';
 
 /// Sale Invoice, Sale Return aur Sale Exchange teeno — ek hi combined list
 /// mein (newest first), top par Total Sale / Total Return / Exchange /
@@ -152,6 +153,14 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       }
     }
 
+    final typeDropdown = BranchFilterDropdown(
+      label: 'Type',
+      allLabel: 'All',
+      options: const {'sale': 'Sale', 'return': 'Return', 'exchange': 'Exchange'},
+      value: state.typeFilter,
+      onChanged: notifier.setType,
+    );
+
     final header = isMobile
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,6 +190,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                     ),
                   if (!widget.restrictToOwnBranch)
                     ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
+                  typeDropdown,
                   OutlinedButton.icon(
                     icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
                     label: const Text('Filter'),
@@ -207,6 +217,8 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
                 const SizedBox(width: 8),
               ],
+              typeDropdown,
+              const SizedBox(width: 8),
               OutlinedButton.icon(
                 icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
                 label: const Text('Filter'),

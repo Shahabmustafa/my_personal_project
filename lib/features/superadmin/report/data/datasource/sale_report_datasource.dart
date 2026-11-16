@@ -268,11 +268,14 @@ class SaleReportDatasource {
     DateTime? startDate,
     DateTime? endDate,
     String? branchId,
+    String? type,
     required int page,
     required int pageSize,
   }) async {
     final res = await _client.rpc('sale_summary_page', params: {
       ..._summaryParams(startDate, endDate, branchId),
+      // Sirf filter laga ho to bhejo (all = param nahi).
+      if (type != null && type.isNotEmpty) 'p_type': type,
       'p_limit': pageSize,
       'p_offset': (page - 1) * pageSize,
     });

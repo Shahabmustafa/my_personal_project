@@ -72,6 +72,7 @@ class SaleReportRepository {
     DateTime? startDate,
     DateTime? endDate,
     String? branchId,
+    String? type,
     required int page,
     required int pageSize,
   }) =>
@@ -79,6 +80,7 @@ class SaleReportRepository {
           startDate: startDate,
           endDate: endDate,
           branchId: branchId,
+          type: type,
           page: page,
           pageSize: pageSize);
 
