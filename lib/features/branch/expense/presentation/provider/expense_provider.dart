@@ -152,9 +152,10 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
       state = state.copyWith(isSaving: false);
       return null;
     } catch (e) {
-      final message = friendlyError(e);
-      state = state.copyWith(isSaving: false, error: message);
-      return message;
+      // Error sirf return hota hai (dialog snackbar dikhata hai) — state.error
+      // set karne se poori list "Something went wrong" ban jati thi.
+      state = state.copyWith(isSaving: false);
+      return friendlyError(e);
     }
   }
 
@@ -185,9 +186,10 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
       state = state.copyWith(isSaving: false);
       return null;
     } catch (e) {
-      final message = friendlyError(e);
-      state = state.copyWith(isSaving: false, error: message);
-      return message;
+      // Error sirf return hota hai (dialog snackbar dikhata hai) — state.error
+      // set karne se poori list "Something went wrong" ban jati thi.
+      state = state.copyWith(isSaving: false);
+      return friendlyError(e);
     }
   }
 

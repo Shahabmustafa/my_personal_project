@@ -8,6 +8,7 @@ import '../../../profile/presentation/providers/salesman_profile_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Salesman dashboard ka home tab — apni salary/commission ka quick glance
 /// aur aaj/is mahine ki apni sale ka khulasa.
@@ -37,8 +38,15 @@ class SalesmanOverviewScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Assalam-o-Alaikum, ${user?.username ?? ''}',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              Row(
+                    children: [
+                      Expanded(child: Text('Assalam-o-Alaikum, ${user?.username ?? ''}',
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+                      RefreshIconButton(onRefresh: () {
+                        ref.invalidate(salesmanProfileProvider); ref.invalidate(mySalesProvider);
+                      }),
+                    ],
+                  ),
               const SizedBox(height: 2),
               const Text('Summary of your sales today and your profile',
                   style: TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),

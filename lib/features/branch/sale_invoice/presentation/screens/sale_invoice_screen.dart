@@ -106,6 +106,13 @@ class SaleInvoiceScreen extends ConsumerWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.grey.shade200),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: isMobile
                 ? Column(
@@ -173,9 +180,10 @@ class _SaleTypeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return Container(
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
+        color: const Color(0xFFF1F3F8),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
@@ -191,15 +199,25 @@ class _SaleTypeToggle extends StatelessWidget {
   Widget _seg(String label, String type, String icon, Color primary) {
     final selected = value == type;
     final seg = InkWell(
+      borderRadius: BorderRadius.circular(8),
       onTap: () => onChanged(type),
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: stretch ? 6 : 16,
-          vertical: 12,
+          horizontal: stretch ? 6 : 18,
+          vertical: 11,
         ),
         decoration: BoxDecoration(
           color: selected ? primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(7),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: primary.withValues(alpha: 0.28),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisAlignment: stretch
@@ -566,22 +584,33 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       ),
     );
 
-    final netBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        const Text(
-          'Net Amount',
-          style: TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-        Text(
-          state.totalAmount.toStringAsFixed(0),
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: theme.colorScheme.primary,
+    final netBlock = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            'Net Amount',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.primary.withValues(alpha: 0.8),
+            ),
           ),
-        ),
-      ],
+          Text(
+            'Rs. ${state.totalAmount.toStringAsFixed(0)}',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
     );
 
     final clearButton = OutlinedButton.icon(
@@ -589,9 +618,14 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       label: const Text('Clear'),
       style: OutlinedButton.styleFrom(
         foregroundColor: Colors.red,
-        side: const BorderSide(color: Colors.red),
+        side: BorderSide(
+          color: state.cartItems.isEmpty
+              ? Colors.grey.shade300
+              : Colors.red.withValues(alpha: 0.6),
+        ),
+        minimumSize: const Size(0, 46),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       onPressed: state.cartItems.isEmpty
           ? null
@@ -600,7 +634,7 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
 
     final saveButton = Tooltip(
       message: state.manager == null
-          ? 'Select a manager first (branch manager missing — add under Employees)'
+          ? 'Branch manager missing — set the manager\'s salary under Employees'
           : 'Shortcut: Ctrl + S',
       child: FilledButton.icon(
         icon: state.isSaving
@@ -615,8 +649,10 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
             : const AppIcon(AppIcons.receiptLong, size: 18),
         label: const Text('Sale Invoice'),
         style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          minimumSize: const Size(0, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
         onPressed:
             state.isSaving || state.cartItems.isEmpty || state.manager == null
@@ -631,6 +667,13 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, -2),
+          ),
+        ],
       ),
       child: isMobile
           ? Column(
@@ -948,8 +991,8 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
 }
 
 // ── Manager missing warning ────────────────────────────────────────────────
-// Manager branch se auto-resolve hota hai; ye banner sirf tab dikhta hai
-// jab branch ko koi manager assign hi nahi kiya gaya.
+// Manager branch se auto-resolve hota hai (employee_salary se). Ye banner tab
+// dikhta hai jab manager assign hi nahi, ya assign hai lekin salary set nahi.
 
 class _ManagerWarningBanner extends ConsumerWidget {
   const _ManagerWarningBanner();
@@ -963,6 +1006,14 @@ class _ManagerWarningBanner extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    // Manager Users mein assign hai lekin Employees mein salary set nahi?
+    final assignedName = ref.watch(assignedManagerNameProvider).value;
+    final message = assignedName != null && assignedName.isNotEmpty
+        ? 'Manager "$assignedName" is assigned to this branch but has no salary set. '
+            'Add the salary under Employees before creating an invoice.'
+        : 'This branch has no manager assigned. Ask the admin to assign a manager '
+            'to this branch, then add the manager\'s salary under Employees.';
+
     const fg = Color(0xFFC62828);
 
     return Container(
@@ -973,14 +1024,14 @@ class _ManagerWarningBanner extends ConsumerWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: fg.withValues(alpha: 0.35)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          AppIcon(AppIcons.errorOutline, size: 18, color: fg),
-          SizedBox(width: 10),
+          const AppIcon(AppIcons.errorOutline, size: 18, color: fg),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'This branch has no manager assigned. Add a manager under Employees before creating an invoice.',
-              style: TextStyle(
+              message,
+              style: const TextStyle(
                 fontSize: 12.5,
                 color: fg,
                 fontWeight: FontWeight.w600,
@@ -1006,7 +1057,7 @@ class _HoldButtons extends ConsumerWidget {
     final held = ref.watch(heldInvoicesProvider);
     const pad = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
     );
 
     return Row(
@@ -1015,7 +1066,11 @@ class _HoldButtons extends ConsumerWidget {
         OutlinedButton.icon(
           icon: const AppIcon(AppIcons.accessTimeOutlined, size: 18),
           label: const Text('Hold'),
-          style: OutlinedButton.styleFrom(padding: pad, shape: shape),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 46),
+            padding: pad,
+            shape: shape,
+          ),
           onPressed: state.cartItems.isEmpty || state.isSaving
               ? null
               : () async {
@@ -1039,7 +1094,11 @@ class _HoldButtons extends ConsumerWidget {
         OutlinedButton.icon(
           icon: const AppIcon(AppIcons.history, size: 18),
           label: Text('Held (${held.length})'),
-          style: OutlinedButton.styleFrom(padding: pad, shape: shape),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 46),
+            padding: pad,
+            shape: shape,
+          ),
           onPressed: held.isEmpty
               ? null
               : () => showDialog<void>(

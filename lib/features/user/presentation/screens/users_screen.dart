@@ -16,6 +16,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class UsersScreen extends ConsumerStatefulWidget {
   const UsersScreen({super.key});
 
@@ -24,6 +25,23 @@ class UsersScreen extends ConsumerStatefulWidget {
 }
 
 class _UsersScreenState extends ConsumerState<UsersScreen> {
+  /// Role change fail ho to dropdowns ko purani (asal) value par wapas lane ke liye.
+  int _roleResetTick = 0;
+
+  /// Role / active change fail ho to saaf message snackbar mein — list wahin rahe.
+  Future<void> _showResult(Future<String?> action) async {
+    final error = await action;
+    if (error == null || !mounted) return;
+    setState(() => _roleResetTick++);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(error),
+        backgroundColor: Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   String _searchQuery = '';
 
   static const _roles = [
@@ -74,6 +92,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => Future.wait([ref.read(userProvider.notifier).loadAllUsers(), ref.read(branchProvider.notifier).loadAllBranches(), ref.read(warehouseProvider.notifier).loadAllWarehouses(), ref.read(headOfficeProvider.notifier).loadAllHeadOffices()])),
+                const SizedBox(width: 8),
                 if (canEdit)
                   ElevatedButton.icon(
                     onPressed: () => showDialog(context: context, builder: (_) => const AddUserDialog()),
@@ -102,6 +122,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
 
           // Content
           Expanded(
+            key: ValueKey(_roleResetTick),
             child: userState.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : userState.status == UserStatus.error
@@ -116,8 +137,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               users: filtered,
               canEdit: canEdit,
               roles: _roles,
-              onRoleChange: (u, r) => ref.read(userProvider.notifier).updateUserRole(userId: u.id, role: r),
-              onToggleActive: (u) => ref.read(userProvider.notifier).toggleUserActive(userId: u.id, isActive: !u.isActive),
+              onRoleChange: (u, r) => _showResult(ref.read(userProvider.notifier).updateUserRole(userId: u.id, role: r)),
+              onToggleActive: (u) => _showResult(ref.read(userProvider.notifier).toggleUserActive(userId: u.id, isActive: !u.isActive)),
               onAssign: (u) => showDialog(context: context, builder: (_) => AssignDialog(user: u)),
               onChangePassword: (u) => showDialog(context: context, builder: (_) => ChangePasswordDialog(user: u)),
             )
@@ -125,8 +146,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               users: filtered,
               canEdit: canEdit,
               roles: _roles,
-              onRoleChange: (u, r) => ref.read(userProvider.notifier).updateUserRole(userId: u.id, role: r),
-              onToggleActive: (u) => ref.read(userProvider.notifier).toggleUserActive(userId: u.id, isActive: !u.isActive),
+              onRoleChange: (u, r) => _showResult(ref.read(userProvider.notifier).updateUserRole(userId: u.id, role: r)),
+              onToggleActive: (u) => _showResult(ref.read(userProvider.notifier).toggleUserActive(userId: u.id, isActive: !u.isActive)),
               onAssign: (u) => showDialog(context: context, builder: (_) => AssignDialog(user: u)),
               onChangePassword: (u) => showDialog(context: context, builder: (_) => ChangePasswordDialog(user: u)),
             ),

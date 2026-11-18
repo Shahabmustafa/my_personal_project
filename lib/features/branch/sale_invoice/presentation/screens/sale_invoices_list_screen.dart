@@ -295,18 +295,18 @@ class _DesktopInvoiceTable extends StatelessWidget {
                     flex: 2,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                      child: Row(
+                      // Number upar, badges neeche — column tang ho to bhi overflow nahi.
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Flexible(
-                            child: Text(inv.invoiceNumber,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: Theme.of(context).colorScheme.primary)),
-                          ),
+                          Text(inv.invoiceNumber,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context).colorScheme.primary)),
                           if (inv.hasReturn || inv.hasExchange) ...[
-                            const SizedBox(width: 6),
+                            const SizedBox(height: 4),
                             _StatusBadges(hasReturn: inv.hasReturn, hasExchange: inv.hasExchange),
                           ],
                         ],
@@ -545,11 +545,12 @@ class _StatusBadges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // Wrap — jagah kam ho to doosra badge agli line par, overflow nahi.
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
       children: [
         if (hasReturn) _badge('Returned', Colors.red),
-        if (hasReturn && hasExchange) const SizedBox(width: 4),
         if (hasExchange) _badge('Exchanged', Colors.blue),
       ],
     );

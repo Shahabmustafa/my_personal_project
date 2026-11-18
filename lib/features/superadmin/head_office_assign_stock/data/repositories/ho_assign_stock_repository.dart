@@ -12,8 +12,11 @@ class HoAssignStockRepository {
 
   Future<List<HoBranchModel>> getBranches() => _datasource.fetchBranches();
 
-  Future<List<WarehouseStockModel>> getHeadOfficeStock() =>
-      _datasource.fetchHeadOfficeStock();
+  Future<List<WarehouseStockModel>> getHeadOfficeStock({String search = ''}) =>
+      _datasource.fetchHeadOfficeStock(search: search);
+
+  Future<WarehouseStockModel?> getStockByBarcode(String barcode) =>
+      _datasource.fetchStockByBarcode(barcode);
 
   Future<HoAssignStockModel> saveAssignment({
     required String assignmentNumber,

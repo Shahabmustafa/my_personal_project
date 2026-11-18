@@ -8,6 +8,7 @@ import '../../../branch/presentation/providers/branch_state.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 /// Superadmin yahan har branch ke liye ek fixed % likhta hai jo us branch ki
 /// HAR Sale Invoice par khud extra discount ke taur par lagta hai (cashier
 /// ka field disable rehta hai). 0 = us branch par koi extra discount nahi.
@@ -57,18 +58,30 @@ class _BranchInvoiceDiscountScreenState
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 28, 24, 20),
-            child: Column(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Branch Invoice Discount',
-                    style:
-                        TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                SizedBox(height: 4),
-                Text(
-                  'The % set here is applied automatically as an extra discount on every Sale Invoice of that branch (the cashier cannot edit it). 0 = no extra discount.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Branch Invoice Discount',
+                          style: TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 4),
+                      Text(
+                        'The % set here is applied automatically as an extra discount on every Sale Invoice of that branch (the cashier cannot edit it). 0 = no extra discount.',
+                        style:
+                            TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
+                      ),
+                    ],
+                  ),
+                ),
+                RefreshIconButton(
+                  onRefresh: () =>
+                      ref.read(branchProvider.notifier).loadAllBranches(),
                 ),
               ],
             ),

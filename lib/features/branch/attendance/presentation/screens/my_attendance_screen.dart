@@ -14,6 +14,7 @@ import 'package:safishoe_app/features/superadmin/report/presentation/widgets/rep
 import 'package:safishoe_app/features/superadmin/report/presentation/widgets/report_table_shell.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Manager / cashier / salesman ki apni attendance — aaj check in / check
 /// out, is mahine ka khulasa aur pichle din.
@@ -130,8 +131,17 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
 
           return ListView(
             children: [
-              const Text('My Attendance',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('My Attendance',
+                        style: TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.bold)),
+                  ),
+                  RefreshIconButton(
+                      onRefresh: () => ref.invalidate(myAttendanceProvider)),
+                ],
+              ),
               const SizedBox(height: 2),
               const Text('Check In when you arrive for duty, Check Out when you leave',
                   style: TextStyle(fontSize: 13, color: _grey)),

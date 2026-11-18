@@ -9,6 +9,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Head office yahan global "sale amount" discount tiers set karta hai —
 /// jab kisi branch ki sale invoice ka items total kisi tier ke minimum tak
@@ -52,6 +53,8 @@ class SaleDiscountTiersScreen extends ConsumerWidget {
       ),
     );
 
+    final refreshBtn = RefreshIconButton(onRefresh: notifier.load);
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -61,7 +64,7 @@ class SaleDiscountTiersScreen extends ConsumerWidget {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    titleBlock,
+                    Row(children: [Expanded(child: titleBlock), refreshBtn]),
                     const SizedBox(height: 12),
                     SizedBox(width: double.infinity, child: addBtn),
                   ],
@@ -69,6 +72,8 @@ class SaleDiscountTiersScreen extends ConsumerWidget {
               : Row(
                   children: [
                     Expanded(child: titleBlock),
+                    refreshBtn,
+                    const SizedBox(width: 8),
                     addBtn,
                   ],
                 ),

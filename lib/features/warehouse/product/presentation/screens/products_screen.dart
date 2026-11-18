@@ -8,6 +8,7 @@ import '../widgets/product_form_dialog.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class ProductsScreen extends ConsumerStatefulWidget {
   final bool readOnly;
   const ProductsScreen({super.key, this.readOnly = false});
@@ -90,6 +91,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(productProvider.notifier).refresh()),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _showForm(),
                   icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
@@ -191,7 +194,6 @@ class _DesktopTable extends StatelessWidget {
                       Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
                 child: Row(children: [
-                  const _TH('image', flex: 2),
                   const _TH('Article Name', flex: 4),
                   const _TH('Sale Price', flex: 2),
                   const _TH('Purchase Price', flex: 2),
@@ -211,22 +213,6 @@ class _DesktopTable extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 10),
                     child: Row(children: [
-                      Expanded(
-                        flex: 2,
-                        child: p.imageUrl.isNotEmpty
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: Image.network(
-                                  p.imageUrl,
-                                  width: 40,
-                                  height: 40,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                      _placeholder(40),
-                                ),
-                              )
-                            : _placeholder(40),
-                      ),
                       Expanded(
                         flex: 4,
                         child: Text(p.articleName,
@@ -281,16 +267,6 @@ class _DesktopTable extends StatelessWidget {
     );
   }
 
-  static Widget _placeholder(double size) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: const Color(0xFFEAEFFD),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: const AppIcon(AppIcons.inventory2Outlined,
-            size: 18, color: Color(0xFF3E63DD)),
-      );
 }
 
 class _MobileList extends StatelessWidget {
@@ -326,17 +302,6 @@ class _MobileList extends StatelessWidget {
         ),
         child: Row(
           children: [
-            p.imageUrl.isNotEmpty
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(p.imageUrl,
-                        width: 52,
-                        height: 52,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholder()),
-                  )
-                : _placeholder(),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,16 +339,6 @@ class _MobileList extends StatelessWidget {
     );
   }
 
-  static Widget _placeholder() => Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          color: const Color(0xFFEAEFFD),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const AppIcon(AppIcons.inventory2Outlined,
-            size: 22, color: Color(0xFF3E63DD)),
-      );
 }
 
 class _TH extends StatelessWidget {

@@ -75,7 +75,10 @@ class SaleExchangeDatasource {
                       'sale_exchange_id': exchange.id,
                       'branch_id': branchId,
                       'branch_stock_id': item.branchStockId,
-                      'original_sale_invoice_item_id': item.originalItemId,
+                      // Invoice item ya (dobara exchange mein) pichle exchange ki item.
+                      'original_sale_invoice_item_id':
+                          item.originalItemId.isEmpty ? null : item.originalItemId,
+                      'original_exchange_new_item_id': item.originalExchangeItemId,
                       'product_id': item.productId,
                       'size_id': item.sizeId,
                       'color_id': item.colorId,
@@ -137,6 +140,75 @@ class SaleExchangeDatasource {
     }
 
     return exchange;
+  }
+
+  // ── Pichle exchanges mein mili items (dobara exchange ke liye) ─────────
+
+  /// Is invoice se hue exchanges mein jo naye items customer ko mile, aur
+  /// jitne wapas nahi hue — taake wo dobara exchange (wapas / badalna) ho sakein.
+  Future<List<ReturnCartItem>> fetchReceivedItems(String invoiceId) async {
+    final res = await _client
+        .from('sale_exchanges')
+        .select(
+            'exchange_number, '
+            'sale_exchange_new_items(id, branch_stock_id, product_id, size_id, color_id, '
+            'brand_id, category_id, type_id, barcode, quantity, sale_price, purchase_price, '
+            'discount_pct, products(article_name), sizes(number), colors(name), brands(name), '
+            'categories(name), types(name)), '
+            'sale_exchange_return_items(original_exchange_new_item_id, quantity)')
+        .eq('original_invoice_id', invoiceId)
+        .order('created_at', ascending: true);
+
+    final rows = res as List;
+    // Kis new item ki kitni quantity pehle hi wapas ho chuki.
+    final returned = <String, int>{};
+    for (final ex in rows) {
+      for (final r in ((ex as Map)['sale_exchange_return_items'] as List? ?? const [])) {
+        final id = (r as Map)['original_exchange_new_item_id']?.toString();
+        if (id == null) continue;
+        returned[id] = (returned[id] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
+      }
+    }
+
+    String? name(dynamic j, String col) => (j as Map?)?[col] as String?;
+    double num0(dynamic v) => (v as num?)?.toDouble() ?? 0;
+
+    final items = <ReturnCartItem>[];
+    for (final ex in rows) {
+      final label = (ex as Map)['exchange_number']?.toString();
+      for (final n in (ex['sale_exchange_new_items'] as List? ?? const [])) {
+        final m = n as Map<String, dynamic>;
+        final id = m['id'].toString();
+        final qty = (m['quantity'] as num?)?.toInt() ?? 0;
+        final left = (qty - (returned[id] ?? 0)).clamp(0, qty);
+        items.add(ReturnCartItem(
+          originalItemId: '',
+          originalExchangeItemId: id,
+          sourceLabel: label,
+          branchStockId: m['branch_stock_id']?.toString() ?? '',
+          barcode: m['barcode']?.toString() ?? '',
+          productId: m['product_id']?.toString() ?? '',
+          productName: name(m['products'], 'article_name') ?? '',
+          sizeId: m['size_id']?.toString() ?? '',
+          sizeName: name(m['sizes'], 'number') ?? '',
+          colorId: m['color_id']?.toString() ?? '',
+          colorName: name(m['colors'], 'name') ?? '',
+          brandId: m['brand_id']?.toString() ?? '',
+          brandName: name(m['brands'], 'name') ?? '',
+          categoryId: m['category_id']?.toString() ?? '',
+          categoryName: name(m['categories'], 'name') ?? '',
+          typeId: m['type_id']?.toString() ?? '',
+          typeName: name(m['types'], 'name') ?? '',
+          maxQuantity: left,
+          soldQuantity: qty,
+          quantity: 0,
+          salePrice: num0(m['sale_price']),
+          purchasePrice: num0(m['purchase_price']),
+          discountPct: num0(m['discount_pct']),
+        ));
+      }
+    }
+    return items;
   }
 
   // ── Fetch exchanges ──────────────────────────────────────────────────────

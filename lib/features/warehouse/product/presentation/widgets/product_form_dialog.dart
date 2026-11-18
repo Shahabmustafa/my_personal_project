@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../data/model/product_model.dart';
 import '../providers/product_provider.dart';
 
@@ -28,10 +27,6 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
   late final TextEditingController _salePriceCtrl;
   late final TextEditingController _purchasePriceCtrl;
 
-  Uint8List? _imageBytes;
-  String? _imageMime;
-  String? _imageFileName;
-  String? _existingImageUrl;
   bool _isLoading = false;
 
   /// Server-side "article already exists" message, shown inline under the
@@ -51,8 +46,6 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
         text: (p != null && p.purchasePrice != 0)
             ? p.purchasePrice.toStringAsFixed(2)
             : '');
-    _existingImageUrl =
-        (p?.imageUrl.isNotEmpty == true) ? p!.imageUrl : null;
   }
 
   @override
@@ -63,33 +56,11 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 800,
-      maxHeight: 800,
-      imageQuality: 85,
-    );
-    if (picked == null) return;
-    final bytes = await picked.readAsBytes();
-    final ext = picked.name.split('.').last.toLowerCase();
-    final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
-    final safeName = picked.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    setState(() {
-      _imageBytes = bytes;
-      _imageMime = mime;
-      _imageFileName = '${timestamp}_$safeName';
-    });
-  }
-
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
 
-    // Check for a duplicate article name up front, before uploading any image,
-    // so a rejected save never leaves an orphaned file in storage.
+    // Check for a duplicate article name up front.
     final duplicate = await ref.read(productProvider.notifier).articleNameExists(
           _nameCtrl.text.trim(),
           excludeId: widget.product?.id,
@@ -106,34 +77,13 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
       return;
     }
 
-    String imageUrl = _existingImageUrl ?? '';
-
-    if (_imageBytes != null && _imageFileName != null) {
-      final url = await ref.read(productProvider.notifier).uploadImage(
-            fileName: _imageFileName!,
-            bytes: _imageBytes!,
-            mimeType: _imageMime ?? 'image/jpeg',
-          );
-      if (url == null) {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Image upload failed'),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-          ));
-        }
-        return;
-      }
-      imageUrl = url;
-    }
-
     final model = ProductModel(
       id: widget.product?.id ?? '',
       articleName: _nameCtrl.text.trim(),
       salePrice: double.tryParse(_salePriceCtrl.text.trim()) ?? 0,
       purchasePrice: double.tryParse(_purchasePriceCtrl.text.trim()) ?? 0,
-      imageUrl: imageUrl,
+      // Products ab text-only hain; purani image_url (agar ho) jyun ki tyun.
+      imageUrl: widget.product?.imageUrl ?? '',
     );
 
     final error = widget.product == null
@@ -187,48 +137,6 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 4),
-                // Image picker
-                GestureDetector(
-                  onTap: _isLoading ? null : _pickImage,
-                  child: Container(
-                    height: 140,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF7F8FC),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: const Color(0xFFE7E9F0), width: 1.5),
-                    ),
-                    child: _imageBytes != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(9),
-                            child: Image.memory(_imageBytes!,
-                                fit: BoxFit.cover,
-                                width: double.infinity),
-                          )
-                        : _existingImageUrl != null
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(9),
-                                child: Image.network(
-                                  _existingImageUrl!,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  errorBuilder: (_, __, ___) =>
-                                      _uploadPlaceholder(),
-                                ),
-                              )
-                            : _uploadPlaceholder(),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _imageBytes != null
-                      ? 'Image selected — tap to change'
-                      : 'Tap to select image',
-                  style: const TextStyle(
-                      fontSize: 11, color: Color(0xFF8A8FA3)),
-                ),
-                const SizedBox(height: 14),
                 _Field(
                   controller: _nameCtrl,
                   label: 'Article Name *',
@@ -320,17 +228,6 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
       ],
     );
   }
-
-  Widget _uploadPlaceholder() => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          AppIcon(AppIcons.addPhotoAlternateOutlined,
-              size: 36, color: Color(0xFF8A8FA3)),
-          SizedBox(height: 8),
-          Text('Tap to upload image',
-              style: TextStyle(fontSize: 12, color: Color(0xFF8A8FA3))),
-        ],
-      );
 }
 
 class _Field extends StatelessWidget {

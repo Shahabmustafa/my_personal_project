@@ -227,7 +227,8 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SizedBox(
-              width: isMobile ? double.infinity : 360,
+              // Chhota rakha taake Print button Type ke sath usi line mein aaye.
+              width: isMobile ? double.infinity : 250,
               child: TextField(cursorHeight: 16, 
                 controller: _searchCtrl,
                 onChanged: notifier.setSearch,
@@ -729,19 +730,20 @@ class _RowActions extends ConsumerWidget {
 
 // ── Desktop table ────────────────────────────────────────────────────────
 
-/// Fixed column widths — table horizontally scrolls jab screen choti ho,
-/// aur bachi hui jagah trailing filler kha jaata hai (no overflow).
-const _kColWidths = <double>[
-  60, // #
-  210, // Barcode
-  340, // Article (neeche color / size / brand / category / type)
-  130, // Purchase Price
-  130, // Sale Price
-  70, // Qty
-  80, // Discount
-  190, // Actions
+/// Column flex weights — columns available width mein phail/sikud jate hain,
+/// is liye table window mein fit hoti hai. Sirf bohut choti window par
+/// (_kTableMinWidth se kam) horizontal scroll aata hai.
+const _kColFlex = <int>[
+  6, // #
+  20, // Barcode
+  32, // Article (neeche color / size / brand / category / type)
+  15, // Purchase Price
+  15, // Sale Price
+  7, // Qty
+  8, // Discount
+  17, // Actions
 ];
-const _kTableMinWidth = 1450; // sum(_kColWidths) 1410 + row padding 32 + slack
+const _kTableMinWidth = 760;
 
 class _DesktopTable extends StatefulWidget {
   final PaginatedListState<StockInventoryModel> state;
@@ -825,7 +827,6 @@ class _DesktopTableState extends State<_DesktopTable> {
                               _TH('Qty', w: 5, style: headerStyle),
                               _TH('Discount', w: 6, style: headerStyle),
                               _TH('Actions', w: 7, style: headerStyle),
-                              Expanded(child: SizedBox()),
                             ],
                           ),
                         ),
@@ -862,8 +863,8 @@ class _DesktopTableState extends State<_DesktopTable> {
                                       ),
                                       _cell('${g.qty}', i: 5),
                                       _cell(g.discountText, i: 6),
-                                      SizedBox(
-                                        width: _kColWidths[7],
+                                      Expanded(
+                                        flex: _kColFlex[7],
                                         child: TextButton.icon(
                                           onPressed: () =>
                                               widget.onOpen(g.first),
@@ -874,7 +875,6 @@ class _DesktopTableState extends State<_DesktopTable> {
                                           label: Text(g.sizesLabel),
                                         ),
                                       ),
-                                      const Expanded(child: SizedBox()),
                                     ],
                                   ),
                                 ),
@@ -895,8 +895,8 @@ class _DesktopTableState extends State<_DesktopTable> {
   }
 
   /// Sale Invoice ke Article dropdown jaisa — naam, neeche variant ki detail.
-  Widget _articleCell(_Grp g, {required int i}) => SizedBox(
-    width: _kColWidths[i],
+  Widget _articleCell(_Grp g, {required int i}) => Expanded(
+    flex: _kColFlex[i],
     child: Padding(
       padding: const EdgeInsets.only(right: 12),
       child: Column(
@@ -936,8 +936,8 @@ class _DesktopTableState extends State<_DesktopTable> {
     required int i,
     bool bold = false,
     bool mono = false,
-  }) => SizedBox(
-    width: _kColWidths[i],
+  }) => Expanded(
+    flex: _kColFlex[i],
     child: Padding(
       padding: const EdgeInsets.only(right: 12),
       child: Text(
@@ -962,8 +962,8 @@ class _TH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: _kColWidths[w],
+    return Expanded(
+      flex: _kColFlex[w],
       child: Padding(
         padding: const EdgeInsets.only(right: 12),
         child: Text(text, style: style, overflow: TextOverflow.ellipsis),
@@ -1342,19 +1342,26 @@ class _BarcodePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = Colors.black;
-    final totalBars = digits.length * 4;
-    final barWidth = size.width / (totalBars * 1.6);
-    double x = 0;
 
-    for (int i = 0; i < digits.length; i++) {
-      final d = digits[i];
+    // Pehle har bar / gap ki relative chaurai (unit mein) nikalo, phir poore
+    // pattern ko available width mein scale karo — bars kabhi card se bahar nahi.
+    final bars = <(double, bool)>[]; // (width, isBlack)
+    for (final d in digits) {
       for (int j = 0; j < 4; j++) {
-        final w = barWidth * (1 + ((d + j) % 3) * 0.5);
-        if (j.isEven) {
-          canvas.drawRect(Rect.fromLTWH(x, 0, w, size.height), paint);
-        }
-        x += w + barWidth * 0.4;
+        bars.add((1 + ((d + j) % 3) * 0.5, j.isEven));
+        bars.add((0.4, false)); // gap
       }
+    }
+    final totalUnits = bars.fold<double>(0, (sum, b) => sum + b.$1);
+    if (totalUnits <= 0) return;
+    final unit = size.width / totalUnits;
+
+    double x = 0;
+    for (final (w, black) in bars) {
+      if (black) {
+        canvas.drawRect(Rect.fromLTWH(x, 0, w * unit, size.height), paint);
+      }
+      x += w * unit;
     }
   }
 

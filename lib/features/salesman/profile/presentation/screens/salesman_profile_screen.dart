@@ -8,6 +8,7 @@ import '../providers/salesman_profile_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 class SalesmanProfileScreen extends ConsumerWidget {
   const SalesmanProfileScreen({super.key});
@@ -30,8 +31,15 @@ class SalesmanProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('My Profile',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              Row(
+                    children: [
+                      Expanded(child: const Text('My Profile',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+                      RefreshIconButton(onRefresh: () {
+                        ref.invalidate(salesmanProfileProvider); ref.invalidate(salesmanSalaryHistoryProvider);
+                      }),
+                    ],
+                  ),
               const SizedBox(height: 2),
               const Text('Summary of your salary, commission and sales',
                   style: TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),

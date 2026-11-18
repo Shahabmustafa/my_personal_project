@@ -11,6 +11,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class BranchesScreen extends ConsumerStatefulWidget {
   const BranchesScreen({super.key});
 
@@ -77,6 +78,8 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(branchProvider.notifier).loadAllBranches()),
+                const SizedBox(width: 8),
                 if (canEdit)
                   ElevatedButton.icon(
                     onPressed: () => _showForm(context),
@@ -120,13 +123,11 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
                                 branches: filtered,
                                 canEdit: canEdit,
                                 onEdit: (b) => _showForm(context, branch: b),
-                                onDelete: (b) => _confirmDelete(context, b),
                               )
                             : _DesktopTable(
                                 branches: filtered,
                                 canEdit: canEdit,
                                 onEdit: (b) => _showForm(context, branch: b),
-                                onDelete: (b) => _confirmDelete(context, b),
                               ),
           ),
         ],
@@ -145,32 +146,6 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
       ),
     );
   }
-
-  void _confirmDelete(BuildContext context, BranchModel branch) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Branch'),
-        content: Text('Delete "${branch.branchName}"?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () {
-              ref.read(branchProvider.notifier).deleteBranch(branch.id);
-              Navigator.pop(context);
-            },
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // ── Desktop Table ─────────────────────────────────────────────────────────────
@@ -179,13 +154,11 @@ class _DesktopTable extends StatelessWidget {
   final List<BranchModel> branches;
   final bool canEdit;
   final Function(BranchModel) onEdit;
-  final Function(BranchModel) onDelete;
 
   const _DesktopTable({
     required this.branches,
     required this.canEdit,
     required this.onEdit,
-    required this.onDelete,
   });
 
   @override
@@ -289,13 +262,6 @@ class _DesktopTable extends StatelessWidget {
                                 tooltip: 'Edit',
                                 onTap: () => onEdit(b),
                               ),
-                              const SizedBox(width: 8),
-                              _IconBtn(
-                                icon: AppIcons.deleteOutline,
-                                color: Colors.redAccent,
-                                tooltip: 'Delete',
-                                onTap: () => onDelete(b),
-                              ),
                             ])),
                           ),
                       ]),
@@ -317,11 +283,10 @@ class _MobileList extends StatelessWidget {
   final List<BranchModel> branches;
   final bool canEdit;
   final Function(BranchModel) onEdit;
-  final Function(BranchModel) onDelete;
 
   const _MobileList({
     required this.branches, required this.canEdit,
-    required this.onEdit, required this.onDelete,
+    required this.onEdit,
   });
 
   @override
@@ -333,7 +298,6 @@ class _MobileList extends StatelessWidget {
         branch: branches[i],
         canEdit: canEdit,
         onEdit: () => onEdit(branches[i]),
-        onDelete: () => onDelete(branches[i]),
       ),
     );
   }

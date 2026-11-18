@@ -45,7 +45,7 @@ class _AddStockInventoryDialogState
   StockLookupItem? _company;
   final _discountCtrl = TextEditingController(text: '0');
 
-  // Size grid: null group = all sizes. Qty per size id; blank/0 = skip.
+  // Size grid: null group = all sizes. Qty per size id; blank = skip, 0 or more = add.
   String? _groupId;
   final Map<String, TextEditingController> _qtyCtrls = {};
   final _fillAllCtrl = TextEditingController();
@@ -98,6 +98,10 @@ class _AddStockInventoryDialogState
   int _qtyOf(String sizeId) =>
       int.tryParse(_qtyCtrls[sizeId]?.text.trim() ?? '') ?? 0;
 
+  /// Is size mein kuch likha hai (0 bhi)? Khali = skip, "0" = 0 qty ke sath add.
+  bool _hasQty(String sizeId) =>
+      int.tryParse(_qtyCtrls[sizeId]?.text.trim() ?? '') != null;
+
   /// Sizes shown in the grid — the chosen group's, or all — in size order.
   List<StockLookupItem> _gridSizes(
       List<StockLookupItem> allSizes, List<SizeGroupModel> groups) {
@@ -117,7 +121,7 @@ class _AddStockInventoryDialogState
     if (qty == null) return;
     setState(() {
       for (final s in _visibleSizes) {
-        _qtyCtrl(s.id).text = qty == 0 ? '' : '$qty';
+        _qtyCtrl(s.id).text = '$qty';
       }
       _previewed = false;
     });
@@ -134,13 +138,13 @@ class _AddStockInventoryDialogState
 
   bool _validate() {
     bool ok = true;
-    final hasSizeError = !_visibleSizes.any((s) => _qtyOf(s.id) > 0);
+    final hasSizeError = !_visibleSizes.any((s) => _hasQty(s.id));
 
     setState(() {
       _productError = _product == null ? 'Required' : null;
       _brandError = _brand == null ? 'Required' : null;
       _sizesError =
-          hasSizeError ? 'Enter quantity for at least one size' : null;
+          hasSizeError ? 'Enter quantity (0 or more) for at least one size' : null;
       _colorsError = _color == null ? 'Required' : null;
       _categoriesError = _category == null ? 'Required' : null;
       _typesError = _type == null ? 'Required' : null;
@@ -167,8 +171,8 @@ class _AddStockInventoryDialogState
     int counter = 1;
 
     for (final size in _visibleSizes) {
+      if (!_hasQty(size.id)) continue;
       final qty = _qtyOf(size.id);
-      if (qty <= 0) continue;
       rows.add(_StockRow(
         barcode: _generateBarcode(counter),
         product: _product!,
@@ -694,7 +698,8 @@ class _SizeQtyCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final filled = (int.tryParse(controller.text) ?? 0) > 0;
+    // Kuch likha hai (0 bhi) to highlight — khali size skip hota hai.
+    final filled = int.tryParse(controller.text.trim()) != null;
     return Container(
       width: 72,
       decoration: BoxDecoration(

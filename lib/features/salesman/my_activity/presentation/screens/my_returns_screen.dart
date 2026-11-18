@@ -7,6 +7,7 @@ import '../providers/my_activity_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Logged-in salesman ke apne sale returns — read-only history.
 class MyReturnsScreen extends ConsumerWidget {
@@ -44,9 +45,16 @@ class MyReturnsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('My Returns',
+                  Row(
+                    children: [
+                      Expanded(child: const Text('My Returns',
                       style:
-                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+                      RefreshIconButton(onRefresh: () {
+                        ref.invalidate(myReturnsProvider);
+                      }),
+                    ],
+                  ),
                   const SizedBox(height: 2),
                   Text(
                       '${returns.length} return${returns.length == 1 ? '' : 's'} · '

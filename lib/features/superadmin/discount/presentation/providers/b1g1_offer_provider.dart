@@ -41,3 +41,10 @@ final b1g1VariantsProvider = FutureProvider<List<B1g1Variant>>(
 
 final b1g1BranchesProvider = FutureProvider<List<B1g1Lookup>>(
     (ref) => ref.read(b1g1OfferDatasourceProvider).getBranches());
+
+/// Article picker for the offer form — inventory of the selected branches
+/// only. Key = sorted comma-joined branch ids ('' = all branches).
+final b1g1BranchVariantsProvider =
+    FutureProvider.family<List<B1g1Variant>, String>((ref, key) => ref
+        .read(b1g1OfferDatasourceProvider)
+        .getVariants(branchIds: key.isEmpty ? const [] : key.split(',')));

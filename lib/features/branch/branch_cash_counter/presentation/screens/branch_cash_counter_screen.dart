@@ -13,6 +13,7 @@ import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/cash_counter_bar_chart.dart';
 import 'package:safishoe_app/features/superadmin/report/presentation/widgets/report_detail_panel.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class BranchCashCounterScreen extends ConsumerStatefulWidget {
   const BranchCashCounterScreen({super.key});
 
@@ -75,6 +76,9 @@ class _BranchCashCounterScreenState
                     ],
                   ),
                 ),
+                RefreshIconButton(
+                    onRefresh: () => ref.read(branchCashCounterProvider.notifier).refresh()),
+                const SizedBox(width: 8),
                 FilledButton.icon(
                   // Aaj ka balance sab se naya record hai — search lagi ho to
                   // rows filtered hoti hain, is liye tab Pay band rehta hai.

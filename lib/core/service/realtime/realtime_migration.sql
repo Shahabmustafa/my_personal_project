@@ -37,3 +37,11 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.sale_discount_tiers;
 -- row badalte hain) screen bina refresh ke live update (2026-10-18, applied
 -- to LIVE database).
 ALTER PUBLICATION supabase_realtime ADD TABLE public.branch_cash_counter;
+
+-- Employee salary (superadmin/branch) add hote hi branch ki Sale Invoice par
+-- manager/salesman lookups aur "manager salary missing" banner live update
+-- (2026-11-18, applied to LIVE database).
+ALTER PUBLICATION supabase_realtime ADD TABLE public.employee_salary;
+-- Users screen se manager/salesman branch ko assign hote hi live
+-- (2026-11-18, applied to LIVE database).
+ALTER PUBLICATION supabase_realtime ADD TABLE public.user_branches;

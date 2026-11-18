@@ -12,6 +12,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class BankEntriesScreen extends ConsumerStatefulWidget {
   const BankEntriesScreen({super.key});
 
@@ -72,6 +73,8 @@ class _BankEntriesScreenState extends ConsumerState<BankEntriesScreen> {
                       ],
                     ),
                     const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.invalidate(bankEntriesProvider)),
+                const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () => _showAddDialog(context),
                       icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),

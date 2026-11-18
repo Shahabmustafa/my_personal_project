@@ -11,6 +11,7 @@ import '../widgets/customer_detail_panel.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class CustomersScreen extends ConsumerStatefulWidget {
   const CustomersScreen({super.key});
 
@@ -72,6 +73,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(customerProvider.notifier).refresh()),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _showForm(context),
                   icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),

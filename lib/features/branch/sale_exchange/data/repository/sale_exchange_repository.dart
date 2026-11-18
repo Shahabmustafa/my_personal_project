@@ -7,6 +7,10 @@ class SaleExchangeRepository {
 
   Future<String> generateExchangeNumber() => _datasource.generateExchangeNumber();
 
+  /// Pichle exchanges mein mili items (dobara exchange ke liye).
+  Future<List<ReturnCartItem>> getReceivedItems(String invoiceId) =>
+      _datasource.fetchReceivedItems(invoiceId);
+
   Future<SaleExchangeModel> saveExchange({
     required String exchangeNumber,
     required String branchId,

@@ -13,6 +13,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class PrinterHeadsScreen extends ConsumerStatefulWidget {
   const PrinterHeadsScreen({super.key});
 
@@ -90,6 +91,8 @@ class _PrinterHeadsScreenState extends ConsumerState<PrinterHeadsScreen> {
                       ],
                     ),
                     const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.invalidate(printerHeadsProvider)),
+                const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () => _showAddDialog(context),
                       icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
@@ -156,24 +159,32 @@ class _PrinterHeadsScreenState extends ConsumerState<PrinterHeadsScreen> {
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setDialogState) {
           Future<void> pickImage() async {
-            final picked = await ImagePicker().pickImage(
-              source: ImageSource.gallery,
-              maxWidth: 800,
-              maxHeight: 800,
-              imageQuality: 85,
-            );
-            if (picked == null) return;
-            final bytes = await picked.readAsBytes();
-            final ext = picked.name.split('.').last.toLowerCase();
-            final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
-            final safeName =
-                picked.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
-            final timestamp = DateTime.now().millisecondsSinceEpoch;
-            setDialogState(() {
-              imageBytes = bytes;
-              imageMime = mime;
-              imageFileName = '${timestamp}_$safeName';
-            });
+            try {
+              final picked = await ImagePicker().pickImage(
+                source: ImageSource.gallery,
+                maxWidth: 800,
+                maxHeight: 800,
+                imageQuality: 85,
+              );
+              if (picked == null) return;
+              final bytes = await picked.readAsBytes();
+              final ext = picked.name.split('.').last.toLowerCase();
+              final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
+              final safeName =
+                  picked.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+              final timestamp = DateTime.now().millisecondsSinceEpoch;
+              setDialogState(() {
+                imageBytes = bytes;
+                imageMime = mime;
+                imageFileName = '${timestamp}_$safeName';
+              });
+            } catch (e) {
+              // Picker khamoshi se fail na ho — user ko wajah dikhao.
+              if (dialogCtx.mounted) {
+                _snack(dialogCtx, 'Could not select the image: ${friendlyError(e)}',
+                    Colors.red);
+              }
+            }
           }
 
           return AlertDialog(

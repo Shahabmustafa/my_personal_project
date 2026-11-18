@@ -62,6 +62,21 @@ class UserRemoteDatasource {
     return UserModel.fromJson(data);
   }
 
+  /// `users.<column>` mein yeh value pehle se hai? (case ignore)
+  Future<bool> _exists(String column, String value) async {
+    // ilike ke wildcard (% _ \\) ko literal banao.
+    final escaped = value
+        .replaceAll('\\', '\\\\')
+        .replaceAll('%', '\\%')
+        .replaceAll('_', '\\_');
+    final rows = await _client
+        .from('users')
+        .select('id')
+        .ilike(column, escaped)
+        .limit(1);
+    return (rows as List).isNotEmpty;
+  }
+
   /// Create user in Supabase Auth + users table + auto assign branches
   Future<UserModel> createUser({
     required String email,
@@ -71,6 +86,17 @@ class UserRemoteDatasource {
     String phoneNumber = '',
     List<String> branchIds = const [],
   }) async {
+    // Step 0: auth account banane se PEHLE duplicate check — warna auth user
+    // ban jata hai aur profile save fail hone par adhoora account reh jata hai.
+    final cleanUsername = username.trim();
+    final cleanEmail = email.trim();
+    if (await _exists('username', cleanUsername)) {
+      throw Exception('A user with the username "$cleanUsername" already exists');
+    }
+    if (await _exists('email', cleanEmail)) {
+      throw Exception('A user with the email "$cleanEmail" already exists');
+    }
+
     // Step 1: Supabase Auth signup — seedhe REST call se. GoTrueClient use
     // karne par web par uska SIGNED_IN event BroadcastChannel se main client
     // tak pahunch jata hai aur admin ki session naye user par badal jati hai
@@ -89,6 +115,10 @@ class UserRemoteDatasource {
       final msg = body is Map
           ? (body['msg'] ?? body['error_description'] ?? body['message'])
           : null;
+      final text = (msg ?? '').toString();
+      if (text.toLowerCase().contains('already')) {
+        throw Exception('A user with the email "$cleanEmail" already exists');
+      }
       throw Exception(msg ?? 'Failed to create auth user');
     }
     // Auto-confirm on ho to user top-level `id` mein aata hai, warna `user.id`.
@@ -101,7 +131,7 @@ class UserRemoteDatasource {
     // wapas karta hai jiski `identities` khali hoti hai.
     final identities = userMap?['identities'];
     if (identities is List && identities.isEmpty) {
-      throw Exception('This email is already registered');
+      throw Exception('A user with the email "$cleanEmail" already exists');
     }
     final authUser = (id: authId);
 
@@ -116,6 +146,15 @@ class UserRemoteDatasource {
         'is_active': true,
       });
     } catch (e) {
+      if (e is PostgrestException && e.code == '23505') {
+        final m = e.message.toLowerCase();
+        if (m.contains('username')) {
+          throw Exception('A user with the username "$cleanUsername" already exists');
+        }
+        if (m.contains('email')) {
+          throw Exception('A user with the email "$cleanEmail" already exists');
+        }
+      }
       throw Exception(
         'Auth account was created but the profile could not be saved '
         '($e). Contact the administrator before retrying with this email.',

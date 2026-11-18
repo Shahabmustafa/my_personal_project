@@ -50,6 +50,13 @@ class EmployeeSalaryCard extends StatelessWidget {
                           fontWeight: FontWeight.w600, fontSize: 14),
                     ),
                     Text(
+                      salary.userRole.isEmpty
+                          ? '—'
+                          : '${salary.userRole[0].toUpperCase()}${salary.userRole.substring(1)}',
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w500),
+                    ),
+                    Text(
                       salary.branchName.isEmpty ? '—' : salary.branchName,
                       style: const TextStyle(
                           fontSize: 12, color: Color(0xFF8A8FA3)),

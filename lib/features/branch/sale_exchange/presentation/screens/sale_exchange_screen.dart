@@ -446,7 +446,7 @@ class _ExchangeFooter extends ConsumerWidget {
   void _clear(WidgetRef ref) {
     final n = ref.read(saleExchangeProvider.notifier);
     for (final i in ref.read(saleExchangeProvider).returnCartItems) {
-      if (i.quantity > 0) n.setReturnQuantity(i.originalItemId, 0);
+      if (i.quantity > 0) n.setReturnQuantity(i.key, 0);
     }
     for (final i in List.of(ref.read(saleExchangeProvider).newCartItems)) {
       n.removeNewItem(i.branchStockId);

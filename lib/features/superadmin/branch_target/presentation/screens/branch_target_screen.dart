@@ -5,6 +5,7 @@ import '../../../branch/data/model/branch_model.dart';
 import '../../../branch/presentation/providers/branch_provider.dart';
 import '../../data/branch_target_datasource.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Superadmin/admin yahan branch ka target set karta hai. Start date hamesha
 /// aaj hoti hai (badal nahi sakti); admin end date aur ek total amount deta
@@ -248,8 +249,20 @@ class _BranchTargetScreenState extends ConsumerState<BranchTargetScreen> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Text('Branch Target',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          Row(
+            children: [
+              const Expanded(
+                child: Text('Branch Target',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              ),
+              RefreshIconButton(
+                onRefresh: () => Future.wait([
+                  ref.read(branchProvider.notifier).loadAllBranches(),
+                  if (_branchId != null) _selectBranch(_branchId),
+                ]),
+              ),
+            ],
+          ),
           const SizedBox(height: 4),
           const Text(
             'The target starts today. Enter the end date and total amount — the amount is divided equally across the days, then you can raise the target for any day (e.g. Saturday/Sunday) separately.',

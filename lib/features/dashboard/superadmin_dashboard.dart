@@ -48,6 +48,7 @@ import '../superadmin/head_office_assign_stock/presentation/screens/ho_assign_st
 import '../superadmin/overview/presentation/screens/overview_screen.dart';
 import '../superadmin/head_office_purchase/presentation/screens/purchase_invoice_screen.dart';
 import '../superadmin/head_office_purchase/presentation/screens/purchase_return_screen.dart';
+import '../superadmin/company_payment/presentation/screens/company_payment_screen.dart';
 
 import '../superadmin/report/presentation/screens/purchase_summary_report_screen.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -143,6 +144,11 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       icon: AppIcons.storefrontOutlined,
       label: 'Company',
       shortcut: 'O',
+    ),
+    SidebarItem(
+      icon: AppIcons.accountBalanceWalletOutlined,
+      label: 'Company Payment',
+      shortcut: 'Shift+C',
     ),
     SidebarItem(
       icon: AppIcons.savingsOutlined,
@@ -406,6 +412,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     // Companies head-office se juri hain (system mein ek hi head office) —
     // koi warehouse choose karne ki zaroorat nahi.
     CompaniesScreen(),
+    CompanyPaymentScreen(),
     HeadOfficeCashCounterScreen(),
     // Head office ka apna expense.
     HeadOfficeExpenseScreen(),

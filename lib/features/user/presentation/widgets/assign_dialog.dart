@@ -176,27 +176,29 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
           ),
           onPressed: () async {
             final notifier = ref.read(userProvider.notifier);
-            if (_showBranches) {
-              await notifier.assignBranchesToUser(
+            var ok = true;
+            if (ok && _showBranches) {
+              ok = await notifier.assignBranchesToUser(
                 userId: widget.user.id,
                 branchIds: _selectedBranches,
               );
             }
-            if (_showWarehouses) {
-              await notifier.assignWarehousesToUser(
+            if (ok && _showWarehouses) {
+              ok = await notifier.assignWarehousesToUser(
                 userId: widget.user.id,
                 warehouseIds: _selectedWarehouses,
               );
             }
-            if (_showHeadOffices) {
-              await notifier.assignHeadOfficesToUser(
+            if (ok && _showHeadOffices) {
+              ok = await notifier.assignHeadOfficesToUser(
                 userId: widget.user.id,
                 headOfficeIds: _selectedHeadOffices,
               );
             }
             if (!context.mounted) return;
-            final error = ref.read(userProvider).errorMessage;
-            if (error != null) {
+            if (!ok) {
+              final error = ref.read(userProvider).errorMessage ??
+                  'Failed to save assignment';
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(error),

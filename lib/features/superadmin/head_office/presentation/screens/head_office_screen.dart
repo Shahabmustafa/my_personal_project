@@ -11,6 +11,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class HeadOfficeScreen extends ConsumerStatefulWidget {
   const HeadOfficeScreen({super.key});
 
@@ -64,6 +65,8 @@ class _HeadOfficeScreenState extends ConsumerState<HeadOfficeScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(headOfficeProvider.notifier).loadAllHeadOffices()),
+                const SizedBox(width: 8),
                 // Sirf ek hi head office allowed hai — jab tak koi head office
                 // maujood nahi tab hi "Add" button dikhao.
                 if (canEdit && headOfficeState.headOffices.isEmpty)

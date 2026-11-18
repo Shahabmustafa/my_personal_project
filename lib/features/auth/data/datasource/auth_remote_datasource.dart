@@ -24,7 +24,14 @@ class AuthRemoteDatasource {
           user_warehouses(warehouse_id)
         ''')
         .eq('id', authUser.id)
-        .single();
+        .maybeSingle();
+
+    if (data == null) {
+      // Auth account hai lekin profile (users row) nahi — adhoora account.
+      await _client.auth.signOut();
+      throw Exception(
+          'Your account profile was not found. Please contact the administrator.');
+    }
 
     final user = UserModel.fromJson(data);
 

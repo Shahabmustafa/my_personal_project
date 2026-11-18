@@ -19,7 +19,7 @@ begin
       and u.role = 'manager'
       and ub.user_id <> new.user_id
   ) then
-    raise exception 'Is branch me pehle se aik manager hai. Aik branch me sirf aik manager ho sakta hai';
+    raise exception 'This branch already has a manager. A branch can have only one manager.';
   end if;
   return new;
 end;
@@ -46,7 +46,7 @@ begin
       and other.user_id <> new.id
       and u.role = 'manager'
   ) then
-    raise exception 'Is branch me pehle se aik manager hai. Aik branch me sirf aik manager ho sakta hai';
+    raise exception 'This branch already has a manager. A branch can have only one manager.';
   end if;
   return new;
 end;

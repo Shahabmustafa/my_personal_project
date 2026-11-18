@@ -49,19 +49,32 @@ final branchStockCacheProvider = FutureProvider<List<BranchStockModel>>(
 
 // ── Lookups ───────────────────────────────────────────────────────────────
 
-final salesmenProvider = FutureProvider<List<EmployeeLookupItem>>(
-  (ref) => ref
+final salesmenProvider = FutureProvider<List<EmployeeLookupItem>>((ref) {
+  // Realtime — admin Employees mein salary add/edit/delete kare to list turant.
+  ref.watch(tableChangesProvider('employee_salary'));
+  return ref
       .read(saleInvoiceRepositoryProvider)
-      .getSalesmen(ref.watch(currentBranchIdProvider)),
-);
+      .getSalesmen(ref.watch(currentBranchIdProvider));
+});
 
 /// Current branch ka (ek hi) manager — role='manager', employee_salary se.
 /// Null = branch ko koi manager assign nahi → sale block ho jati hai.
-final branchManagerProvider = FutureProvider<EmployeeLookupItem?>(
-  (ref) => ref
+final branchManagerProvider = FutureProvider<EmployeeLookupItem?>((ref) {
+  // Realtime — manager ki salary add hote hi banner khud hat jaye.
+  ref.watch(tableChangesProvider('employee_salary'));
+  return ref
       .read(saleInvoiceRepositoryProvider)
-      .getBranchManager(ref.watch(currentBranchIdProvider)),
-);
+      .getBranchManager(ref.watch(currentBranchIdProvider));
+});
+
+/// Users screen se is branch ko assign hua manager (naam) — salary set na ho
+/// tab bhi. Banner mein "salary missing" aur "manager nahi" ka farq batata hai.
+final assignedManagerNameProvider = FutureProvider<String?>((ref) {
+  ref.watch(tableChangesProvider('user_branches'));
+  return ref
+      .read(saleInvoiceRepositoryProvider)
+      .getAssignedManagerName(ref.watch(currentBranchIdProvider));
+});
 
 final customersForSaleProvider = FutureProvider<List<CustomerModel>>(
   (ref) => ref
@@ -462,6 +475,13 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     if (!mounted) return;
     state = state.copyWith(discountTiers: tiers);
     _syncDiscount();
+  }
+
+  /// Realtime — admin ne manager ki salary add/badli to state.manager abhi set
+  /// (banner hatega aur Save enable). Cart / baqi invoice state nahi chhedi jati.
+  void setManager(EmployeeLookupItem? manager) {
+    if (!mounted) return;
+    state = state.copyWith(manager: manager, clearManager: manager == null);
   }
 
   /// Manager branch se auto-resolve hota hai (koi dropdown nahi — cashier
@@ -968,6 +988,14 @@ final saleInvoiceProvider =
           ref,
           ref.read(saleInvoiceRepositoryProvider),
           ref.watch(currentBranchIdProvider),
+        );
+        // Manager ki salary Employees mein add/badle (realtime) to Save turant
+        // enable — page refresh ki zaroorat nahi.
+        ref.listen<AsyncValue<EmployeeLookupItem?>>(
+          branchManagerProvider,
+          (_, next) {
+            if (next.hasValue) notifier.setManager(next.value);
+          },
         );
         // Admin ke B1G1 offers — load hote hi aur realtime badalne par.
         // Admin ka branch fixed % — load hote hi aur badalne par (realtime).

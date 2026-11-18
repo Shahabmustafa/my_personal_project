@@ -11,6 +11,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class WarehouseCashCounterScreen extends ConsumerStatefulWidget {
   const WarehouseCashCounterScreen({super.key});
 
@@ -89,6 +90,11 @@ class _WarehouseCashCounterScreenState
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () async {
+                  final id = _currentWarehouseId;
+                  if (id.isEmpty) return;
+                  await ref.read(cashCounterProvider.notifier).loadByWarehouse(id);
+                }),
               ],
             ),
           ),

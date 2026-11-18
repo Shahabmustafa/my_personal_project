@@ -13,6 +13,9 @@ class SaleInvoiceRepository {
   Future<EmployeeLookupItem?> getBranchManager(String branchId) =>
       _datasource.fetchBranchManager(branchId);
 
+  Future<String?> getAssignedManagerName(String branchId) =>
+      _datasource.fetchAssignedManagerName(branchId);
+
   Future<List<BankEntryLookupItem>> getBankEntries(String branchId) =>
       _datasource.fetchBankEntries(branchId);
 

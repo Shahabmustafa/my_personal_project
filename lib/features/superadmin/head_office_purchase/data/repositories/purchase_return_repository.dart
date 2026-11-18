@@ -13,8 +13,8 @@ class PurchaseReturnRepository {
   Future<String> generateReturnNumber() =>
       _datasource.generateReturnNumber();
 
-  Future<List<WarehouseStockModel>> getWarehouseStock() =>
-      _datasource.fetchWarehouseStock();
+  Future<List<WarehouseStockModel>> getWarehouseStock({String search = ''}) =>
+      _datasource.fetchWarehouseStock(search: search);
 
   Future<WarehouseStockModel?> getStockByBarcode(String barcode) =>
       _datasource.fetchStockByBarcode(barcode);

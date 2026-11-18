@@ -161,7 +161,7 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
           .read(saleInvoiceRepositoryProvider)
           .getReturnedQuantities(detail);
 
-      final returnItems = detail.items
+      final invoiceReturnItems = detail.items
           .map((i) => ReturnCartItem(
                 originalItemId: i.id,
                 branchStockId: i.branchStockId,
@@ -191,6 +191,15 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
                 isB1g1: i.isB1g1,
               ))
           .toList();
+
+      // Pichle exchanges mein customer ko jo naye items mile (aur wapas nahi
+      // hue) wo bhi dobara exchange ke liye list mein. Load fail ho to bhi
+      // invoice ki apni items se exchange chalta rahe.
+      List<ReturnCartItem> receivedItems = const [];
+      try {
+        receivedItems = await _repo.getReceivedItems(summary.id);
+      } catch (_) {}
+      final returnItems = [...invoiceReturnItems, ...receivedItems];
 
       EmployeeLookupItem? resolvedSalesman;
       if (detail.salesmanId != null) {
@@ -222,13 +231,14 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     }
   }
 
-  void toggleReturnItem(String originalItemId, bool selected) {
-    setReturnQuantity(originalItemId, selected ? 1 : 0);
+  /// [itemKey] = [ReturnCartItem.key] (invoice item id ya exchange item id).
+  void toggleReturnItem(String itemKey, bool selected) {
+    setReturnQuantity(itemKey, selected ? 1 : 0);
   }
 
-  void setReturnQuantity(String originalItemId, int quantity) {
+  void setReturnQuantity(String itemKey, int quantity) {
     final updated = state.returnCartItems.map((i) {
-      if (i.originalItemId != originalItemId) return i;
+      if (i.key != itemKey) return i;
       final capped = quantity.clamp(0, i.maxQuantity);
       return i.copyWith(quantity: capped);
     }).toList();

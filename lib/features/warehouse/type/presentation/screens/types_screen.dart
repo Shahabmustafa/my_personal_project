@@ -8,6 +8,7 @@ import '../widgets/type_form_dialog.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class TypesScreen extends ConsumerStatefulWidget {
   final bool readOnly;
   const TypesScreen({super.key, this.readOnly = false});
@@ -108,6 +109,8 @@ class _TypesScreenState extends ConsumerState<TypesScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(typeProvider.notifier).loadAll()),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _showForm(),
                   icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),

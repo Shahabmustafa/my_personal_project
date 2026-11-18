@@ -7,6 +7,7 @@ import '../providers/my_activity_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Logged-in salesman ke apne sale exchanges — read-only history.
 class MyExchangesScreen extends ConsumerWidget {
@@ -45,9 +46,16 @@ class MyExchangesScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('My Exchanges',
+                  Row(
+                    children: [
+                      Expanded(child: const Text('My Exchanges',
                       style:
-                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+                      RefreshIconButton(onRefresh: () {
+                        ref.invalidate(myExchangesProvider);
+                      }),
+                    ],
+                  ),
                   const SizedBox(height: 2),
                   Text(
                       '${exchanges.length} exchange${exchanges.length == 1 ? '' : 's'} · '

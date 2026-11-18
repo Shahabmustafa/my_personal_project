@@ -10,34 +10,6 @@ class HoAssignStockDatasource {
 
   HoAssignStockDatasource(this._client);
 
-  static const _stockJoin = '''
-    id,
-    barcode,
-    quantity,
-    discount,
-    product_id,
-    size_id,
-    color_id,
-    brand_id,
-    category_id,
-    type_id,
-    sale_price,
-    purchase_price,
-    products ( article_name, sale_price, purchase_price ),
-    sizes    ( number ),
-    colors   ( name ),
-    brands   ( name ),
-    categories ( name ),
-    types    ( name )
-  ''';
-
-  static double _toDouble(dynamic v) {
-    if (v == null) return 0.0;
-    if (v is num) return v.toDouble();
-    if (v is String) return double.tryParse(v) ?? 0.0;
-    return 0.0;
-  }
-
   // ── Generate assignment number ─────────────────────────────────────────────
   Future<String> generateAssignmentNumber() async {
     final res = await _client
@@ -71,65 +43,43 @@ class HoAssignStockDatasource {
   }
 
   // ── Fetch head office stock ────────────────────────────────────────────────
-  Future<List<WarehouseStockModel>> fetchHeadOfficeStock() async {
-    final res = await _client.from('stock_inventory').select(_stockJoin);
-
-    final List<WarehouseStockModel> result = [];
-
-    for (final row in res as List) {
-      try {
-        final map = row as Map<String, dynamic>;
-
-        if (map['product_id'] == null ||
-            map['size_id'] == null ||
-            map['color_id'] == null ||
-            map['brand_id'] == null ||
-            map['category_id'] == null ||
-            map['type_id'] == null) {
-          continue;
-        }
-
-        final productMap = (map['products'] as Map<String, dynamic>?) ?? {};
-        final sizeMap = (map['sizes'] as Map<String, dynamic>?) ?? {};
-        final colorMap = (map['colors'] as Map<String, dynamic>?) ?? {};
-        final brandMap = (map['brands'] as Map<String, dynamic>?) ?? {};
-        final catMap = (map['categories'] as Map<String, dynamic>?) ?? {};
-        final typeMap = (map['types'] as Map<String, dynamic>?) ?? {};
-
-        final safeMap = <String, dynamic>{
-          'id': map['id'] as String,
-          'barcode': map['barcode'] as String? ?? '',
-          'quantity': (map['quantity'] as num? ?? 0).toInt(),
-          'discount': _toDouble(map['discount']),
-          'product_id': map['product_id'] as String,
-          'size_id': map['size_id'] as String,
-          'color_id': map['color_id'] as String,
-          'brand_id': map['brand_id'] as String,
-          'category_id': map['category_id'] as String,
-          'type_id': map['type_id'] as String,
-          'products': {
-            'article_name': productMap['article_name'] as String? ?? '',
-            'sale_price':
-                _toDouble(map['sale_price'] ?? productMap['sale_price']),
-            // Variant ki apni cost (purchase expense ke sath), warna article ki.
-            'purchase_price': _toDouble(
-                map['purchase_price'] ?? productMap['purchase_price']),
-          },
-          'sizes': {'number': sizeMap['number'] as String? ?? ''},
-          'colors': {'name': colorMap['name'] as String? ?? ''},
-          'brands': {'name': brandMap['name'] as String? ?? ''},
-          'categories': {'name': catMap['name'] as String? ?? ''},
-          'types': {'name': typeMap['name'] as String? ?? ''},
-        };
-
-        result.add(WarehouseStockModel.fromJson(safeMap));
-      } catch (_) {
-        continue;
-      }
-    }
-
-    return result;
+  Future<List<WarehouseStockModel>> fetchHeadOfficeStock({String search = ''}) async {
+    var query = _client.from('v_head_office_stock').select();
+    final q = search.trim().toLowerCase();
+    if (q.isNotEmpty) query = query.ilike('search_text', '%$q%');
+    final res = await query
+        .order('product_name', ascending: true)
+        .order('color_name', ascending: true)
+        .limit(50);
+    return (res as List)
+        .map((e) => _fromViewRow(e as Map<String, dynamic>))
+        .toList();
   }
+
+  Future<WarehouseStockModel?> fetchStockByBarcode(String barcode) async {
+    final res = await _client
+        .from('v_head_office_stock')
+        .select()
+        .eq('barcode', barcode)
+        .maybeSingle();
+    return res == null ? null : _fromViewRow(res);
+  }
+
+  static WarehouseStockModel _fromViewRow(Map<String, dynamic> r) =>
+      WarehouseStockModel.fromJson({
+        ...r,
+        'products': {
+          'article_name': r['product_name'],
+          'sale_price': r['sale_price'],
+          'purchase_price': r['purchase_price'],
+        },
+        'sizes': {'number': r['size_name']},
+        'colors': {'name': r['color_name']},
+        'brands': {'name': r['brand_name']},
+        'categories': {'name': r['category_name']},
+        'types': {'name': r['type_name']},
+        'companies': {'name': r['company_name']},
+      });
 
   // ── Decrement head office stock quantity ──────────────────────────────────
   // Assignment save hone ke baad — pending status par bhi head office se ghata do

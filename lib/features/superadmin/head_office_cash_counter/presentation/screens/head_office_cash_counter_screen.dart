@@ -11,6 +11,7 @@ import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/cash_counter_bar_chart.dart';
 import '../../../report/presentation/widgets/report_detail_panel.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 class HeadOfficeCashCounterScreen extends ConsumerStatefulWidget {
   const HeadOfficeCashCounterScreen({super.key});
@@ -87,6 +88,7 @@ class _HeadOfficeCashCounterScreenState
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(headOfficeCashCounterProvider.notifier).load()),
               ],
             ),
           ),

@@ -7,14 +7,12 @@ class BranchCard extends StatelessWidget {
   final BranchModel branch;
   final bool canEdit;
   final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
   const BranchCard({
     super.key,
     required this.branch,
     required this.canEdit,
     required this.onEdit,
-    required this.onDelete,
   });
 
   @override
@@ -65,8 +63,6 @@ class BranchCard extends StatelessWidget {
             Column(
               children: [
                 _ActionBtn(icon: AppIcons.editOutlined, color: const Color(0xFF3E63DD), onTap: onEdit),
-                const SizedBox(height: 6),
-                _ActionBtn(icon: AppIcons.deleteOutline, color: Colors.redAccent, onTap: onDelete),
               ],
             ),
           ],

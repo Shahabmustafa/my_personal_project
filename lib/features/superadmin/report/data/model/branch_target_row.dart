@@ -11,6 +11,9 @@ class BranchTargetRow {
   /// Usi period ki net sale.
   final double netSaleToday;
 
+  /// Pichle saal ke usi period (aaj / mahina / saal) ki net sale.
+  final double lastYearSale;
+
   /// Sirf yearly report mein — Jan..Dec (12 entries) ka target/sale.
   final List<BranchMonthTarget> months;
 
@@ -19,6 +22,7 @@ class BranchTargetRow {
     required this.branchName,
     required this.todayTarget,
     required this.netSaleToday,
+    this.lastYearSale = 0,
     this.months = const [],
   });
 

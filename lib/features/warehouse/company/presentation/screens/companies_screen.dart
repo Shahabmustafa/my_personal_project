@@ -11,6 +11,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class CompaniesScreen extends ConsumerStatefulWidget {
   const CompaniesScreen({super.key});
 
@@ -84,6 +85,8 @@ class _CompaniesScreenState extends ConsumerState<CompaniesScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(companyProvider.notifier).loadAllCompanies()),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _showForm(context),
                   icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),

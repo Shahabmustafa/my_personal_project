@@ -164,6 +164,7 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
                         : ReportTableShell(
                             columns: [
                               if (!restrictToOwnBranch) const DataColumn(label: Text('Branch')),
+                              const DataColumn(label: Text('Last Year Achievement'), numeric: true),
                               const DataColumn(label: Text('Sale Target'), numeric: true),
                               const DataColumn(label: Text('Total Sale'), numeric: true),
                               const DataColumn(label: Text('Achieved %'), numeric: true),
@@ -192,6 +193,9 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
     return DataRow(onSelectChanged: (_) => _open(r), cells: [
       if (!restrictToOwnBranch)
         DataCell(Text(r.branchName, style: const TextStyle(fontWeight: FontWeight.w600))),
+      DataCell(Text(
+        r.lastYearSale != 0 ? 'Rs. ${r.lastYearSale.toStringAsFixed(0)}' : '—',
+      )),
       DataCell(Text(
         hasTarget ? 'Rs. ${r.todayTarget.toStringAsFixed(0)}' : '—',
       )),
@@ -325,6 +329,9 @@ class _MobileBranchTargetList extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
+              _stat('Last Year Achievement',
+                  r.lastYearSale != 0 ? 'Rs. ${r.lastYearSale.toStringAsFixed(0)}' : '—'),
+              const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

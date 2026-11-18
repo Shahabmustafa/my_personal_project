@@ -12,6 +12,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class EmployeeSalaryScreen extends ConsumerStatefulWidget {
   const EmployeeSalaryScreen({super.key});
 
@@ -71,6 +72,8 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
                       ],
                     ),
                     const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.invalidate(employeeSalariesProvider)),
+                const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () => _showAddDialog(context),
                       icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
@@ -252,6 +255,7 @@ class _DesktopTable extends StatelessWidget {
                 child: Row(children: [
                   _TH('#',            flex: 1),
                   _TH('Employee',     flex: 3),
+                  _TH('Role',         flex: 2),
                   _TH('Branch',       flex: 3),
                   _TH('Salary',       flex: 2),
                   _TH('Commission',   flex: 2),
@@ -295,6 +299,18 @@ class _DesktopTable extends StatelessWidget {
                               s.userName.isEmpty ? '—' : s.userName,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w500, fontSize: 13),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: _TD(
+                            child: Text(
+                              s.userRole.isEmpty
+                                  ? '—'
+                                  : '${s.userRole[0].toUpperCase()}${s.userRole.substring(1)}',
+                              style: const TextStyle(fontSize: 12),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

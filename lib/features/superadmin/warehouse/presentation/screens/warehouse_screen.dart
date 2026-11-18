@@ -11,6 +11,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class WarehouseScreen extends ConsumerStatefulWidget {
   const WarehouseScreen({super.key});
 
@@ -68,6 +69,8 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(warehouseProvider.notifier).loadAllWarehouses()),
+                const SizedBox(width: 8),
                 if (canEdit)
                   ElevatedButton.icon(
                     onPressed: () => _showForm(context),

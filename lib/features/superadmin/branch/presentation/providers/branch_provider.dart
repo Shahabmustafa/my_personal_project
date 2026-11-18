@@ -38,7 +38,20 @@ class BranchNotifier extends StateNotifier<BranchState> {
     }
   }
 
+  static String _norm(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Same naam (case / extra spaces ignore) ki doosri branch pehle se hai?
+  bool _nameTaken(BranchModel branch) => state.branches.any(
+      (b) => b.id != branch.id && _norm(b.branchName) == _norm(branch.branchName));
+
+  void _duplicateError(BranchModel branch) {
+    state = state.copyWith(
+        status: BranchStatus.error,
+        errorMessage: 'A branch named "${branch.branchName.trim()}" already exists');
+  }
+
   Future<void> createBranch(BranchModel branch) async {
+    if (_nameTaken(branch)) return _duplicateError(branch);
     state = state.copyWith(status: BranchStatus.loading, errorMessage: null);
     try {
       final created = await _repo.createBranch(branch);
@@ -49,6 +62,7 @@ class BranchNotifier extends StateNotifier<BranchState> {
   }
 
   Future<void> updateBranch(BranchModel branch) async {
+    if (_nameTaken(branch)) return _duplicateError(branch);
     state = state.copyWith(status: BranchStatus.loading, errorMessage: null);
     try {
       final updated = await _repo.updateBranch(branch);

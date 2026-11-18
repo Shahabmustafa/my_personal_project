@@ -110,18 +110,25 @@ class B1g1OfferDatasource {
 
   Future<List<B1g1Lookup>> getProducts() => _lookup('products', 'article_name');
 
-  Future<List<B1g1Variant>> getVariants() async {
-    final res = await _client.from('stock_inventory').select('''
-      product_id, size_id, color_id, brand_id, category_id, type_id,
-      barcode, quantity,
-      products(article_name, sale_price),
-      sizes(number), colors(name), brands(name), categories(name), types(name)
-    ''');
-    String name(dynamic j, String col) =>
-        (j as Map<String, dynamic>?)?[col]?.toString() ?? '';
+  /// Variants in the inventory of [branchIds] (empty = every branch), from
+  /// `v_branch_stock`.
+  Future<List<B1g1Variant>> getVariants({List<String> branchIds = const []}) async {
+    // Supabase caps one request at 1000 rows — page through all stock.
+    final res = <Map<String, dynamic>>[];
+    for (var from = 0;; from += 1000) {
+      var q = _client.from('v_branch_stock').select(
+          'product_id, size_id, color_id, brand_id, category_id, type_id, '
+          'barcode, quantity, sale_price, product_name, size_name, '
+          'color_name, brand_name, category_name, type_name');
+      if (branchIds.isNotEmpty) q = q.inFilter('branch_id', branchIds);
+      final page = await q.order('id', ascending: true).range(from, from + 999)
+          as List;
+      res.addAll(page.cast<Map<String, dynamic>>());
+      if (page.length < 1000) break;
+    }
     final seen = <String>{};
     final list = <B1g1Variant>[];
-    for (final e in res as List) {
+    for (final e in res) {
       String id(String c) => e[c]?.toString() ?? '';
       final key = b1g1VariantKey(
         productId: id('product_id'),
@@ -135,15 +142,15 @@ class B1g1OfferDatasource {
       list.add(B1g1Variant(
         key: key,
         productId: id('product_id'),
-        productName: name(e['products'], 'article_name'),
-        sizeName: name(e['sizes'], 'number'),
-        colorName: name(e['colors'], 'name'),
-        brandName: name(e['brands'], 'name'),
-        categoryName: name(e['categories'], 'name'),
-        typeName: name(e['types'], 'name'),
+        productName: e['product_name']?.toString() ?? '',
+        sizeName: e['size_name']?.toString() ?? '',
+        colorName: e['color_name']?.toString() ?? '',
+        brandName: e['brand_name']?.toString() ?? '',
+        categoryName: e['category_name']?.toString() ?? '',
+        typeName: e['type_name']?.toString() ?? '',
         barcode: id('barcode'),
         salePrice:
-            ((e['products'] as Map?)?['sale_price'] as num?)?.toDouble() ?? 0,
+            (e['sale_price'] as num?)?.toDouble() ?? 0,
         quantity: (e['quantity'] as num?)?.toInt() ?? 0,
       ));
     }

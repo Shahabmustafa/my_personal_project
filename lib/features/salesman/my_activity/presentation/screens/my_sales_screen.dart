@@ -7,6 +7,7 @@ import '../providers/my_activity_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Logged-in salesman ki apni sale invoices — read-only history, "New Sale"
 /// nav item se hi nayi invoice banti hai.
@@ -47,9 +48,16 @@ class MySalesScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('My Sales',
+                  Row(
+                    children: [
+                      Expanded(child: const Text('My Sales',
                       style:
-                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+                      RefreshIconButton(onRefresh: () {
+                        ref.invalidate(mySalesProvider);
+                      }),
+                    ],
+                  ),
                   const SizedBox(height: 2),
                   Text(
                       '${sales.length} invoice${sales.length == 1 ? '' : 's'} · '

@@ -116,25 +116,21 @@ class ExpenseDatasource {
         .toList();
   }
 
+  // Add / edit / delete database ke atomic functions se hote hain — wahi
+  // Cash in Hand check karte hain aur cash counter update karte hain.
+
   Future<void> addHeadOfficeEntry({
     required String headOfficeId,
     required String expenseHeadId,
     required double amount,
     String? note,
   }) async {
-    final counter = await _client.rpc('get_or_create_ho_counter')
-        as Map<String, dynamic>;
-    await _client.from('head_office_expenses').insert({
-      'head_office_id': headOfficeId,
-      'head_office_cash_counter_id': counter['id'],
-      'expense_head_id': expenseHeadId,
-      'amount': amount,
-      'note': note,
+    await _client.rpc('add_head_office_expense', params: {
+      'p_head_office_id': headOfficeId,
+      'p_expense_head_id': expenseHeadId,
+      'p_amount': amount,
+      'p_note': note,
     });
-    await _client.from('head_office_cash_counter').update({
-      'net_amount': _num(counter['net_amount']) - amount,
-      'expense': _num(counter['expense']) + amount,
-    }).eq('id', counter['id']);
   }
 
   Future<void> updateHeadOfficeEntry({
@@ -143,53 +139,15 @@ class ExpenseDatasource {
     required double amount,
     String? note,
   }) async {
-    await _client.from('head_office_expenses').update({
-      'expense_head_id': expenseHeadId,
-      'amount': amount,
-      'note': note,
-    }).eq('id', entry.id);
-    await _adjustHeadOfficeCounter(
-        entry.branchCashCounterId, amount - entry.amount);
+    await _client.rpc('update_head_office_expense', params: {
+      'p_id': entry.id,
+      'p_expense_head_id': expenseHeadId,
+      'p_amount': amount,
+      'p_note': note,
+    });
   }
 
   Future<void> deleteHeadOfficeEntry(ExpenseEntryModel entry) async {
-    await _client.from('head_office_expenses').delete().eq('id', entry.id);
-    await _adjustHeadOfficeCounter(entry.branchCashCounterId, -entry.amount);
-  }
-
-  /// Expense jis din ka hai us counter ka `expense` badalta hai; cash
-  /// (`net_amount`) aage carry hota hai is liye wo aaj ke counter pe.
-  Future<void> _adjustHeadOfficeCounter(String counterId, double delta) async {
-    if (delta == 0) return;
-    final today = await _client.rpc('get_or_create_ho_counter')
-        as Map<String, dynamic>;
-    if (counterId == today['id']?.toString()) {
-      await _client.from('head_office_cash_counter').update({
-        'net_amount': _num(today['net_amount']) - delta,
-        'expense': _num(today['expense']) + delta,
-      }).eq('id', counterId);
-      return;
-    }
-    if (counterId.isNotEmpty) {
-      final row = await _client
-          .from('head_office_cash_counter')
-          .select('expense')
-          .eq('id', counterId)
-          .maybeSingle();
-      if (row != null) {
-        await _client.from('head_office_cash_counter').update({
-          'expense': _num(row['expense']) + delta,
-        }).eq('id', counterId);
-      }
-    }
-    await _client.from('head_office_cash_counter').update({
-      'net_amount': _num(today['net_amount']) - delta,
-    }).eq('id', today['id']);
-  }
-
-  static double _num(dynamic v) {
-    if (v == null) return 0.0;
-    if (v is num) return v.toDouble();
-    return double.tryParse(v.toString()) ?? 0.0;
+    await _client.rpc('delete_head_office_expense', params: {'p_id': entry.id});
   }
 }

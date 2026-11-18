@@ -10,6 +10,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Admin yahan "Buy 1 Get 1 Free" offers banata hai — kin Articles (size /
 /// color ke sath) par lagega. Sab branches ki Sale Invoice mein har 2 pairs mein
@@ -61,6 +62,13 @@ class B1g1OffersScreen extends ConsumerWidget {
 
     final isMobile = MediaQuery.of(context).size.width < 768;
 
+    final refreshBtn = RefreshIconButton(onRefresh: () {
+      ref.invalidate(b1g1OffersProvider);
+      ref.invalidate(b1g1ProductsProvider);
+      ref.invalidate(b1g1VariantsProvider);
+      ref.invalidate(b1g1BranchesProvider);
+    });
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -70,12 +78,17 @@ class B1g1OffersScreen extends ConsumerWidget {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    titleBlock,
+                    Row(children: [Expanded(child: titleBlock), refreshBtn]),
                     const SizedBox(height: 12),
                     SizedBox(width: double.infinity, child: addBtn),
                   ],
                 )
-              : Row(children: [Expanded(child: titleBlock), addBtn]),
+              : Row(children: [
+                  Expanded(child: titleBlock),
+                  refreshBtn,
+                  const SizedBox(width: 8),
+                  addBtn,
+                ]),
           const SizedBox(height: 16),
           Expanded(
             child: offersAsync.when(
@@ -378,7 +391,10 @@ class _OfferFormDialogState extends ConsumerState<_OfferFormDialog> {
   @override
   Widget build(BuildContext context) {
     final products = ref.watch(b1g1ProductsProvider).value ?? const [];
-    final variants = ref.watch(b1g1VariantsProvider).value ?? const [];
+    final known = ref.watch(b1g1VariantsProvider).value ?? const [];
+    final branchKey = (_branchIds.toList()..sort()).join(',');
+    final variantsAsync = ref.watch(b1g1BranchVariantsProvider(branchKey));
+    final variants = variantsAsync.value ?? const [];
     final branches = ref.watch(b1g1BranchesProvider).value ?? const [];
 
     return AlertDialog(
@@ -404,6 +420,7 @@ class _OfferFormDialogState extends ConsumerState<_OfferFormDialog> {
               const SizedBox(height: 14),
               _VariantField(
                 all: variants,
+                known: known,
                 selected: _variantKeys,
                 onChanged: (v) => setState(() => _variantKeys = v),
               ),
@@ -459,18 +476,20 @@ class _OfferFormDialogState extends ConsumerState<_OfferFormDialog> {
 /// variant apne color / size / brand / category / type aur qeemat ke sath.
 class _VariantField extends StatelessWidget {
   final List<B1g1Variant> all;
+  final List<B1g1Variant> known;
   final Set<String> selected;
   final ValueChanged<Set<String>> onChanged;
 
   const _VariantField({
     required this.all,
+    this.known = const [],
     required this.selected,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    final byKey = {for (final v in all) v.key: v};
+    final byKey = {for (final v in [...known, ...all]) v.key: v};
     return GestureDetector(
       onTap: () async {
         final res = await showDialog<Set<String>>(

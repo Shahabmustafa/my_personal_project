@@ -110,14 +110,21 @@ class BranchTargetReportNotifier extends StateNotifier<BranchTargetReportState> 
     try {
       final from = state.from;
       final to = state.to;
+      // Pichle saal ka usi period — Feb 29 jaisi tareekh clamp ho jati hai.
+      DateTime prevYear(DateTime d) {
+        final lastDay = DateTime(d.year - 1, d.month + 1, 0).day;
+        return DateTime(d.year - 1, d.month, d.day > lastDay ? lastDay : d.day);
+      }
       final results = await Future.wait([
         _branchRepo.getAllBranches(),
         _saleRepo.getNetSaleByBranch(date: from, to: to),
         _targetDs.fetchTotalsForRange(from, to),
+        _saleRepo.getNetSaleByBranch(date: prevYear(from), to: prevYear(to)),
       ]);
       final branches = results[0] as List<dynamic>;
       final netByBranch = results[1] as Map<String, double>;
       final targetByBranch = results[2] as Map<String, double>;
+      final lastYearByBranch = results[3] as Map<String, double>;
 
       final rows = branches
           .where((b) => b.isActive as bool)
@@ -126,6 +133,7 @@ class BranchTargetReportNotifier extends StateNotifier<BranchTargetReportState> 
                 branchName: b.branchName as String,
                 todayTarget: targetByBranch[b.id as String] ?? 0,
                 netSaleToday: netByBranch[b.id as String] ?? 0,
+                lastYearSale: lastYearByBranch[b.id as String] ?? 0,
               ))
           .toList()
         ..sort((a, b) => a.branchName.compareTo(b.branchName));

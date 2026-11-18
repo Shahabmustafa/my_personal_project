@@ -9,6 +9,7 @@ import '../widgets/size_groups_dialog.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class SizesScreen extends ConsumerStatefulWidget {
   final bool readOnly;
   /// Size Groups (for the Add Stock size grid) are superadmin-only.
@@ -112,6 +113,8 @@ class _SizesScreenState extends ConsumerState<SizesScreen> {
                   ],
                 ),
                 const Spacer(),
+                RefreshIconButton(onRefresh: () => ref.read(sizeProvider.notifier).loadAll()),
+                const SizedBox(width: 8),
                 if (widget.showSizeGroups) ...[
                   OutlinedButton.icon(
                     onPressed: () => showDialog(

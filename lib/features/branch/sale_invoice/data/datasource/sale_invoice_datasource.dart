@@ -69,6 +69,21 @@ class SaleInvoiceDatasource {
     return list.isNotEmpty ? list.first : null;
   }
 
+  /// Branch ko Users screen se jo manager assign hai uska naam (salary set ho
+  /// ya na ho) — "salary missing" aur "manager assign hi nahi" mein farq batane ke liye.
+  Future<String?> fetchAssignedManagerName(String branchId) async {
+    final res = await _client
+        .from('user_branches')
+        .select('users!inner(username, role)')
+        .eq('branch_id', branchId)
+        .eq('users.role', 'manager')
+        .limit(1);
+    final list = res as List;
+    if (list.isEmpty) return null;
+    final user = (list.first as Map<String, dynamic>)['users'] as Map<String, dynamic>?;
+    return user?['username']?.toString();
+  }
+
   // ── Save sale invoice + items + payment ─────────────────────────────────
   // Stock deduction, cash counter update aur commission sync sab
   // database triggers khud handle karte hain (sale_invoice supabase_migration.sql).

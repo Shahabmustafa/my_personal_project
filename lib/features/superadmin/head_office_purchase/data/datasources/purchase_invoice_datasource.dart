@@ -13,17 +13,6 @@ class PurchaseInvoiceDatasource {
 
   PurchaseInvoiceDatasource(this._client);
 
-  static const _stockJoin = '''
-    *,
-    products(article_name, sale_price, purchase_price),
-    sizes(number),
-    brands(name),
-    companies(name),
-    colors(name),
-    categories(name),
-    types(name)
-  ''';
-
   // ── Cash Counter ──────────────────────────────────────────────────────────
 
   Future<WarehouseCashCounter> getOrCreateCounter() async {
@@ -108,26 +97,48 @@ class PurchaseInvoiceDatasource {
 
   // ── Fetch all head office stock ───────────────────────────────────────────
 
-  Future<List<WarehouseStockModel>> fetchWarehouseStock() async {
-    final response =
-        await _client.from('stock_inventory').select(_stockJoin);
-
+  /// Head-office stock (same source as the Stock Inventory screen:
+  /// `v_head_office_stock`), server-side searched and capped at 50 rows.
+  Future<List<WarehouseStockModel>> fetchWarehouseStock({String search = ''}) async {
+    var query = _client.from('v_head_office_stock').select();
+    final q = search.trim().toLowerCase();
+    if (q.isNotEmpty) query = query.ilike('search_text', '%$q%');
+    final response = await query
+        .order('product_name', ascending: true)
+        .order('color_name', ascending: true)
+        .limit(50);
     return (response as List)
-        .map((e) => WarehouseStockModel.fromJson(e as Map<String, dynamic>))
+        .map((e) => _fromViewRow(e as Map<String, dynamic>))
         .toList();
   }
+
+  static WarehouseStockModel _fromViewRow(Map<String, dynamic> r) =>
+      WarehouseStockModel.fromJson({
+        ...r,
+        'products': {
+          'article_name': r['product_name'],
+          'sale_price': r['sale_price'],
+          'purchase_price': r['purchase_price'],
+        },
+        'sizes': {'number': r['size_name']},
+        'colors': {'name': r['color_name']},
+        'brands': {'name': r['brand_name']},
+        'categories': {'name': r['category_name']},
+        'types': {'name': r['type_name']},
+        'companies': {'name': r['company_name']},
+      });
 
   // ── Fetch stock by barcode ────────────────────────────────────────────────
 
   Future<WarehouseStockModel?> fetchStockByBarcode(String barcode) async {
     final res = await _client
-        .from('stock_inventory')
-        .select(_stockJoin)
+        .from('v_head_office_stock')
+        .select()
         .eq('barcode', barcode)
         .maybeSingle();
 
     if (res == null) return null;
-    return WarehouseStockModel.fromJson(res);
+    return _fromViewRow(res);
   }
 
   // ── Fetch all companies ───────────────────────────────────────────────────

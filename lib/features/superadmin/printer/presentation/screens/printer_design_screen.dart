@@ -101,8 +101,6 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
     final isMobile = MediaQuery.of(context).size.width < 900;
 
     final controls = _Controls(
-      doc: _doc,
-      onDoc: (d) => setState(() => _doc = d),
       position: _position,
       onPosition: (v) => setState(() => _position = v),
       showLogo: _showLogo,
@@ -117,22 +115,64 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
       onShowName: (v) => setState(() => _showName = v),
       onShowPhone: (v) => setState(() => _showPhone = v),
       onShowAddress: (v) => setState(() => _showAddress = v),
-      saving: _saving,
-      onSave: _save,
+    );
+
+    final saveBar = _SaveBar(saving: _saving, onSave: _save);
+
+    // Sale / Exchange / Return ka selector preview ke upar — wahin jahan asar dikhta hai.
+    final docSelector = SegmentedButton<_DocType>(
+      showSelectedIcon: false,
+      style: _segStyle(),
+      segments: const [
+        ButtonSegment(value: _DocType.sale, label: Text('Sale')),
+        ButtonSegment(value: _DocType.exchange, label: Text('Exchange')),
+        ButtonSegment(value: _DocType.ret, label: Text('Return')),
+      ],
+      selected: {_doc},
+      onSelectionChanged: (s) => setState(() => _doc = s.first),
     );
 
     final preview = Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: _ReceiptPreview(
-          printer: widget.printer,
-          doc: _doc,
-          position: _position,
-          showLogo: _showLogo,
-          showName: _showName,
-          showPhone: _showPhone,
-          showAddress: _showAddress,
-          opts: _opts,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'LIVE PREVIEW',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: _muted,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const SizedBox(height: 10),
+            docSelector,
+            const SizedBox(height: 20),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: _ReceiptPreview(
+                printer: widget.printer,
+                doc: _doc,
+                position: _position,
+                showLogo: _showLogo,
+                showName: _showName,
+                showPhone: _showPhone,
+                showAddress: _showAddress,
+                opts: _opts,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -148,14 +188,24 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF2D2D3A),
+            color: _ink,
           ),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: _line),
         ),
       ),
       body: isMobile
           ? ListView(
               children: [
-                Padding(padding: const EdgeInsets.all(16), child: controls),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [controls, saveBar],
+                  ),
+                ),
                 preview,
               ],
             )
@@ -163,13 +213,27 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width: 340,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: controls,
+                  width: 360,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                          child: controls,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          border: Border(top: BorderSide(color: _line)),
+                        ),
+                        child: saveBar,
+                      ),
+                    ],
                   ),
                 ),
-                const VerticalDivider(width: 1, color: Color(0xFFE7E9F0)),
+                const VerticalDivider(width: 1, color: _line),
                 Expanded(child: preview),
               ],
             ),
@@ -179,9 +243,22 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
 
 // ── Controls (left) ─────────────────────────────────────────────────────
 
+const _ink = Color(0xFF2D2D3A);
+const _muted = Color(0xFF8A8FA3);
+const _line = Color(0xFFE7E9F0);
+
+ButtonStyle _segStyle() => SegmentedButton.styleFrom(
+  backgroundColor: Colors.white,
+  foregroundColor: _ink,
+  selectedBackgroundColor: _primary,
+  selectedForegroundColor: Colors.white,
+  side: const BorderSide(color: _line),
+  visualDensity: VisualDensity.compact,
+  padding: const EdgeInsets.symmetric(horizontal: 8),
+  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+);
+
 class _Controls extends StatelessWidget {
-  final _DocType doc;
-  final ValueChanged<_DocType> onDoc;
   final String position;
   final ValueChanged<String> onPosition;
   final bool showLogo, showName, showPhone, showAddress;
@@ -190,12 +267,8 @@ class _Controls extends StatelessWidget {
   final ValueChanged<ReceiptOptions> onOpts;
   final TextEditingController thanksCtrl;
   final TextEditingController noteCtrl;
-  final bool saving;
-  final VoidCallback onSave;
 
   const _Controls({
-    required this.doc,
-    required this.onDoc,
     required this.position,
     required this.onPosition,
     required this.showLogo,
@@ -210,195 +283,183 @@ class _Controls extends StatelessWidget {
     required this.onOpts,
     required this.thanksCtrl,
     required this.noteCtrl,
-    required this.saving,
-    required this.onSave,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Label('PREVIEW'),
-        SegmentedButton<_DocType>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: _DocType.sale, label: Text('Sale')),
-            ButtonSegment(value: _DocType.exchange, label: Text('Exchange')),
-            ButtonSegment(value: _DocType.ret, label: Text('Return')),
-          ],
-          selected: {doc},
-          onSelectionChanged: (s) => onDoc(s.first),
-        ),
-        const SizedBox(height: 22),
-        const _Label('LOGO POSITION'),
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(
-              value: 'left',
-              icon: Icon(Icons.format_align_left, size: 18),
-              label: Text('Left'),
-            ),
-            ButtonSegment(
-              value: 'center',
-              icon: Icon(Icons.format_align_center, size: 18),
-              label: Text('Center'),
-            ),
-            ButtonSegment(
-              value: 'right',
-              icon: Icon(Icons.format_align_right, size: 18),
-              label: Text('Right'),
-            ),
-          ],
-          selected: {position},
-          onSelectionChanged: (s) => onPosition(s.first),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Name, phone and address follow the logo side.',
-          style: TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
-        ),
-        const SizedBox(height: 22),
-        const _Label('SHOW ON RECEIPT'),
-        _Toggle('Logo', showLogo, onShowLogo),
-        _Toggle('Name', showName, onShowName),
-        _Toggle('Phone number', showPhone, onShowPhone),
-        _Toggle('Address', showAddress, onShowAddress),
-        const SizedBox(height: 22),
-        const _Label('INVOICE DETAILS'),
-        _Toggle(
-          'Invoice / document number',
-          opts.showDocNumber,
-          (v) => onOpts(opts.copyWith(showDocNumber: v)),
-        ),
-        _Toggle(
-          'Date',
-          opts.showDate,
-          (v) => onOpts(opts.copyWith(showDate: v)),
-        ),
-        _Toggle(
-          'Customer',
-          opts.showCustomer,
-          (v) => onOpts(opts.copyWith(showCustomer: v)),
-        ),
-        _Toggle(
-          'Salesman',
-          opts.showSalesman,
-          (v) => onOpts(opts.copyWith(showSalesman: v)),
-        ),
-        const SizedBox(height: 22),
-        const _Label('ITEM COLUMNS'),
-        _Toggle(
-          'Color',
-          opts.showColorColumn,
-          (v) => onOpts(opts.copyWith(showColorColumn: v)),
-        ),
-        _Toggle(
-          'Size',
-          opts.showSizeColumn,
-          (v) => onOpts(opts.copyWith(showSizeColumn: v)),
-        ),
-        _Toggle(
-          'Discount',
-          opts.showDiscountColumn,
-          (v) => onOpts(opts.copyWith(showDiscountColumn: v)),
-        ),
-        const SizedBox(height: 22),
-        const _Label('TOTALS'),
-        _Toggle(
-          'Sub total',
-          opts.showSubTotal,
-          (v) => onOpts(opts.copyWith(showSubTotal: v)),
-        ),
-        _Toggle(
-          'Discount lines',
-          opts.showDiscount,
-          (v) => onOpts(opts.copyWith(showDiscount: v)),
-        ),
-        _Toggle(
-          'Payment method / amounts',
-          opts.showPayments,
-          (v) => onOpts(opts.copyWith(showPayments: v)),
-        ),
-        const SizedBox(height: 22),
-        const _Label('FOOTER'),
-        _Toggle(
-          'Policy notes',
-          opts.showNotes,
-          (v) => onOpts(opts.copyWith(showNotes: v)),
-        ),
-        _Toggle(
-          'Thank-you line',
-          opts.showThankYou,
-          (v) => onOpts(opts.copyWith(showThankYou: v)),
-        ),
-        const SizedBox(height: 8),
-        TextField(cursorHeight: 16, 
-          controller: thanksCtrl,
-          onChanged: (v) => onOpts(opts.copyWith(thankYouText: v)),
-          decoration: const InputDecoration(
-            labelText: 'Thank-you text',
-            isDense: true,
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextField(cursorHeight: 16, 
-          controller: noteCtrl,
-          onChanged: (v) => onOpts(opts.copyWith(extraNote: v)),
-          maxLines: 2,
-          decoration: const InputDecoration(
-            labelText: 'Extra footer note (optional)',
-            isDense: true,
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 22),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: saving ? null : onSave,
-            icon: saving
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.save_outlined, size: 18),
-            label: const Text('Save Design'),
-            style: FilledButton.styleFrom(
-              backgroundColor: _primary,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+        _Section(
+          icon: Icons.business_outlined,
+          title: 'Header',
+          children: [
+            const Text('Logo position',
+                style: TextStyle(
+                    fontSize: 12.5, fontWeight: FontWeight.w600, color: _ink)),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                style: _segStyle(),
+                segments: const [
+                  ButtonSegment(value: 'left', label: Text('Left')),
+                  ButtonSegment(value: 'center', label: Text('Center')),
+                  ButtonSegment(value: 'right', label: Text('Right')),
+                ],
+                selected: {position},
+                onSelectionChanged: (s) => onPosition(s.first),
               ),
             ),
-          ),
+            const SizedBox(height: 6),
+            const Text(
+              'Name, phone and address follow the logo side.',
+              style: TextStyle(fontSize: 11.5, color: _muted),
+            ),
+            const SizedBox(height: 8),
+            _Toggle('Logo', showLogo, onShowLogo),
+            _Toggle('Name', showName, onShowName),
+            _Toggle('Phone number', showPhone, onShowPhone),
+            _Toggle('Address', showAddress, onShowAddress),
+          ],
+        ),
+        _Section(
+          icon: Icons.receipt_long_outlined,
+          title: 'Invoice details',
+          children: [
+            _Toggle('Invoice / document number', opts.showDocNumber,
+                (v) => onOpts(opts.copyWith(showDocNumber: v))),
+            _Toggle('Date', opts.showDate,
+                (v) => onOpts(opts.copyWith(showDate: v))),
+            _Toggle('Customer', opts.showCustomer,
+                (v) => onOpts(opts.copyWith(showCustomer: v))),
+            _Toggle('Salesman', opts.showSalesman,
+                (v) => onOpts(opts.copyWith(showSalesman: v))),
+          ],
+        ),
+        _Section(
+          icon: Icons.view_column_outlined,
+          title: 'Item columns',
+          children: [
+            _Toggle('Color', opts.showColorColumn,
+                (v) => onOpts(opts.copyWith(showColorColumn: v))),
+            _Toggle('Size', opts.showSizeColumn,
+                (v) => onOpts(opts.copyWith(showSizeColumn: v))),
+            _Toggle('Discount', opts.showDiscountColumn,
+                (v) => onOpts(opts.copyWith(showDiscountColumn: v))),
+          ],
+        ),
+        _Section(
+          icon: Icons.calculate_outlined,
+          title: 'Totals',
+          children: [
+            _Toggle('Sub total', opts.showSubTotal,
+                (v) => onOpts(opts.copyWith(showSubTotal: v))),
+            _Toggle('Discount lines', opts.showDiscount,
+                (v) => onOpts(opts.copyWith(showDiscount: v))),
+            _Toggle('Payment method / amounts', opts.showPayments,
+                (v) => onOpts(opts.copyWith(showPayments: v))),
+          ],
+        ),
+        _Section(
+          icon: Icons.notes_outlined,
+          title: 'Footer',
+          children: [
+            _Toggle('Policy notes', opts.showNotes,
+                (v) => onOpts(opts.copyWith(showNotes: v))),
+            _Toggle('Thank-you line', opts.showThankYou,
+                (v) => onOpts(opts.copyWith(showThankYou: v))),
+            const SizedBox(height: 10),
+            TextField(
+              cursorHeight: 16,
+              controller: thanksCtrl,
+              onChanged: (v) => onOpts(opts.copyWith(thankYouText: v)),
+              decoration: _fieldDecor('Thank-you text'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              cursorHeight: 16,
+              controller: noteCtrl,
+              onChanged: (v) => onOpts(opts.copyWith(extraNote: v)),
+              maxLines: 2,
+              decoration: _fieldDecor('Extra footer note (optional)'),
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _Label extends StatelessWidget {
-  final String text;
-  const _Label(this.text);
+InputDecoration _fieldDecor(String label) => InputDecoration(
+  labelText: label,
+  isDense: true,
+  filled: true,
+  fillColor: Colors.white,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _line),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _line),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _primary, width: 1.5),
+  ),
+);
+
+/// Ek group ka white card — icon + title, neeche toggles / fields.
+class _Section extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final List<Widget> children;
+  const _Section({
+    required this.icon,
+    required this.title,
+    required this.children,
+  });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        color: Color(0xFF8A8FA3),
-        letterSpacing: 0.5,
-      ),
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 14),
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: _line),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: _primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, size: 16, color: _primary),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: _ink,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ...children,
+      ],
     ),
   );
 }
@@ -413,10 +474,49 @@ class _Toggle extends StatelessWidget {
   Widget build(BuildContext context) => SwitchListTile(
     contentPadding: EdgeInsets.zero,
     dense: true,
-    title: Text(label, style: const TextStyle(fontSize: 14)),
+    visualDensity: const VisualDensity(vertical: -2),
+    title: Text(label, style: const TextStyle(fontSize: 13.5, color: _ink)),
     value: value,
-    activeThumbColor: _primary,
+    activeThumbColor: Colors.white,
+    activeTrackColor: _primary,
+    inactiveThumbColor: Colors.white,
+    inactiveTrackColor: const Color(0xFFD5D8E2),
+    trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
     onChanged: onChanged,
+  );
+}
+
+/// Save Design button — desktop par left panel ke neeche fixed, mobile par
+/// controls ke baad.
+class _SaveBar extends StatelessWidget {
+  final bool saving;
+  final VoidCallback onSave;
+  const _SaveBar({required this.saving, required this.onSave});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: FilledButton.icon(
+      onPressed: saving ? null : onSave,
+      icon: saving
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Icon(Icons.save_outlined, size: 18),
+      label: const Text('Save Design'),
+      style: FilledButton.styleFrom(
+        backgroundColor: _primary,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    ),
   );
 }
 

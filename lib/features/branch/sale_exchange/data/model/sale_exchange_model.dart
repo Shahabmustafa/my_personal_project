@@ -365,7 +365,16 @@ class SaleExchangeNewItemModel {
 /// opts a line in (capped at maxQuantity = sold on that line minus what was
 /// already returned/exchanged earlier).
 class ReturnCartItem {
+  /// Original sale invoice item ki id. Pichle exchange mein mili item ke liye
+  /// khali ('') — us ke liye [originalExchangeItemId] set hoti hai.
   final String originalItemId;
+
+  /// Pichle exchange ki `sale_exchange_new_items` row — "exchange ki hui item
+  /// dobara exchange" ke liye. Invoice item ke liye null.
+  final String? originalExchangeItemId;
+
+  /// Kahan se aayi, e.g. "EXC-000001" (sirf exchange-mili items ke liye).
+  final String? sourceLabel;
   final String branchStockId;
   final String barcode;
   final String productId;
@@ -416,7 +425,15 @@ class ReturnCartItem {
     required this.purchasePrice,
     required this.discountPct,
     this.isB1g1 = false,
+    this.originalExchangeItemId,
+    this.sourceLabel,
   }) : soldQuantity = soldQuantity ?? maxQuantity;
+
+  /// Cart mein is line ki pehchan (invoice item id ya exchange item id).
+  String get key => originalExchangeItemId ?? originalItemId;
+
+  /// Pichle exchange mein mili item hai?
+  bool get isFromExchange => originalExchangeItemId != null;
 
   int get alreadyReturned => isB1g1 ? 0 : soldQuantity - maxQuantity;
 
@@ -448,6 +465,8 @@ class ReturnCartItem {
       purchasePrice: purchasePrice,
       discountPct: discountPct,
       isB1g1: isB1g1,
+      originalExchangeItemId: originalExchangeItemId,
+      sourceLabel: sourceLabel,
     );
   }
 }

@@ -76,7 +76,7 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
                         // Select all par pehle se selected lines ki qty na badlo.
                         if (!allSelected && i.quantity > 0) continue;
                         notifier.toggleReturnItem(
-                            i.originalItemId, !allSelected);
+                            i.key, !allSelected);
                       }
                     },
                     child: Text(allSelected ? 'Clear all' : 'Select all',
@@ -147,7 +147,7 @@ class _ReturnItemRow extends ConsumerWidget {
  Checkbox(
             value: selected,
             onChanged: item.maxQuantity > 0
-                ? (v) => notifier.toggleReturnItem(item.originalItemId, v ?? false)
+                ? (v) => notifier.toggleReturnItem(item.key, v ?? false)
                 : null,
           ),
  Expanded(
@@ -167,9 +167,12 @@ class _ReturnItemRow extends ConsumerWidget {
  Text(
                 item.isB1g1
                     ? 'Buy 1 Get 1 — not returnable'
-                    : item.alreadyReturned > 0
-                        ? 'Sold: ${item.soldQuantity} · Left: ${item.maxQuantity}'
-                        : 'Sold: ${item.soldQuantity}',
+                    : item.isFromExchange
+                        ? 'Received in exchange ${item.sourceLabel ?? ''} · '
+                            'Left: ${item.maxQuantity}'
+                        : item.alreadyReturned > 0
+                            ? 'Sold: ${item.soldQuantity} · Left: ${item.maxQuantity}'
+                            : 'Sold: ${item.soldQuantity}',
                 style: TextStyle(
                     fontSize: 12,
                     color: item.maxQuantity == 0
@@ -197,7 +200,7 @@ class _ReturnItemRow extends ConsumerWidget {
                     value: item.quantity,
                     maxValue: item.maxQuantity,
                     primaryColor: primary,
-                    onChanged: (v) => notifier.setReturnQuantity(item.originalItemId, v),
+                    onChanged: (v) => notifier.setReturnQuantity(item.key, v),
                   )
                 : const SizedBox()),
  const Spacer(),
@@ -219,7 +222,7 @@ class _ReturnItemRow extends ConsumerWidget {
           Checkbox(
             value: selected,
             onChanged: item.maxQuantity > 0
-                ? (v) => notifier.toggleReturnItem(item.originalItemId, v ?? false)
+                ? (v) => notifier.toggleReturnItem(item.key, v ?? false)
                 : null,
           ),
           Expanded(
@@ -239,9 +242,12 @@ class _ReturnItemRow extends ConsumerWidget {
             child: Text(
                 item.isB1g1
                     ? 'Buy 1 Get 1 — not returnable'
-                    : item.alreadyReturned > 0
-                        ? 'Sold: ${item.soldQuantity} · Left: ${item.maxQuantity}'
-                        : 'Sold: ${item.soldQuantity}',
+                    : item.isFromExchange
+                        ? 'Received in exchange ${item.sourceLabel ?? ''} · '
+                            'Left: ${item.maxQuantity}'
+                        : item.alreadyReturned > 0
+                            ? 'Sold: ${item.soldQuantity} · Left: ${item.maxQuantity}'
+                            : 'Sold: ${item.soldQuantity}',
                 style: TextStyle(
                     fontSize: 12,
                     color: item.maxQuantity == 0
@@ -260,7 +266,7 @@ class _ReturnItemRow extends ConsumerWidget {
                     value: item.quantity,
                     maxValue: item.maxQuantity,
                     primaryColor: primary,
-                    onChanged: (v) => notifier.setReturnQuantity(item.originalItemId, v),
+                    onChanged: (v) => notifier.setReturnQuantity(item.key, v),
                   )
                 : const SizedBox(),
           ),

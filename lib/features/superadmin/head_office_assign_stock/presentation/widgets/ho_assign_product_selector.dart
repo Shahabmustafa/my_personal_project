@@ -57,23 +57,6 @@ class _HoAssignProductSelectorState
     super.dispose();
   }
 
-  List<WarehouseStockModel> _filterStock(
-      List<WarehouseStockModel> all, String query) {
-    if (query.trim().isEmpty) return all;
-    final q = query.toLowerCase();
-    return all.where((s) {
-      final haystack = [
-        s.productName ?? '',
-        s.colorName ?? '',
-        s.sizeName ?? '',
-        s.categoryName ?? '',
-        s.typeName ?? '',
-        s.barcode,
-      ].join(' ').toLowerCase();
-      return haystack.contains(q);
-    }).toList();
-  }
-
   String _variantLine(WarehouseStockModel s) {
     final parts = [
       if ((s.colorName ?? '').isNotEmpty) s.colorName!,
@@ -84,21 +67,17 @@ class _HoAssignProductSelectorState
     return parts.join(' • ');
   }
 
-  void _onBarcodeSubmit(List<WarehouseStockModel> allStock) {
+  Future<void> _onBarcodeSubmit(List<WarehouseStockModel> allStock) async {
     final barcode = _barcodeCtrl.text.trim();
     if (barcode.isEmpty) return;
-    try {
-      final stock = allStock.firstWhere((s) => s.barcode == barcode);
-      setState(() {
-        _barcodeNotFound = false;
-        _selectedStock = stock;
-      });
-    } catch (_) {
-      setState(() {
-        _barcodeNotFound = true;
-        _selectedStock = null;
-      });
-    }
+    final stock = await ref
+        .read(hoAssignStockRepositoryProvider)
+        .getStockByBarcode(barcode);
+    if (!mounted) return;
+    setState(() {
+      _barcodeNotFound = stock == null;
+      _selectedStock = stock;
+    });
   }
 
   void _addToCart() {
@@ -245,7 +224,8 @@ class _HoAssignProductSelectorState
         );
 
         final articleDropdown = DropdownSearch<WarehouseStockModel>(
-          items: (f, _) => _filterStock(allStock, f),
+          items: (f, _) =>
+              ref.read(hoAssignStockRepositoryProvider).getHeadOfficeStock(search: f),
           selectedItem: _selectedStock,
           itemAsString: (s) {
             final variant = _variantLine(s);

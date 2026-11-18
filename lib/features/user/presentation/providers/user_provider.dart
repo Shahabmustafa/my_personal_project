@@ -50,7 +50,8 @@ class UserNotifier extends StateNotifier<UserState> {
     String phoneNumber = '',
     List<String> branchIds = const [],
   }) async {
-    state = state.copyWith(status: UserStatus.loading, errorMessage: null);
+    // Screen ki list ko loading/error mein na badlo — dialog apna loading aur
+    // error khud dikhata hai; list wahin rehti hai.
     try {
       final created = await _repo.createUser(
         email: email,
@@ -63,48 +64,49 @@ class UserNotifier extends StateNotifier<UserState> {
       state = state.copyWith(
         status: UserStatus.success,
         users: [created, ...state.users],
+        errorMessage: null,
       );
       return true;
     } catch (e) {
-      state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+      state = state.copyWith(errorMessage: friendlyError(e));
       return false;
     }
   }
 
-  Future<void> updateUserRole({
+  /// Error text (null = ho gaya). Screen ki list ko loading/error mein nahi badalta.
+  Future<String?> updateUserRole({
     required String userId,
     required String role,
   }) async {
-    state = state.copyWith(status: UserStatus.loading, errorMessage: null);
     try {
       final updated = await _repo.updateUser(userId: userId, role: role);
       final list =
           state.users.map((u) => u.id == updated.id ? updated : u).toList();
       state = state.copyWith(status: UserStatus.success, users: list);
+      return null;
     } catch (e) {
-      state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+      final msg = friendlyError(e);
+      state = state.copyWith(errorMessage: msg);
+      return msg;
     }
   }
 
-  Future<void> toggleUserActive({
+  /// Error text (null = ho gaya). Screen ki list ko loading/error mein nahi badalta.
+  Future<String?> toggleUserActive({
     required String userId,
     required bool isActive,
   }) async {
-    state = state.copyWith(status: UserStatus.loading, errorMessage: null);
     try {
       final updated =
           await _repo.updateUser(userId: userId, isActive: isActive);
       final list =
           state.users.map((u) => u.id == updated.id ? updated : u).toList();
       state = state.copyWith(status: UserStatus.success, users: list);
+      return null;
     } catch (e) {
-      state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+      final msg = friendlyError(e);
+      state = state.copyWith(errorMessage: msg);
+      return msg;
     }
   }
 
@@ -121,27 +123,30 @@ class UserNotifier extends StateNotifier<UserState> {
     }
   }
 
-  Future<void> assignBranchesToUser({
+  Future<bool> assignBranchesToUser({
     required String userId,
     required List<String> branchIds,
   }) async {
+    state = state.copyWith(); // purana error saaf
     try {
       await _repo.assignBranchesToUser(userId: userId, branchIds: branchIds);
       final updated = await _repo.getUserById(userId);
       final list =
           state.users.map((u) => u.id == updated.id ? updated : u).toList();
       state = state.copyWith(users: list);
+      return true;
     } catch (e) {
-      state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+      // Screen ki list wahin rahe — error dialog ke snackbar mein dikhta hai.
+      state = state.copyWith(errorMessage: friendlyError(e));
+      return false;
     }
   }
 
-  Future<void> assignWarehousesToUser({
+  Future<bool> assignWarehousesToUser({
     required String userId,
     required List<String> warehouseIds,
   }) async {
+    state = state.copyWith(); // purana error saaf
     try {
       await _repo.assignWarehousesToUser(
           userId: userId, warehouseIds: warehouseIds);
@@ -149,17 +154,19 @@ class UserNotifier extends StateNotifier<UserState> {
       final list =
           state.users.map((u) => u.id == updated.id ? updated : u).toList();
       state = state.copyWith(users: list);
+      return true;
     } catch (e) {
-      state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+      // Screen ki list wahin rahe — error dialog ke snackbar mein dikhta hai.
+      state = state.copyWith(errorMessage: friendlyError(e));
+      return false;
     }
   }
 
-  Future<void> assignHeadOfficesToUser({
+  Future<bool> assignHeadOfficesToUser({
     required String userId,
     required List<String> headOfficeIds,
   }) async {
+    state = state.copyWith(); // purana error saaf
     try {
       await _repo.assignHeadOfficesToUser(
           userId: userId, headOfficeIds: headOfficeIds);
@@ -167,10 +174,11 @@ class UserNotifier extends StateNotifier<UserState> {
       final list =
           state.users.map((u) => u.id == updated.id ? updated : u).toList();
       state = state.copyWith(users: list);
+      return true;
     } catch (e) {
-      state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+      // Screen ki list wahin rahe — error dialog ke snackbar mein dikhta hai.
+      state = state.copyWith(errorMessage: friendlyError(e));
+      return false;
     }
   }
 }

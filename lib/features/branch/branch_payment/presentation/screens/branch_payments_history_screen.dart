@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/current_branch_provider.dart';
 import '../providers/branch_payment_provider.dart';
 import '../widgets/branch_payments_panel.dart';
+import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// History of the payments this branch has sent to Head Office, with the
 /// status Admin gave each one (pending / accepted / rejected).
@@ -36,16 +37,27 @@ class _BranchPaymentsHistoryScreenState
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 28, 24, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+            child: Row(
               children: [
-                Text('Branch Payments',
-                    style:
-                        TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                Text('Payments sent to Head Office',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Branch Payments',
+                          style: TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold)),
+                      Text('Payments sent to Head Office',
+                          style:
+                              TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
+                    ],
+                  ),
+                ),
+                RefreshIconButton(
+                  onRefresh: () =>
+                      ref.invalidate(branchOwnPaymentsProvider(branchId)),
+                ),
               ],
             ),
           ),
