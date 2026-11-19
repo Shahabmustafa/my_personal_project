@@ -2,6 +2,7 @@ import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
+import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import '../../data/model/sale_claim_model.dart';
 
 /// pending / approved / rejected badge — branch aur admin dono screens mein.
@@ -114,7 +115,7 @@ class SaleClaimSearchField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(fontSize: 13),
-        prefixIcon: const AppIcon(AppIcons.search, size: 18),
+        prefixIcon: const TextFieldIcon(AppIcons.search, size: 18, color: Color(0xFF8A8FA3)),
         isDense: true,
         filled: true,
         fillColor: Colors.white,

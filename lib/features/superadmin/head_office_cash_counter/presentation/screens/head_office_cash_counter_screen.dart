@@ -203,6 +203,8 @@ class _HeadOfficeCashCounterScreenState
                 _selected!.totalReturnPurchase, const Color(0xFFE2483D)),
             CashCounterBar(
                 'Expense', 'Expense', _selected!.expense, const Color(0xFFE56A00)),
+            CashCounterBar('Branch Pay', 'Branch Payments',
+                _selected!.branchPayments, const Color(0xFF0E9AA7)),
             CashCounterBar('Net', 'Net Amount', _selected!.netAmount,
                 const Color(0xFF3E63DD)),
           ]),
@@ -314,6 +316,7 @@ class _DesktopTable extends StatelessWidget {
                   _TH('Total Purchase', flex: 2),
                   _TH('Total Return', flex: 2),
                   _TH('Expense', flex: 2),
+                  _TH('Branch Payment', flex: 2),
                   _TH('Net Amount', flex: 2),
                 ]),
               ),
@@ -388,6 +391,19 @@ class _DesktopTable extends StatelessWidget {
                                 fontSize: 13,
                                 color: r.expense > 0
                                     ? const Color(0xFFE56A00)
+                                    : const Color(0xFF8A8FA3),
+                                fontWeight: FontWeight.w500),
+                          )),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: _TD(
+                              child: Text(
+                            'Rs. ${_fmtAmt(r.branchPayments)}',
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: r.branchPayments > 0
+                                    ? const Color(0xFF0E9AA7)
                                     : const Color(0xFF8A8FA3),
                                 fontWeight: FontWeight.w500),
                           )),
@@ -485,6 +501,15 @@ class _MobileList extends StatelessWidget {
                 value: 'Rs. ${_fmtAmt(r.expense)}',
                 valueColor: r.expense > 0
                     ? const Color(0xFFE56A00)
+                    : const Color(0xFF8A8FA3),
+              ),
+              const SizedBox(height: 8),
+              _MobileRow(
+                icon: AppIcons.monetizationOnOutlined,
+                label: 'Branch Payment',
+                value: 'Rs. ${_fmtAmt(r.branchPayments)}',
+                valueColor: r.branchPayments > 0
+                    ? const Color(0xFF0E9AA7)
                     : const Color(0xFF8A8FA3),
               ),
               const SizedBox(height: 8),

@@ -6,6 +6,9 @@ class HeadOfficeCashCounterModel {
   final double totalReturnPurchase;
   final double expense;
 
+  /// Us din branches ki taraf se bheji gayi (accepted) payments.
+  final double branchPayments;
+
   const HeadOfficeCashCounterModel({
     required this.id,
     required this.counterDate,
@@ -13,9 +16,22 @@ class HeadOfficeCashCounterModel {
     this.totalPurchase = 0,
     this.totalReturnPurchase = 0,
     this.expense = 0,
+    this.branchPayments = 0,
   });
 
-  static double _toDouble(dynamic v) {
+  HeadOfficeCashCounterModel withDayTotals(
+          {double branchPayments = 0}) =>
+      HeadOfficeCashCounterModel(
+        id: id,
+        counterDate: counterDate,
+        netAmount: netAmount,
+        totalPurchase: totalPurchase,
+        totalReturnPurchase: totalReturnPurchase,
+        expense: expense,
+        branchPayments: branchPayments,
+      );
+
+  static double toDouble(dynamic v) {
     if (v == null) return 0.0;
     if (v is num) return v.toDouble();
     return double.tryParse(v.toString()) ?? 0.0;
@@ -28,10 +44,10 @@ class HeadOfficeCashCounterModel {
           ? DateTime.tryParse(json['counter_date'].toString()) ??
               DateTime.now()
           : DateTime.now(),
-      netAmount: _toDouble(json['net_amount']),
-      totalPurchase: _toDouble(json['total_purchase']),
-      totalReturnPurchase: _toDouble(json['total_return_purchase']),
-      expense: _toDouble(json['expense']),
+      netAmount: toDouble(json['net_amount']),
+      totalPurchase: toDouble(json['total_purchase']),
+      totalReturnPurchase: toDouble(json['total_return_purchase']),
+      expense: toDouble(json['expense']),
     );
   }
 }

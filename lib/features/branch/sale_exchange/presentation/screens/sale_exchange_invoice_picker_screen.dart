@@ -7,39 +7,60 @@ import 'sale_exchange_screen.dart';
 
 /// Exchange ka entry point — sab branches ki invoices, ek din ki (default
 /// aaj, date filter se badal sakte hain). Har row par "Exchange" action hai;
-/// tap hone par invoice ki detail load hoti hai aur SaleExchangeScreen push
-/// ho jati hai.
-class SaleExchangeInvoicePickerScreen extends ConsumerWidget {
+/// tap hone par invoice ki detail load hoti hai aur exchange form isi page
+/// ke andar khulta hai (sidebar dikhta rehta hai).
+class SaleExchangeInvoicePickerScreen extends ConsumerStatefulWidget {
   const SaleExchangeInvoicePickerScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SaleExchangeInvoicePickerScreen> createState() =>
+      _SaleExchangeInvoicePickerScreenState();
+}
+
+class _SaleExchangeInvoicePickerScreenState
+    extends ConsumerState<SaleExchangeInvoicePickerScreen> {
+  bool _exchanging = false;
+
+  Future<void> _startExchange(SaleInvoiceModel invoice) async {
+    await ref.read(saleExchangeProvider.notifier).selectOriginalInvoice(invoice);
+    if (!mounted) return;
+    setState(() => _exchanging = true);
+  }
+
+  void _close() {
+    ref.read(saleExchangeProvider.notifier).resetExchange();
+    if (mounted) setState(() => _exchanging = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_exchanging) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Back to invoices',
+                  onPressed: _close,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                const SizedBox(width: 4),
+                const Text('Sale Exchange',
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+          Expanded(child: SaleExchangeScreen(onClose: _close)),
+        ],
+      );
+    }
     return SaleInvoicesListScreen(
       showNewInvoiceButton: false,
       allBranchesByDate: true,
-      onExchangeTap: (invoice) => _startExchange(context, ref, invoice),
+      onExchangeTap: _startExchange,
     );
-  }
-
-  Future<void> _startExchange(
-      BuildContext context, WidgetRef ref, SaleInvoiceModel invoice) async {
-    await ref.read(saleExchangeProvider.notifier).selectOriginalInvoice(invoice);
-    if (!context.mounted) return;
-    final branch = invoice.branchName;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(
-              title: Text(branch == null || branch.isEmpty
-                  ? 'Exchange — ${invoice.invoiceNumber}'
-                  : 'Exchange — ${invoice.invoiceNumber} ($branch)')),
-          body: const SaleExchangeScreen(),
-        ),
-      ),
-    );
-    if (context.mounted) {
-      ref.read(saleExchangeProvider.notifier).resetExchange();
-    }
   }
 }

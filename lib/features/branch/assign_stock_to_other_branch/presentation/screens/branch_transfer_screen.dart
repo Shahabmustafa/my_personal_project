@@ -59,6 +59,8 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
   AssignStockModel? _selected; // list row (brief)
   AssignStockModel? _detail; // loaded detail (items with names)
   bool _loadingDetail = false;
+  // New Transfer form isi page ke andar dikhta hai taake sidebar na chhupe.
+  bool _creating = false;
 
   Future<void> _printSlip(AssignStockModel a) async {
     try {
@@ -179,6 +181,32 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_creating) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Back',
+                  onPressed: () {
+                    setState(() => _creating = false);
+                    ref.invalidate(sentTransfersProvider);
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                const SizedBox(width: 4),
+                const Text('New Stock Transfer',
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+          const Expanded(child: _NewTransferForm()),
+        ],
+      );
+    }
     final transfersAsync = ref.watch(sentTransfersProvider);
     // Filter dialog ke liye destination branches (header button se pehle chahiye).
     final branchOptions = <String, String>{
@@ -240,18 +268,7 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
         padding: btnPadding,
         shape: btnShape,
       ),
-      onPressed: () async {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => Scaffold(
-              appBar: AppBar(title: const Text('New Stock Transfer')),
-              body: const _NewTransferForm(),
-            ),
-          ),
-        );
-        if (context.mounted) ref.invalidate(sentTransfersProvider);
-      },
+      onPressed: () => setState(() => _creating = true),
     );
 
     return Padding(
@@ -608,8 +625,8 @@ class _NewTransferForm extends ConsumerWidget {
                   children: [
                     numberBlock,
                     const SizedBox(width: 20),
-                    Expanded(flex: 4, child: branchField),
-                    const SizedBox(width: 16),
+                    SizedBox(width: 360, child: branchField),
+                    const Spacer(),
                     dateBlock,
                   ],
                 ),

@@ -14,8 +14,29 @@ class HeadOfficeCashCounterRemoteDatasource {
         .select()
         .order('counter_date', ascending: false);
 
-    return (data as List)
-        .map((e) => HeadOfficeCashCounterModel.fromJson(e))
-        .toList();
+    final paid = <String, double>{};
+
+    // Karachi (UTC+5) ke hisab se din ka key.
+    String dayKey(String ts) {
+      final d = DateTime.parse(ts).toUtc().add(const Duration(hours: 5));
+      return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    }
+
+    final payments = await _client
+        .from('branch_payments')
+        .select('amount, paid_at')
+        .eq('status', 'accepted');
+    for (final p in payments as List) {
+      final k = dayKey(p['paid_at'].toString());
+      paid[k] = (paid[k] ?? 0) + HeadOfficeCashCounterModel.toDouble(p['amount']);
+    }
+
+    return (data as List).map((e) {
+      final m = HeadOfficeCashCounterModel.fromJson(e);
+      final d = m.counterDate;
+      final k =
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      return m.withDayTotals(branchPayments: paid[k] ?? 0);
+    }).toList();
   }
 }

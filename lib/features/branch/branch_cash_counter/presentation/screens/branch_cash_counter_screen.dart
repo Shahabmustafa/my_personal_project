@@ -318,28 +318,47 @@ class _Col {
 }
 
 const _cols = [
-  _Col('Date', 120),
-  _Col('Cash Sale', 120),
-  _Col('Card Sale', 120),
-  _Col('Total Sale', 130),
-  _Col('Return Sale', 120),
-  _Col('Return in Exch.', 140),
-  _Col('Received in Exch.', 150),
-  _Col('Net Sale', 130),
-  _Col('Expense', 120),
-  _Col('Gross', 120),
-  _Col('Paid Amount', 130),
-  _Col('Total Amount', 140),
+  _Col('Date', 110),
+  _Col('Cash Sale', 105),
+  _Col('Card Sale', 105),
+  _Col('Total Sale', 115),
+  _Col('Return Sale', 110),
+  _Col('Return in Exch.', 125),
+  _Col('Received in Exch.', 140),
+  _Col('Net Sale', 110),
+  _Col('Expense', 105),
+  _Col('Gross', 105),
+  _Col('Paid Amount', 115),
+  _Col('Total Amount', 120),
 ];
 
 final double _tableWidth = _cols.fold(0.0, (w, c) => w + c.width);
 
-class _DesktopTable extends StatelessWidget {
+class _DesktopTable extends StatefulWidget {
   final PaginatedListState<BranchCashCounterModel> state;
   final BranchCashCounterNotifier notifier;
   final ValueChanged<BranchCashCounterModel> onTap;
   const _DesktopTable(
       {required this.state, required this.notifier, required this.onTap});
+
+  @override
+  State<_DesktopTable> createState() => _DesktopTableState();
+}
+
+class _DesktopTableState extends State<_DesktopTable> {
+  final _hScroll = ScrollController();
+  // Table available width se chhota ho to columns ko stretch karte hain.
+  double _scale = 1;
+
+  PaginatedListState<BranchCashCounterModel> get state => widget.state;
+  BranchCashCounterNotifier get notifier => widget.notifier;
+  ValueChanged<BranchCashCounterModel> get onTap => widget.onTap;
+
+  @override
+  void dispose() {
+    _hScroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -353,10 +372,17 @@ class _DesktopTable extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: SingleChildScrollView(
+          child: LayoutBuilder(builder: (context, box) {
+            _scale = box.maxWidth > _tableWidth ? box.maxWidth / _tableWidth : 1;
+            return Scrollbar(
+            controller: _hScroll,
+            thumbVisibility: true,
+            notificationPredicate: (n) => n.depth == 0,
+            child: SingleChildScrollView(
+            controller: _hScroll,
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: _tableWidth,
+              width: _tableWidth * _scale,
               child: Column(
                 children: [
                   Container(
@@ -394,15 +420,16 @@ class _DesktopTable extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          ));
+          }),
         ),
       ),
     );
   }
 
-  static Widget _cell(double width, Widget child, {bool alignRight = true}) =>
+  Widget _cell(double width, Widget child, {bool alignRight = true}) =>
       SizedBox(
-        width: width,
+        width: width * _scale,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Align(

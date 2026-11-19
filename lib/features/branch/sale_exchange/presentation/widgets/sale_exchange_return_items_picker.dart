@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/sale_exchange_model.dart';
 import '../provider/sale_exchange_provider.dart';
 
+const _red = Color(0xFFE2483D);
+
 /// Selected invoice ki lines dikhata hai — har line par checkbox + qty
 /// stepper (max = us line ki original sold quantity). Cashier jo lines
 /// opt-in karega wahi customer se wapas li ja rahi hain.
@@ -14,7 +16,6 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(saleExchangeProvider).returnCartItems;
-    final primary = Theme.of(context).colorScheme.primary;
     final isMobile = Responsive(context).isMobile;
     final returnable = items.where((i) => i.maxQuantity > 0).toList();
     final selectedCount = items.where((i) => i.quantity > 0).length;
@@ -23,49 +24,40 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
 
     if (items.isEmpty) {
       return Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24),
         alignment: Alignment.center,
-        child: Text('This invoice has no items', style: TextStyle(color: Colors.grey.shade500)),
+        decoration: _box(),
+        child: Text('This invoice has no items',
+            style: TextStyle(color: Colors.grey.shade500)),
       );
     }
 
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      decoration: _box(),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 8, 6),
+          Container(
+            color: const Color(0xFFF7F8FC),
+            padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
             child: Row(
               children: [
-                Icon(Icons.undo, size: 15, color: Colors.grey.shade600),
-                const SizedBox(width: 6),
-                Text('Items being returned',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: Colors.grey.shade700)),
-                const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
                     color: selectedCount > 0
-                        ? primary.withValues(alpha: 0.12)
-                        : Colors.grey.shade100,
+                        ? _red.withValues(alpha: 0.12)
+                        : Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text('$selectedCount selected',
+                  child: Text('$selectedCount of ${items.length} selected',
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: selectedCount > 0
-                              ? primary
-                              : Colors.grey.shade600)),
+                          color:
+                              selectedCount > 0 ? _red : Colors.grey.shade600)),
                 ),
                 const Spacer(),
                 if (returnable.isNotEmpty)
@@ -75,236 +67,228 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
                       for (final i in returnable) {
                         // Select all par pehle se selected lines ki qty na badlo.
                         if (!allSelected && i.quantity > 0) continue;
-                        notifier.toggleReturnItem(
-                            i.key, !allSelected);
+                        notifier.toggleReturnItem(i.key, !allSelected);
                       }
                     },
                     child: Text(allSelected ? 'Clear all' : 'Select all',
-                        style: const TextStyle(fontSize: 12)),
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
               ],
             ),
           ),
           if (!isMobile)
             Container(
-              color: const Color(0xFFF7F8FC),
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: Colors.grey.shade200),
+                  bottom: BorderSide(color: Colors.grey.shade200),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
               child: Row(
                 children: [
-                  const SizedBox(width: 36),
-                  Expanded(flex: 3, child: _th('Product')),
+                  const SizedBox(width: 40),
+                  Expanded(flex: 4, child: _th('Product')),
                   Expanded(flex: 2, child: _th('Size · Color')),
-                  Expanded(flex: 2, child: _th('Sold')),
+                  Expanded(flex: 3, child: _th('Sold')),
                   Expanded(flex: 2, child: _th('Price')),
-                  SizedBox(width: 120, child: _th('Return Qty')),
+                  SizedBox(width: 130, child: _th('Return Qty')),
                   SizedBox(
-                      width: 80,
-                      child: _th('Amount', align: TextAlign.end)),
+                      width: 90, child: _th('Amount', align: TextAlign.end)),
                 ],
               ),
             ),
-          ...items.map((item) => _ReturnItemRow(item: item, primary: primary)),
+          ...items.map((item) => _ReturnItemRow(item: item)),
         ],
       ),
     );
   }
 }
+
+BoxDecoration _box() => BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Colors.grey.shade200),
+    );
 
 Widget _th(String t, {TextAlign align = TextAlign.start}) => Text(
       t,
       textAlign: align,
       style: TextStyle(
         fontSize: 11,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: Colors.grey.shade600,
+        letterSpacing: 0.3,
       ),
     );
 
 class _ReturnItemRow extends ConsumerWidget {
   final ReturnCartItem item;
-  final Color primary;
-  const _ReturnItemRow({required this.item, required this.primary});
+  const _ReturnItemRow({required this.item});
+
+  /// "Sold" column ka chip / text.
+  Widget _status() {
+    if (item.isB1g1) {
+      return _chip('Buy 1 Get 1 — not returnable', Colors.orange.shade700);
+    }
+    if (item.isFromExchange) {
+      return _chip(
+          'From exchange ${item.sourceLabel ?? ''} · Left ${item.maxQuantity}',
+          Colors.blueGrey.shade600);
+    }
+    if (item.maxQuantity == 0) {
+      return _chip('Already returned', Colors.red.shade400);
+    }
+    if (item.alreadyReturned > 0) {
+      return _chip('Sold ${item.soldQuantity} · Left ${item.maxQuantity}',
+          Colors.grey.shade700);
+    }
+    return _chip('Sold ${item.soldQuantity}', Colors.grey.shade700);
+  }
+
+  Widget _chip(String t, Color c) => Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(t,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w600, color: c)),
+        ),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(saleExchangeProvider.notifier);
     final selected = item.quantity > 0;
+    final disabled = item.maxQuantity <= 0;
     final isMobile = Responsive(context).isMobile;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: selected ? primary.withValues(alpha: 0.05) : null,
-        border: Border(top: BorderSide(color: Colors.grey.shade100)),
-      ),
-      child: isMobile
- ? Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Row(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Checkbox(
-            value: selected,
-            onChanged: item.maxQuantity > 0
-                ? (v) => notifier.toggleReturnItem(item.key, v ?? false)
-                : null,
+    final checkbox = Checkbox(
+      value: selected,
+      activeColor: _red,
+      onChanged: disabled
+          ? null
+          : (v) => notifier.toggleReturnItem(item.key, v ?? false),
+    );
+
+    final stepper = QtyStepper(
+      value: item.quantity,
+      max: item.maxQuantity,
+      color: _red,
+      onChanged: (v) => notifier.setReturnQuantity(item.key, v),
+    );
+
+    final amount = Text(
+      selected ? 'Rs. ${item.lineTotal.toStringAsFixed(0)}' : '—',
+      textAlign: TextAlign.end,
+      style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: selected ? _red : Colors.grey.shade400),
+    );
+
+    final nameStyle = TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: disabled ? Colors.grey.shade400 : Colors.black87);
+
+    return InkWell(
+      onTap: disabled
+          ? null
+          : () => notifier.toggleReturnItem(item.key, !selected),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 10 : 14, vertical: isMobile ? 8 : 6),
+        decoration: BoxDecoration(
+          color: selected ? _red.withValues(alpha: 0.05) : null,
+          border: Border(
+            top: BorderSide(color: Colors.grey.shade100),
+            left: BorderSide(
+                color: selected ? _red : Colors.transparent, width: 3),
           ),
- Expanded(
- child: Padding(
- padding: const EdgeInsets.only(top: 12),
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Text(item.productName,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                overflow: TextOverflow.ellipsis),
- const SizedBox(height: 2),
- Text('${item.sizeName} · ${item.colorName}',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                overflow: TextOverflow.ellipsis),
- const SizedBox(height: 2),
- Text(
-                item.isB1g1
-                    ? 'Buy 1 Get 1 — not returnable'
-                    : item.isFromExchange
-                        ? 'Received in exchange ${item.sourceLabel ?? ''} · '
-                            'Left: ${item.maxQuantity}'
-                        : item.alreadyReturned > 0
-                            ? 'Sold: ${item.soldQuantity} · Left: ${item.maxQuantity}'
-                            : 'Sold: ${item.soldQuantity}',
-                style: TextStyle(
-                    fontSize: 12,
-                    color: item.maxQuantity == 0
-                        ? Colors.red.shade400
-                        : Colors.grey.shade600)),
- ],
- ),
- ),
- ),
- const SizedBox(width: 8),
- Padding(
- padding: const EdgeInsets.only(top: 12),
- child: Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
- ),
- ],
- ),
- if (selected)
- Padding(
- padding: const EdgeInsets.only(left: 48, bottom: 6),
- child: Row(
- children: [
- SizedBox(width: 120, child: selected
-                ? _QtyStepper(
-                    value: item.quantity,
-                    maxValue: item.maxQuantity,
-                    primaryColor: primary,
-                    onChanged: (v) => notifier.setReturnQuantity(item.key, v),
-                  )
-                : const SizedBox()),
- const Spacer(),
- Text(
-              selected ? 'Rs. ${item.lineTotal.toStringAsFixed(0)}' : '—',
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? Colors.red.shade700 : Colors.grey.shade400),
-            ),
- ],
- ),
- ),
- ],
- )
- : Row(
-        children: [
-          Checkbox(
-            value: selected,
-            onChanged: item.maxQuantity > 0
-                ? (v) => notifier.toggleReturnItem(item.key, v ?? false)
-                : null,
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(item.productName,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                overflow: TextOverflow.ellipsis),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text('${item.sizeName} · ${item.colorName}',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                overflow: TextOverflow.ellipsis),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-                item.isB1g1
-                    ? 'Buy 1 Get 1 — not returnable'
-                    : item.isFromExchange
-                        ? 'Received in exchange ${item.sourceLabel ?? ''} · '
-                            'Left: ${item.maxQuantity}'
-                        : item.alreadyReturned > 0
-                            ? 'Sold: ${item.soldQuantity} · Left: ${item.maxQuantity}'
-                            : 'Sold: ${item.soldQuantity}',
-                style: TextStyle(
-                    fontSize: 12,
-                    color: item.maxQuantity == 0
-                        ? Colors.red.shade400
-                        : Colors.grey.shade600)),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          ),
-          SizedBox(
-            width: 120,
-            child: selected
-                ? _QtyStepper(
-                    value: item.quantity,
-                    maxValue: item.maxQuantity,
-                    primaryColor: primary,
-                    onChanged: (v) => notifier.setReturnQuantity(item.key, v),
-                  )
-                : const SizedBox(),
-          ),
-          SizedBox(
-            width: 80,
-            child: Text(
-              selected ? 'Rs. ${item.lineTotal.toStringAsFixed(0)}' : '—',
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? Colors.red.shade700 : Colors.grey.shade400),
-            ),
-          ),
-        ],
+        ),
+        child: isMobile
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      checkbox,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item.productName,
+                                style: nameStyle,
+                                overflow: TextOverflow.ellipsis),
+                            const SizedBox(height: 2),
+                            Text('${item.sizeName} · ${item.colorName}',
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey.shade600)),
+                            const SizedBox(height: 4),
+                            _status(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                  if (selected)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 48, bottom: 4),
+                      child: Row(
+                        children: [
+                          SizedBox(width: 120, child: stepper),
+                          const Spacer(),
+                          amount,
+                        ],
+                      ),
+                    ),
+                ],
+              )
+            : Row(
+                children: [
+                  SizedBox(width: 40, child: checkbox),
+                  Expanded(
+                    flex: 4,
+                    child: Text(item.productName,
+                        style: nameStyle, overflow: TextOverflow.ellipsis),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text('${item.sizeName} · ${item.colorName}',
+                        style: TextStyle(
+                            fontSize: 12, color: Colors.grey.shade600),
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  Expanded(flex: 3, child: _status()),
+                  Expanded(
+                    flex: 2,
+                    child: Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w600)),
+                  ),
+                  SizedBox(
+                    width: 130,
+                    child: selected
+                        ? Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: stepper)
+                        : const SizedBox(),
+                  ),
+                  SizedBox(width: 90, child: amount),
+                ],
+              ),
       ),
     );
   }
-}
-
-class _QtyStepper extends StatelessWidget {
-  final int value;
-  final int maxValue;
-  final Color primaryColor;
-  final void Function(int) onChanged;
-
-  const _QtyStepper({
-    required this.value,
-    required this.maxValue,
-    required this.primaryColor,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) => QtyStepper(
-        value: value,
-        max: maxValue,
-        color: primaryColor,
-        onChanged: onChanged,
-      );
 }

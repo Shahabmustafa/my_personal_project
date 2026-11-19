@@ -210,9 +210,9 @@ class PurchaseReturnScreen extends ConsumerWidget {
               return Row(
                 children: [
                   returnNumberBlock,
-                  const SizedBox(width: 16),
-                  Expanded(flex: 3, child: invoiceDropdown),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 20),
+                  SizedBox(width: 360, child: invoiceDropdown),
+                  const Spacer(),
                   dateBlock,
                 ],
               );

@@ -50,6 +50,8 @@ class _BranchWarehouseReturnScreenState
   BranchWarehouseReturnModel? _selected; // list row (brief)
   BranchWarehouseReturnModel? _detail; // loaded detail (items with names)
   bool _loadingDetail = false;
+  // New Return form isi page ke andar dikhta hai taake sidebar na chhupe.
+  bool _creating = false;
 
   Future<void> _openDetail(BranchWarehouseReturnModel r) async {
     setState(() {
@@ -124,6 +126,32 @@ class _BranchWarehouseReturnScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (_creating) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Back',
+                  onPressed: () {
+                    setState(() => _creating = false);
+                    ref.invalidate(sentWarehouseReturnsProvider);
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                const SizedBox(width: 4),
+                const Text('New Return to Admin',
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+          const Expanded(child: _NewReturnForm()),
+        ],
+      );
+    }
     final returnsAsync = ref.watch(sentWarehouseReturnsProvider);
     final branchOptions = <String, String>{
       for (final t in returnsAsync.value ??
@@ -183,22 +211,7 @@ class _BranchWarehouseReturnScreenState
                             style: FilledButton.styleFrom(
                               backgroundColor: _primary,
                             ),
-                            onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => Scaffold(
-                                    appBar: AppBar(
-                                      title: const Text('New Return to Admin'),
-                                    ),
-                                    body: const _NewReturnForm(),
-                                  ),
-                                ),
-                              );
-                              if (context.mounted) {
-                                ref.invalidate(sentWarehouseReturnsProvider);
-                              }
-                            },
+                            onPressed: () => setState(() => _creating = true),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -251,22 +264,7 @@ class _BranchWarehouseReturnScreenState
                       icon: const AppIcon(AppIcons.add, color: Colors.white),
                       label: const Text('New Return'),
                       style: FilledButton.styleFrom(backgroundColor: _primary),
-                      onPressed: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => Scaffold(
-                              appBar: AppBar(
-                                title: const Text('New Return to Admin'),
-                              ),
-                              body: const _NewReturnForm(),
-                            ),
-                          ),
-                        );
-                        if (context.mounted) {
-                          ref.invalidate(sentWarehouseReturnsProvider);
-                        }
-                      },
+                      onPressed: () => setState(() => _creating = true),
                     ),
                   ],
                 ),

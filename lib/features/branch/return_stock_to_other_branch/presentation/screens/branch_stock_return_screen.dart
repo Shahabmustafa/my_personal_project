@@ -50,6 +50,8 @@ class _BranchStockReturnScreenState
   BranchStockReturnModel? _selected; // list row (brief)
   BranchStockReturnModel? _detail; // loaded detail (items with names)
   bool _loadingDetail = false;
+  // New Return form isi page ke andar dikhta hai taake sidebar na chhupe.
+  bool _creating = false;
 
   Future<void> _openDetail(BranchStockReturnModel r) async {
     setState(() {
@@ -124,6 +126,32 @@ class _BranchStockReturnScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (_creating) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Back',
+                  onPressed: () {
+                    setState(() => _creating = false);
+                    ref.invalidate(sentStockReturnsProvider);
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                const SizedBox(width: 4),
+                const Text('New Stock Return',
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+          const Expanded(child: _NewReturnForm()),
+        ],
+      );
+    }
     final branchOptions = <String, String>{
       for (final t in ref.watch(sentStockReturnsProvider).value ??
           const <BranchStockReturnModel>[])
@@ -188,22 +216,7 @@ class _BranchStockReturnScreenState
                             style: FilledButton.styleFrom(
                               backgroundColor: _primary,
                             ),
-                            onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => Scaffold(
-                                    appBar: AppBar(
-                                      title: const Text('New Stock Return'),
-                                    ),
-                                    body: const _NewReturnForm(),
-                                  ),
-                                ),
-                              );
-                              if (context.mounted) {
-                                ref.invalidate(sentStockReturnsProvider);
-                              }
-                            },
+                            onPressed: () => setState(() => _creating = true),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -256,22 +269,7 @@ class _BranchStockReturnScreenState
                       icon: const AppIcon(AppIcons.add, color: Colors.white),
                       label: const Text('New Return'),
                       style: FilledButton.styleFrom(backgroundColor: _primary),
-                      onPressed: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => Scaffold(
-                              appBar: AppBar(
-                                title: const Text('New Stock Return'),
-                              ),
-                              body: const _NewReturnForm(),
-                            ),
-                          ),
-                        );
-                        if (context.mounted) {
-                          ref.invalidate(sentStockReturnsProvider);
-                        }
-                      },
+                      onPressed: () => setState(() => _creating = true),
                     ),
                   ],
                 ),
@@ -914,8 +912,8 @@ class _NewReturnForm extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(width: 20),
-                    Expanded(
-                      flex: 4,
+                    SizedBox(
+                      width: 360,
                       child: branchesAsync.when(
                         loading: () => const SizedBox(
                           height: 48,
@@ -994,7 +992,7 @@ class _NewReturnForm extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const Spacer(),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [

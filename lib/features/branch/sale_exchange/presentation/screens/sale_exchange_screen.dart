@@ -24,7 +24,9 @@ import 'package:safishoe_app/core/widget/error_view.dart';
 /// items, new item selector, cart jo bachi jagah bharta hai, aur neeche
 /// footer (totals + note + Collect/Refund + Clear/Save).
 class SaleExchangeScreen extends ConsumerWidget {
-  const SaleExchangeScreen({super.key});
+  /// Exchange save/back par form band karne ka callback (inline page).
+  final VoidCallback? onClose;
+  const SaleExchangeScreen({super.key, this.onClose});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,53 +52,70 @@ class SaleExchangeScreen extends ConsumerWidget {
           );
 
     final header = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: AppIcon(AppIcons.swapHoriz, color: primary, size: 22),
+                child: AppIcon(AppIcons.swapHoriz, color: primary, size: 16),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Wrap(
-                  spacing: 32,
+                  spacing: 36,
                   runSpacing: 10,
                   children: [
                     _headerField('Exchange Number', numberValue),
                     _headerField(
                       'Original Invoice',
-                      Text(
-                        invoice.invoiceNumber,
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          invoice.invoiceNumber,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                     _headerField(
                       'Customer',
-                      Text(invoice.customerName ?? '—',
-                          style: const TextStyle(fontSize: 15)),
+                      Text(invoice.customerName ?? 'Walk-in Customer',
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w600)),
                     ),
                     if (invoice.branchName != null &&
                         invoice.branchName!.isNotEmpty)
                       _headerField(
                         'Branch',
                         Text(invoice.branchName!,
-                            style: const TextStyle(fontSize: 15)),
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
                   ],
                 ),
@@ -155,11 +174,19 @@ class SaleExchangeScreen extends ConsumerWidget {
         header,
         const SizedBox(height: 12),
         const _ExchangePaymentRow(),
-        const SaleExchangeReturnItemsPicker(),
-        const SizedBox(height: 12),
         const _SectionLabel(
-          icon: AppIcons.add,
-          label: 'New items (customer takes)',
+          step: '1',
+          color: Color(0xFFE2483D),
+          label: 'Items being returned',
+          hint: 'Customer wapas de raha hai',
+        ),
+        const SaleExchangeReturnItemsPicker(),
+        const SizedBox(height: 16),
+        const _SectionLabel(
+          step: '2',
+          color: Color(0xFF22A06B),
+          label: 'New items',
+          hint: 'Customer ye le raha hai',
         ),
         SaleProductSelector(
           leading: const [_SalesmanField(), _PrinterField()],
@@ -180,7 +207,7 @@ class SaleExchangeScreen extends ConsumerWidget {
       ),
       bottom: [
         const SizedBox(height: 12),
-        const _ExchangeFooter(),
+        _ExchangeFooter(onClose: onClose),
       ],
     );
   }
@@ -201,9 +228,16 @@ class SaleExchangeScreen extends ConsumerWidget {
 }
 
 class _SectionLabel extends StatelessWidget {
-  final String icon;
+  final String step;
+  final Color color;
   final String label;
-  const _SectionLabel({required this.icon, required this.label});
+  final String hint;
+  const _SectionLabel({
+    required this.step,
+    required this.color,
+    required this.label,
+    required this.hint,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -211,16 +245,25 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8, left: 2),
       child: Row(
         children: [
-          AppIcon(icon, size: 15, color: Colors.grey.shade600),
-          const SizedBox(width: 6),
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: Text(step,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+          ),
+          const SizedBox(width: 8),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Colors.grey.shade700,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
+          const SizedBox(width: 8),
+          Text(hint,
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
         ],
       ),
     );
@@ -441,7 +484,8 @@ class _FieldLoading extends StatelessWidget {
 // ── Footer ─────────────────────────────────────────────────────────────
 
 class _ExchangeFooter extends ConsumerWidget {
-  const _ExchangeFooter();
+  final VoidCallback? onClose;
+  const _ExchangeFooter({this.onClose});
 
   void _clear(WidgetRef ref) {
     final n = ref.read(saleExchangeProvider.notifier);
@@ -713,7 +757,11 @@ class _ExchangeFooter extends ConsumerWidget {
           FilledButton(
             onPressed: () {
               Navigator.pop(context); // dialog
-              Navigator.pop(context); // exchange screen -> back to invoice picker
+              if (onClose != null) {
+                onClose!();
+              } else {
+                Navigator.pop(context);
+              }
             },
             child: const Text('Done'),
           ),
