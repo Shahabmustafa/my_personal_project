@@ -142,26 +142,6 @@ class UserNotifier extends StateNotifier<UserState> {
     }
   }
 
-  Future<bool> assignWarehousesToUser({
-    required String userId,
-    required List<String> warehouseIds,
-  }) async {
-    state = state.copyWith(); // purana error saaf
-    try {
-      await _repo.assignWarehousesToUser(
-          userId: userId, warehouseIds: warehouseIds);
-      final updated = await _repo.getUserById(userId);
-      final list =
-          state.users.map((u) => u.id == updated.id ? updated : u).toList();
-      state = state.copyWith(users: list);
-      return true;
-    } catch (e) {
-      // Screen ki list wahin rahe — error dialog ke snackbar mein dikhta hai.
-      state = state.copyWith(errorMessage: friendlyError(e));
-      return false;
-    }
-  }
-
   Future<bool> assignHeadOfficesToUser({
     required String userId,
     required List<String> headOfficeIds,

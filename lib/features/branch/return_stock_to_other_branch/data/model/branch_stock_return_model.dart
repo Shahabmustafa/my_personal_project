@@ -1,4 +1,4 @@
-export '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart'
+export '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart'
     show BranchModel;
 
 class BranchStockReturnModel {

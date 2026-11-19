@@ -9,7 +9,7 @@ import '../../../../superadmin/report/presentation/widgets/report_summary_card.d
 import '../../../../superadmin/report/presentation/widgets/report_table_shell.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/widget/invoice_page_body.dart';
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import '../../../shared/current_branch_provider.dart';
 import '../providers/branch_transfer_provider.dart';
 import '../widgets/branch_transfer_cart_table.dart';

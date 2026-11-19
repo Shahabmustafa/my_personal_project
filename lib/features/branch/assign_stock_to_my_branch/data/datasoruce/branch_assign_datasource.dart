@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 
 class BranchAssignDatasource {
   final SupabaseClient _client;
@@ -74,7 +74,6 @@ class BranchAssignDatasource {
       'head_office',
       'Head Office',
     );
-    await lookup('warehouses', 'warehouse_name', 'warehouse', 'Warehouse');
     await lookup('branches', 'branch_name', 'branch', 'Branch');
     return out;
   }

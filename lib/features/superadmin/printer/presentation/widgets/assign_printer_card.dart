@@ -7,11 +7,15 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 class AssignPrinterCard extends StatelessWidget {
   final AssignPrinterModel item;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
+  final VoidCallback onDesign;
 
   const AssignPrinterCard({
     super.key,
     required this.item,
     required this.onDelete,
+    required this.onEdit,
+    required this.onDesign,
   });
 
   @override
@@ -152,19 +156,24 @@ class AssignPrinterCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
 
-          // Delete
-          InkWell(
-            onTap: onDelete,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.redAccent.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const AppIcon(AppIcons.deleteOutline,
-                  size: 18, color: Colors.redAccent),
-            ),
+          // Actions
+          Column(
+            children: [
+              _CardIconBtn(
+                  icon: AppIcons.visibilityOutlined,
+                  color: const Color(0xFF3E63DD),
+                  onTap: onDesign),
+              const SizedBox(height: 6),
+              _CardIconBtn(
+                  icon: AppIcons.editOutlined,
+                  color: const Color(0xFF8A8FA3),
+                  onTap: onEdit),
+              const SizedBox(height: 6),
+              _CardIconBtn(
+                  icon: AppIcons.deleteOutline,
+                  color: Colors.redAccent,
+                  onTap: onDelete),
+            ],
           ),
         ],
       ),
@@ -215,4 +224,26 @@ class _IconRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CardIconBtn extends StatelessWidget {
+  final String icon;
+  final Color color;
+  final VoidCallback onTap;
+  const _CardIconBtn(
+      {required this.icon, required this.color, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: AppIcon(icon, size: 18, color: color),
+        ),
+      );
 }

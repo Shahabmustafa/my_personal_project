@@ -6,7 +6,7 @@ import '../../../shared/current_branch_provider.dart';
 import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
 import '../../../sale_invoice/data/model/sale_invoice_model.dart';
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
-    show salesmenProvider, saleInvoiceRepositoryProvider;
+    show salesmenProvider, saleInvoiceRepositoryProvider, printersForSaleProvider;
 import '../../data/datasource/sale_exchange_datasource.dart';
 import '../../data/model/sale_exchange_model.dart';
 import '../../data/repository/sale_exchange_repository.dart';
@@ -130,6 +130,20 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
   SaleExchangeNotifier(this._ref, this._repo, this._branchId)
       : super(const SaleExchangeState()) {
     _loadExchangeNumber();
+    _loadBranchPrinter();
+  }
+
+  /// Printer ab dropdown se nahi chunna parta — branch ko jo printer
+  /// "Assign Print" mein assign hua hai wahi khud lag jata hai.
+  Future<void> _loadBranchPrinter() async {
+    try {
+      final list = await _ref.read(printersForSaleProvider.future);
+      if (mounted && state.printer == null && list.isNotEmpty) {
+        state = state.copyWith(printer: list.first);
+      }
+    } catch (_) {
+      // Printer load na ho to bhi sale ho sakti hai (header ke bina).
+    }
   }
 
   Future<void> _loadExchangeNumber() async {
@@ -319,14 +333,6 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     }
   }
 
-  void selectPrinter(PrinterLookupItem? printer) {
-    if (printer == null) {
-      state = state.copyWith(clearPrinter: true);
-    } else {
-      state = state.copyWith(printer: printer);
-    }
-  }
-
   void selectBankEntry(BankEntryLookupItem? entry) {
     if (entry == null) {
       state = state.copyWith(clearBankEntry: true);
@@ -372,7 +378,6 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     }
     if (state.newCartItems.isEmpty) return 'Add at least one new item';
     if (state.salesman == null) return 'Select a salesman';
-    if (state.printer == null) return 'Select a printer';
     if (state.differenceAmount != 0) {
       if (state.paymentType == 'card' && state.bankEntry == null) {
         return 'Select a bank account';
@@ -453,6 +458,7 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     if (!mounted) return;
     state = const SaleExchangeState(numberLoading: true);
     await _loadExchangeNumber();
+    await _loadBranchPrinter();
   }
 }
 

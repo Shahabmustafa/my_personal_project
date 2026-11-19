@@ -10,9 +10,6 @@ class UserRepository {
   Future<List<UserModel>> getUsersByBranch(String branchId) =>
       remoteDatasource.getUsersByBranch(branchId);
 
-  Future<List<UserModel>> getUsersByWarehouse(String warehouseId) =>
-      remoteDatasource.getUsersByWarehouse(warehouseId);
-
   Future<UserModel> getUserById(String id) =>
       remoteDatasource.getUserById(id);
 
@@ -54,13 +51,6 @@ class UserRepository {
   }) =>
       remoteDatasource.assignBranchesToUser(
           userId: userId, branchIds: branchIds);
-
-  Future<void> assignWarehousesToUser({
-    required String userId,
-    required List<String> warehouseIds,
-  }) =>
-      remoteDatasource.assignWarehousesToUser(
-          userId: userId, warehouseIds: warehouseIds);
 
   Future<void> assignHeadOfficesToUser({
     required String userId,

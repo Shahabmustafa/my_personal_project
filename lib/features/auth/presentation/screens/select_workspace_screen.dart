@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dashboard/branch_dashboard.dart';
 import '../../../dashboard/salesman_dashboard.dart';
-import '../../../dashboard/warehouse_dashboard.dart';
 import '../../../superadmin/branch/data/model/branch_model.dart';
 import '../../../superadmin/branch/presentation/providers/branch_provider.dart';
-import '../../../superadmin/warehouse/data/model/warehouse_model.dart';
-import '../../../superadmin/warehouse/presentation/providers/warehouse_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/workspace_selection_provider.dart';
 import 'login_screen.dart';
@@ -30,7 +27,6 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
   bool _isLoading = true;
   String? _error;
   List<BranchModel> _branches = [];
-  List<WarehouseModel> _warehouses = [];
 
   @override
   void initState() {
@@ -43,19 +39,14 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
     if (user == null) return;
     try {
       final branchRepo = ref.read(branchRepositoryProvider);
-      final warehouseRepo = ref.read(warehouseRepositoryProvider);
       final results = await Future.wait([
         user.branchIds.isNotEmpty
             ? branchRepo.getBranchesForUser(user.branchIds)
             : Future.value(<BranchModel>[]),
-        user.warehouseIds.isNotEmpty
-            ? warehouseRepo.getWarehousesForUser(user.warehouseIds)
-            : Future.value(<WarehouseModel>[]),
       ]);
       if (!mounted) return;
       setState(() {
-        _branches = results[0] as List<BranchModel>;
-        _warehouses = results[1] as List<WarehouseModel>;
+        _branches = results[0];
         _isLoading = false;
       });
     } catch (e) {
@@ -77,15 +68,6 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
         builder: (_) =>
             isSalesman ? const SalesmanDashboard() : const BranchDashboard(),
       ),
-    );
-  }
-
-  Future<void> _pickWarehouse(String warehouseId) async {
-    await ref.read(selectedWarehouseIdProvider.notifier).select(warehouseId);
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const WarehouseDashboard()),
     );
   }
 
@@ -114,7 +96,7 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'You are assigned to multiple branches/warehouses.\nSelect one to continue.',
+                    'You are assigned to multiple branches.\nSelect one to continue.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
@@ -156,18 +138,6 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                             onTap: () => _pickBranch(b.id),
                           )),
                       const SizedBox(height: 20),
-                    ],
-                    if (_warehouses.isNotEmpty) ...[
-                      const _SectionLabel(label: 'Warehouses', icon: AppIcons.warehouseOutlined),
-                      const SizedBox(height: 10),
-                      ..._warehouses.map((w) => _WorkspaceCard(
-                            title: w.warehouseName,
-                            subtitle: [w.city, w.address]
-                                .where((s) => s.isNotEmpty)
-                                .join(' • '),
-                            icon: AppIcons.warehouseOutlined,
-                            onTap: () => _pickWarehouse(w.id),
-                          )),
                     ],
                   ],
                   const SizedBox(height: 24),

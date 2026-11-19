@@ -3,7 +3,7 @@ import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../shared/current_branch_provider.dart';
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import '../../data/datasoruce/branch_assign_datasource.dart';
 import '../../data/repossitory/branch_assign_repository.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';

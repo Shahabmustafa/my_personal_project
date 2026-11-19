@@ -71,7 +71,7 @@ void main() {
         overrides: [
           adminChartsProvider.overrideWith((ref, q) async => AdminCharts.fromJson(_json)),
           overviewStatsProvider.overrideWith((ref) async => const OverviewStats(
-            totalArticles: 1387, totalBranches: 13, totalWarehouses: 2,
+            totalArticles: 1387, totalBranches: 13,
             todayProfit: 0, todaySale: 0, todayExpense: 0,
             todaySaleByBranch: [
               BranchSaleToday(branchId: 'a', branchName: 'PESHAWAR 1', amount: 0, invoiceCount: 0),

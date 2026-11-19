@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/model/user_model.dart';
 import '../../../superadmin/branch/presentation/providers/branch_provider.dart';
-import '../../../superadmin/warehouse/presentation/providers/warehouse_provider.dart';
 import '../../../superadmin/head_office/presentation/providers/head_office_provider.dart';
 import '../providers/user_provider.dart';
 
@@ -16,18 +15,13 @@ class AssignDialog extends ConsumerStatefulWidget {
 
 class _AssignDialogState extends ConsumerState<AssignDialog> {
   late List<String> _selectedBranches;
-  late List<String> _selectedWarehouses;
   late List<String> _selectedHeadOffices;
 
-  // Sirf superadmin/admin/supervisor multiple branches + warehouses (dono
-  // types) rakh sakte hain. Baaki roles apne role-type tak limited hain aur
-  // sirf 1 hi le sakte hain — DB trigger bhi isi ko enforce karta hai.
+  // Sirf superadmin/supervisor multiple branches rakh sakte hain. Baaki roles
+  // sirf 1 branch le sakte hain — DB trigger bhi isi ko enforce karta hai.
   bool get _isUnrestricted =>
       widget.user.isSuperAdmin || widget.user.isSupervisor;
-  bool get _showBranches =>
-      _isUnrestricted || !(widget.user.isWarehouseManager || widget.user.isInventoryManager);
-  bool get _showWarehouses =>
-      _isUnrestricted || (widget.user.isWarehouseManager || widget.user.isInventoryManager);
+  bool get _showBranches => true;
   // Head office sirf superadmin ko assign hota hai.
   bool get _showHeadOffices => widget.user.isSuperAdmin;
 
@@ -35,14 +29,12 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
   void initState() {
     super.initState();
     _selectedBranches = List.from(widget.user.branchIds);
-    _selectedWarehouses = List.from(widget.user.warehouseIds);
     _selectedHeadOffices = List.from(widget.user.headOfficeIds);
   }
 
   @override
   Widget build(BuildContext context) {
     final branches = ref.watch(branchProvider).branches;
-    final warehouses = ref.watch(warehouseProvider).warehouses;
     final headOffices = ref.watch(headOfficeProvider).headOffices;
 
     return AlertDialog(
@@ -61,7 +53,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
-                    'This role is limited to a single ${_showBranches ? 'branch' : 'warehouse'}.',
+                    'This role is limited to a single branch.',
                     style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
                   ),
                 ),
@@ -97,40 +89,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                       )),
               ],
 
-              if (_showBranches && _showWarehouses) const Divider(height: 24),
-
-              // Warehouses section
-              if (_showWarehouses) ...[
-                const Text('Warehouses', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                const SizedBox(height: 6),
-                if (warehouses.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('No warehouses available', style: TextStyle(color: Color(0xFF8A8FA3), fontSize: 13)),
-                  )
-                else
-                  ...warehouses.map((w) => CheckboxListTile(
-                        dense: true,
-                        title: Text(w.warehouseName, style: const TextStyle(fontSize: 13)),
-                        subtitle: Text(w.city, style: const TextStyle(fontSize: 11)),
-                        value: _selectedWarehouses.contains(w.id),
-                        activeColor: const Color(0xFF3E63DD),
-                        onChanged: (v) => setState(() {
-                          if (v != true) {
-                            _selectedWarehouses.remove(w.id);
-                          } else if (_isUnrestricted) {
-                            _selectedWarehouses.add(w.id);
-                          } else {
-                            // Restricted roles: sirf ek hi warehouse select ho sakta hai
-                            _selectedWarehouses
-                              ..clear()
-                              ..add(w.id);
-                          }
-                        }),
-                      )),
-              ],
-
-              if (_showHeadOffices && (_showBranches || _showWarehouses))
+              if (_showHeadOffices && _showBranches)
                 const Divider(height: 24),
 
               // Head Offices section (sirf superadmin)
@@ -181,12 +140,6 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
               ok = await notifier.assignBranchesToUser(
                 userId: widget.user.id,
                 branchIds: _selectedBranches,
-              );
-            }
-            if (ok && _showWarehouses) {
-              ok = await notifier.assignWarehousesToUser(
-                userId: widget.user.id,
-                warehouseIds: _selectedWarehouses,
               );
             }
             if (ok && _showHeadOffices) {

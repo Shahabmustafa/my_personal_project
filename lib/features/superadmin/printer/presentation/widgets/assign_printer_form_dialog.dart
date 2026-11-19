@@ -1,21 +1,31 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../core/widget/app_dropdown.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:safishoe_app/core/constants/app_icons.dart';
+import 'package:safishoe_app/core/utils/error_text.dart';
+import 'package:safishoe_app/core/widget/app_dropdown.dart';
+import 'package:safishoe_app/core/widget/app_icon.dart';
+import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import '../../../branch/data/model/branch_model.dart';
 import '../../../branch/presentation/providers/branch_provider.dart';
-import '../../data/models/printer_head_model.dart';
+import '../../data/models/assign_printer_model.dart';
 import '../providers/printer_providers.dart';
 
-import 'package:safishoe_app/core/constants/app_icons.dart';
-import 'package:safishoe_app/core/widget/text_field_icon.dart';
-import 'package:safishoe_app/core/utils/error_text.dart';
+/// Ek hi dialog: branch chuno + logo / name / address / phone bharo.
+/// Save par wo printer us branch ko khud assign ho jata hai (ek branch ka ek
+/// hi printer). [existing] ho to isi branch ka printer edit hota hai.
 class AssignPrinterFormDialog extends ConsumerStatefulWidget {
-  final void Function({
-    required String branchId,
-    required String printerHeadId,
-  }) onSave;
+  final AssignPrinterModel? existing;
 
-  const AssignPrinterFormDialog({super.key, required this.onSave});
+  /// Jin branches ko pehle se printer assigned hai (ek branch = ek printer).
+  final Set<String> takenBranchIds;
+
+  const AssignPrinterFormDialog({
+    super.key,
+    this.existing,
+    this.takenBranchIds = const {},
+  });
 
   @override
   ConsumerState<AssignPrinterFormDialog> createState() =>
@@ -24,65 +34,200 @@ class AssignPrinterFormDialog extends ConsumerStatefulWidget {
 
 class _AssignPrinterFormDialogState
     extends ConsumerState<AssignPrinterFormDialog> {
-  String? _selectedPrinterHeadId;
-  String? _selectedBranchId;
-  String? _printerError;
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _addressCtrl;
+  late final TextEditingController _phoneCtrl;
+
+  String? _branchId;
   String? _branchError;
+  Uint8List? _imageBytes;
+  String? _imageMime;
+  String? _imageFileName;
+  bool _saving = false;
+
+  bool get _isEdit => widget.existing != null;
 
   @override
   void initState() {
     super.initState();
+    final e = widget.existing;
+    _nameCtrl = TextEditingController(text: e?.printerName ?? '');
+    _addressCtrl = TextEditingController(text: e?.printerAddress ?? '');
+    _phoneCtrl = TextEditingController(text: e?.printerPhone ?? '');
+    _branchId = e?.branchId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(branchProvider.notifier).loadAllBranches();
     });
   }
 
   @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _addressCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final ext = picked.name.split('.').last.toLowerCase();
+      final safeName = picked.name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      if (!mounted) return;
+      setState(() {
+        _imageBytes = bytes;
+        _imageMime = ext == 'png' ? 'image/png' : 'image/jpeg';
+        _imageFileName = '${DateTime.now().millisecondsSinceEpoch}_$safeName';
+      });
+    } catch (e) {
+      _snack('Could not select the image: ${friendlyError(e)}', Colors.red);
+    }
+  }
+
+  Future<void> _submit() async {
+    setState(() => _branchError = _branchId == null ? 'Select a branch' : null);
+    if (_branchId == null || !_formKey.currentState!.validate()) return;
+
+    setState(() => _saving = true);
+    try {
+      final repo = ref.read(printerRepositoryProvider);
+      String? imageUrl;
+      if (_imageBytes != null && _imageFileName != null) {
+        imageUrl = await repo.uploadImage(
+          fileName: _imageFileName!,
+          bytes: _imageBytes!,
+          mimeType: _imageMime ?? 'image/jpeg',
+        );
+      }
+      await repo.saveBranchPrinter(
+        branchId: _branchId!,
+        name: _nameCtrl.text.trim(),
+        address: _addressCtrl.text.trim(),
+        phoneNumber: _phoneCtrl.text.trim(),
+        imageUrl: imageUrl,
+      );
+      ref.invalidate(assignedPrintersProvider);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _snack(friendlyError(e, prefix: 'Error: '), Colors.red);
+    }
+  }
+
+  void _snack(String msg, Color color) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: color),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final printersAsync = ref.watch(printerHeadsProvider);
-    final branchState = ref.watch(branchProvider);
-    // Sirf active branches — database se, sab branches.
-    final branches =
-        branchState.branches.where((b) => b.isActive).toList();
+    final branches = ref
+        .watch(branchProvider)
+        .branches
+        .where((b) => b.isActive && !widget.takenBranchIds.contains(b.id))
+        .toList();
+    final selectedBranch =
+        branches.where((b) => b.id == _branchId).firstOrNull;
+    final existingLogo = widget.existing?.printerImageUrl ?? '';
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text(
-        'Assign Printer to Branch',
-        style: TextStyle(fontWeight: FontWeight.w600),
+      title: Text(
+        _isEdit ? 'Edit Branch Printer' : 'Assign Printer to Branch',
+        style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       content: SizedBox(
         width: 420,
-        child: printersAsync.when(
-          loading: () => const SizedBox(
-            height: 100,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-          error: (e, _) => Text(
-            friendlyError(e, prefix: 'Failed to load printers: '),
-            style: const TextStyle(color: Colors.red),
-          ),
-          data: (printers) {
-            if (_selectedPrinterHeadId == null && printers.isNotEmpty) {
-              _selectedPrinterHeadId = printers.first.id;
-            }
-            return Column(
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Printer Head dropdown
-                _buildPrinterDropdown(printers),
-                const SizedBox(height: 12),
+                // Branch
+                _isEdit
+                    ? _readOnlyBranch(widget.existing!.branchName)
+                    : AppSearchDropdown<BranchModel>(
+                        label: 'Branch',
+                        isRequired: true,
+                        items: branches,
+                        selectedItem: selectedBranch,
+                        itemLabel: (b) => b.branchName,
+                        prefixIcon:
+                            const TextFieldIcon(AppIcons.storeOutlined, size: 24),
+                        errorText: _branchError,
+                        onChanged: (b) => setState(() {
+                          _branchId = b?.id;
+                          _branchError = null;
+                        }),
+                      ),
+                const SizedBox(height: 14),
 
-                // Branch dropdown
-                _buildBranchDropdown(branches),
+                // Logo
+                GestureDetector(
+                  onTap: _saving ? null : _pickImage,
+                  child: Container(
+                    height: 120,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F8FC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                          color: const Color(0xFFE7E9F0), width: 1.5),
+                    ),
+                    child: _imageBytes != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: Image.memory(_imageBytes!,
+                                fit: BoxFit.contain, width: double.infinity),
+                          )
+                        : existingLogo.isNotEmpty
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(9),
+                                child: Image.network(existingLogo,
+                                    fit: BoxFit.contain,
+                                    width: double.infinity,
+                                    errorBuilder: (_, __, ___) =>
+                                        const _LogoHint()),
+                              )
+                            : const _LogoHint(),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _imageBytes != null || existingLogo.isNotEmpty
+                      ? 'Logo selected — tap to change'
+                      : 'Logo (optional)',
+                  style:
+                      const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3)),
+                ),
+                const SizedBox(height: 14),
+
+                _field(_nameCtrl, 'Name *', AppIcons.printOutlined),
+                const SizedBox(height: 12),
+                _field(_addressCtrl, 'Address *', AppIcons.locationOnOutlined),
+                const SizedBox(height: 12),
+                _field(_phoneCtrl, 'Phone Number *', AppIcons.phoneOutlined,
+                    keyboardType: TextInputType.phone),
               ],
-            );
-          },
+            ),
+          ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: _saving ? null : () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
         ElevatedButton(
@@ -93,68 +238,71 @@ class _AssignPrinterFormDialogState
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          onPressed: _submit,
-          child: const Text('Assign'),
+          onPressed: _saving ? null : _submit,
+          child: _saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2))
+              : Text(_isEdit ? 'Save' : 'Assign'),
         ),
       ],
     );
   }
 
-  void _submit() {
-    setState(() {
-      _printerError =
-          _selectedPrinterHeadId == null ? 'Select a printer' : null;
-      _branchError = _selectedBranchId == null ? 'Select a branch' : null;
-    });
-    if (_printerError != null || _branchError != null) return;
-    widget.onSave(
-      branchId:      _selectedBranchId!,
-      printerHeadId: _selectedPrinterHeadId!,
-    );
-    Navigator.pop(context);
-  }
+  Widget _readOnlyBranch(String name) => InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Branch',
+          isDense: true,
+          prefixIcon: const TextFieldIcon(AppIcons.storeOutlined, size: 24),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        child: Text(name, style: const TextStyle(fontSize: 14)),
+      );
 
-  Widget _buildPrinterDropdown(List<PrinterHeadModel> printers) {
-    final selected = printers
-            .where((p) => p.id == _selectedPrinterHeadId)
-            .isNotEmpty
-        ? printers.firstWhere((p) => p.id == _selectedPrinterHeadId)
-        : null;
-
-    return AppSearchDropdown<PrinterHeadModel>(
-      label: 'Printer Head',
-      isRequired: true,
-      items: printers,
-      selectedItem: selected,
-      itemLabel: (p) => p.name,
-      prefixIcon: const TextFieldIcon(AppIcons.printOutlined, size: 24),
-      errorText: _printerError,
-      onChanged: (p) => setState(() {
-        _selectedPrinterHeadId = p?.id;
-        _printerError = null;
-      }),
-    );
-  }
-
-  Widget _buildBranchDropdown(List<BranchModel> branches) {
-    final selected = branches
-            .where((b) => b.id == _selectedBranchId)
-            .isNotEmpty
-        ? branches.firstWhere((b) => b.id == _selectedBranchId)
-        : null;
-
-    return AppSearchDropdown<BranchModel>(
-      label: 'Branch',
-      isRequired: true,
-      items: branches,
-      selectedItem: selected,
-      itemLabel: (b) => b.branchName,
-      prefixIcon: const TextFieldIcon(AppIcons.storeOutlined, size: 24),
-      errorText: _branchError,
-      onChanged: (b) => setState(() {
-        _selectedBranchId = b?.id;
-        _branchError = null;
-      }),
+  Widget _field(
+    TextEditingController c,
+    String label,
+    String icon, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return TextFormField(
+      cursorHeight: 16,
+      controller: c,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(fontSize: 13),
+        prefixIcon: TextFieldIcon(icon, size: 24, color: const Color(0xFF8A8FA3)),
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFF3E63DD), width: 1.5),
+        ),
+      ),
+      validator: (v) => (v == null || v.trim().isEmpty)
+          ? '${label.replaceAll(' *', '')} is required'
+          : null,
     );
   }
+}
+
+class _LogoHint extends StatelessWidget {
+  const _LogoHint();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AppIcon(AppIcons.addPhotoAlternateOutlined,
+              size: 34, color: Color(0xFF8A8FA3)),
+          SizedBox(height: 8),
+          Text('Tap to select logo',
+              style: TextStyle(fontSize: 12, color: Color(0xFF8A8FA3))),
+        ],
+      );
 }

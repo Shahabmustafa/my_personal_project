@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import 'branch_transfer_cart_item.dart';
 
 /// Branch-to-branch stock transfer — reuses the same `assign_stock_to_branch`

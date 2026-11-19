@@ -398,6 +398,20 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     _loadDefaultCustomer();
     _loadDefaultEmployees();
     _loadDiscountTiers();
+    _loadBranchPrinter();
+  }
+
+  /// Printer ab dropdown se nahi chunna parta — branch ko jo printer
+  /// "Assign Print" mein assign hua hai wahi khud lag jata hai.
+  Future<void> _loadBranchPrinter() async {
+    try {
+      final list = await _ref.read(printersForSaleProvider.future);
+      if (mounted && state.printer == null && list.isNotEmpty) {
+        state = state.copyWith(printer: list.first);
+      }
+    } catch (_) {
+      // Printer load na ho to bhi sale ho sakti hai (header ke bina).
+    }
   }
 
   /// Head office ki "Sale Discount Tiers" — ek dafa load karke rakh lete
@@ -563,14 +577,6 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     }
   }
 
-  void selectPrinter(PrinterLookupItem? printer) {
-    if (printer == null) {
-      state = state.copyWith(clearPrinter: true);
-    } else {
-      state = state.copyWith(printer: printer);
-    }
-  }
-
   void setNote(String note) => state = state.copyWith(note: note);
 
   /// Requested quantity ko available stock (minus jo already cart mein hai)
@@ -692,7 +698,6 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     if (state.cartItems.isEmpty) return 'Cart is empty';
     if (state.customer == null) return 'Select a customer';
     if (state.salesman == null) return 'Select a salesman';
-    if (state.printer == null) return 'Select a printer';
     if (state.paymentType == 'card' && state.bankEntry == null) {
       return 'Select a bank account for card sale';
     }
@@ -978,6 +983,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     await _loadInvoiceNumber();
     await _loadDefaultCustomer();
     await _loadDefaultEmployees();
+    await _loadBranchPrinter();
   }
 }
 

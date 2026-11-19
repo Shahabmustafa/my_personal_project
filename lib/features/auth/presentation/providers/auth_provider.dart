@@ -75,7 +75,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> logout() async {
     await _repo.logout();
     _ref.read(selectedBranchIdProvider.notifier).clear();
-    _ref.read(selectedWarehouseIdProvider.notifier).clear();
     state = const AuthState(initialized: true);
   }
 

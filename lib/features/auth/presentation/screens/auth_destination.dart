@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dashboard/branch_dashboard.dart';
 import '../../../dashboard/salesman_dashboard.dart';
 import '../../../dashboard/superadmin_dashboard.dart';
-import '../../../dashboard/warehouse_dashboard.dart';
 import '../../data/model/user_model.dart';
 import '../providers/auth_provider.dart';
 import 'select_workspace_screen.dart';
@@ -12,7 +11,7 @@ import 'select_workspace_screen.dart';
 /// Login screen aur [AppGate] dono yahi use karte hain.
 Widget destinationForUser(UserModel user) {
   final needsWorkspaceSelection = !user.isSuperAdmin &&
-      (user.branchIds.length + user.warehouseIds.length) > 1;
+      user.branchIds.length > 1;
   return needsWorkspaceSelection
       ? const SelectWorkspaceScreen()
       : dashboardForUser(user);
@@ -32,14 +31,9 @@ Widget dashboardForUser(UserModel user) {
     // ── Salesman → apna, restricted dashboard
     case 'salesman':
       return const SalesmanDashboard();
-    case 'warehouse_manager':
-    case 'inventory_manager':
-      return const WarehouseDashboard();
 
     // ── Supervisor: jo workspace assign hai usi ke hisaab se route karo.
     case 'supervisor':
-      if (user.branchIds.isNotEmpty) return const BranchDashboard();
-      if (user.warehouseIds.isNotEmpty) return const WarehouseDashboard();
       return const BranchDashboard();
 
     // Unknown/garbled role ko kabhi superadmin access mat do.

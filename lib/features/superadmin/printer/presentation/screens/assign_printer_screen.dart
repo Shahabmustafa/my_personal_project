@@ -5,6 +5,7 @@ import '../../data/models/assign_printer_model.dart';
 import '../providers/printer_providers.dart';
 import '../widgets/assign_printer_card.dart';
 import '../widgets/assign_printer_form_dialog.dart';
+import 'printer_design_screen.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -64,11 +65,11 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Assign Printer',
+                        const Text('Assign Print',
                             style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold)),
-                        Text('${items.length} total assignments',
+                        Text('${items.length} branch(es) with a printer',
                             style: const TextStyle(
                                 fontSize: 13, color: Color(0xFF8A8FA3))),
                       ],
@@ -77,9 +78,9 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
                 RefreshIconButton(onRefresh: () => ref.invalidate(assignedPrintersProvider)),
                 const SizedBox(width: 8),
                     ElevatedButton.icon(
-                      onPressed: () => _showAddDialog(context),
+                      onPressed: () => _showFormDialog(context, items),
                       icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
-                      label: const Text('Assign Printer'),
+                      label: const Text('Assign Print'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF3E63DD),
                         foregroundColor: Colors.white,
@@ -113,11 +114,17 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
                             items: filtered,
                             onDelete: (item) =>
                                 _confirmDelete(context, item),
+                            onEdit: (item) =>
+                                _showFormDialog(context, items, existing: item),
+                            onDesign: _openDesign,
                           )
                         : _DesktopTable(
                             items: filtered,
                             onDelete: (item) =>
                                 _confirmDelete(context, item),
+                            onEdit: (item) =>
+                                _showFormDialog(context, items, existing: item),
+                            onDesign: _openDesign,
                           ),
               ),
             ],
@@ -127,33 +134,35 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
     );
   }
 
-  // ── Add Dialog ─────────────────────────────────────────────────────────────
+  // ── Add / Edit Dialog ──────────────────────────────────────────────────────
 
-  void _showAddDialog(BuildContext context) {
-    showDialog(
+  Future<void> _showFormDialog(
+    BuildContext context,
+    List<AssignPrinterModel> items, {
+    AssignPrinterModel? existing,
+  }) async {
+    final saved = await showDialog<bool>(
       context: context,
       builder: (_) => AssignPrinterFormDialog(
-        onSave: ({
-          required branchId,
-          required printerHeadId,
-        }) async {
-          try {
-            await ref.read(printerRepositoryProvider).assignPrinter(
-                  branchId:      branchId,
-                  printerHeadId: printerHeadId,
-                );
-            ref.invalidate(assignedPrintersProvider);
-            if (context.mounted) {
-              _snack(context, 'Printer assigned successfully!', Colors.green);
-            }
-          } catch (e) {
-            if (context.mounted) {
-              _snack(context, friendlyError(e, prefix: 'Error: '), Colors.red);
-            }
-          }
-        },
+        existing: existing,
+        takenBranchIds: items.map((i) => i.branchId).toSet(),
       ),
     );
+    if (saved == true && context.mounted) {
+      _snack(
+        context,
+        existing == null
+            ? 'Printer assigned successfully!'
+            : 'Printer updated successfully!',
+        Colors.green,
+      );
+    }
+  }
+
+  void _openDesign(AssignPrinterModel item) {
+    final head = item.head;
+    if (head == null) return;
+    openPrinterDesign(context, head);
   }
 
   // ── Confirm Delete ─────────────────────────────────────────────────────────
@@ -164,9 +173,9 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
       builder: (_) => AlertDialog(
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Remove Assignment?'),
+        title: const Text('Remove Printer?'),
         content: Text(
-            'Remove the assignment of "${item.printerName}" – ${item.branchName}?'),
+            'Remove the printer "${item.printerName}" from ${item.branchName}? Receipts of this branch will print without a header.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
@@ -214,8 +223,15 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
 class _DesktopTable extends StatelessWidget {
   final List<AssignPrinterModel> items;
   final Function(AssignPrinterModel) onDelete;
+  final Function(AssignPrinterModel) onEdit;
+  final Function(AssignPrinterModel) onDesign;
 
-  const _DesktopTable({required this.items, required this.onDelete});
+  const _DesktopTable({
+    required this.items,
+    required this.onDelete,
+    required this.onEdit,
+    required this.onDesign,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +261,7 @@ class _DesktopTable extends StatelessWidget {
                   _TH('Location',      flex: 4),
                   _TH('Phone',         flex: 3),
                   _TH('Date',          flex: 2),
-                  _TH('Action',        flex: 2),
+                  _TH('Action',        flex: 3),
                 ]),
               ),
               // Data rows
@@ -387,14 +403,30 @@ class _DesktopTable extends StatelessWidget {
                         ),
                         // Action
                         Expanded(
-                          flex: 2,
+                          flex: 3,
                           child: _TD(
-                            child: _IconBtn(
-                              icon: AppIcons.deleteOutline,
-                              color: Colors.redAccent,
-                              tooltip: 'Remove',
-                              onTap: () => onDelete(item),
-                            ),
+                            child: Row(children: [
+                              _IconBtn(
+                                icon: AppIcons.visibilityOutlined,
+                                color: const Color(0xFF3E63DD),
+                                tooltip: 'Receipt design',
+                                onTap: () => onDesign(item),
+                              ),
+                              const SizedBox(width: 6),
+                              _IconBtn(
+                                icon: AppIcons.editOutlined,
+                                color: const Color(0xFF8A8FA3),
+                                tooltip: 'Edit',
+                                onTap: () => onEdit(item),
+                              ),
+                              const SizedBox(width: 6),
+                              _IconBtn(
+                                icon: AppIcons.deleteOutline,
+                                color: Colors.redAccent,
+                                tooltip: 'Remove',
+                                onTap: () => onDelete(item),
+                              ),
+                            ]),
                           ),
                         ),
                       ]),
@@ -446,8 +478,15 @@ class _DesktopTable extends StatelessWidget {
 class _MobileList extends StatelessWidget {
   final List<AssignPrinterModel> items;
   final Function(AssignPrinterModel) onDelete;
+  final Function(AssignPrinterModel) onEdit;
+  final Function(AssignPrinterModel) onDesign;
 
-  const _MobileList({required this.items, required this.onDelete});
+  const _MobileList({
+    required this.items,
+    required this.onDelete,
+    required this.onEdit,
+    required this.onDesign,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -457,6 +496,8 @@ class _MobileList extends StatelessWidget {
       itemBuilder: (_, i) => AssignPrinterCard(
         item: items[i],
         onDelete: () => onDelete(items[i]),
+        onEdit: () => onEdit(items[i]),
+        onDesign: () => onDesign(items[i]),
       ),
     );
   }

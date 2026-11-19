@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/pagination/pagination.dart';
-import 'package:safishoe_app/features/warehouse/stock_inventory/data/barcode_printer_service.dart';
+import 'package:safishoe_app/features/superadmin/head_office_stock/data/barcode_printer_service.dart';
 import '../../data/model/stock_inventory_model.dart';
 import '../providers/stock_inventory_provider.dart';
 import '../widgets/add_stock_inventory_dialog.dart';

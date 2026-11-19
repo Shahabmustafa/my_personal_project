@@ -23,7 +23,6 @@ import '../superadmin/incoming_branch_returns/presentation/providers/incoming_br
 import 'package:safishoe_app/core/widget/stock_notification.dart';
 import '../superadmin/branch_payments/presentation/screens/branch_payments_screen.dart';
 import '../superadmin/printer/presentation/screens/assign_printer_screen.dart';
-import '../superadmin/printer/presentation/screens/printer_heads_screen.dart';
 import '../superadmin/employee_salary/presentation/screens/employee_salary_screen.dart';
 import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
 import '../superadmin/report/presentation/screens/branch_reports_screens.dart';
@@ -33,15 +32,14 @@ import '../branch/attendance/presentation/screens/staff_attendance_screen.dart';
 import '../branch/reports/presentation/screens/branch_graph_report_screen.dart';
 import '../superadmin/report/presentation/screens/sale_summary_report_screen.dart';
 import '../superadmin/report/presentation/screens/profit_loss_report_screen.dart';
-import '../superadmin/warehouse/presentation/screens/warehouse_screen.dart';
-import '../warehouse/company/presentation/screens/companies_screen.dart';
+import '../catalog/company/presentation/screens/companies_screen.dart';
 import '../user/presentation/screens/users_screen.dart';
-import '../warehouse/product/presentation/screens/products_screen.dart';
-import '../warehouse/size/presentation/screens/sizes_screen.dart';
-import '../warehouse/color/presentation/screens/colors_screen.dart';
-import '../warehouse/brand/presentation/screens/brands_screen.dart';
-import '../warehouse/category/presentation/screens/categorys_screen.dart';
-import '../warehouse/type/presentation/screens/types_screen.dart';
+import '../catalog/product/presentation/screens/products_screen.dart';
+import '../catalog/size/presentation/screens/sizes_screen.dart';
+import '../catalog/color/presentation/screens/colors_screen.dart';
+import '../catalog/brand/presentation/screens/brands_screen.dart';
+import '../catalog/category/presentation/screens/categorys_screen.dart';
+import '../catalog/type/presentation/screens/types_screen.dart';
 import '../superadmin/head_office_stock/presentation/screens/head_office_stock_screen.dart';
 import '../superadmin/head_office_assign_stock/presentation/screens/ho_assign_stock_screen.dart';
 import '../superadmin/head_office_assign_stock/presentation/screens/ho_assign_stock_list_screen.dart';
@@ -80,11 +78,6 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       icon: AppIcons.apartmentOutlined,
       label: 'Branches',
       shortcut: 'B',
-    ),
-    SidebarItem(
-      icon: AppIcons.warehouseOutlined,
-      label: 'Warehouse',
-      shortcut: 'W',
     ),
     SidebarItem(icon: AppIcons.peopleOutline, label: 'Users', shortcut: 'U'),
     SidebarItem(
@@ -245,15 +238,9 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       group: 'Bank',
     ),
     SidebarItem(
-      icon: AppIcons.printOutlined,
-      label: 'Print',
-      shortcut: '4',
-      group: 'Printer',
-    ),
-    SidebarItem(
       icon: AppIcons.localPrintshopOutlined,
       label: 'Assign Print',
-      shortcut: '5',
+      shortcut: '4',
       group: 'Printer',
     ),
     SidebarItem(
@@ -393,7 +380,6 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     OverviewScreen(),
     HeadOfficeScreen(),
     BranchesScreen(),
-    WarehouseScreen(),
     UsersScreen(),
     // Edit/delete allowed; delete is refused while stock still uses the row.
     ProductsScreen(),
@@ -402,15 +388,11 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     BrandsScreen(),
     CategorysScreen(),
     TypesScreen(),
-    // Sab warehouses ka stock — add ho sakta hai, edit/delete nahi.
+    // Head office ka stock — add ho sakta hai, edit/delete nahi.
     HeadOfficeStockScreen(),
-    // Admin ko pehle warehouse choose karni hoti hai (khud koi warehouse
-    // assign nahi hoti), phir wahi invoice/return screens jo warehouse
-    // dashboard mein hain.
     PurchaseInvoiceScreen(),
     PurchaseReturnScreen(),
-    // Companies head-office se juri hain (system mein ek hi head office) —
-    // koi warehouse choose karne ki zaroorat nahi.
+    // Companies head-office se juri hain (system mein ek hi head office).
     CompaniesScreen(),
     CompanyPaymentScreen(),
     HeadOfficeCashCounterScreen(),
@@ -437,7 +419,6 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     PairIncentiveReportScreen(),
     BankHeadsScreen(),
     BankEntriesScreen(),
-    PrinterHeadsScreen(),
     AssignPrinterScreen(),
     EmployeeSalaryScreen(),
     SaleSummaryReportScreen(),

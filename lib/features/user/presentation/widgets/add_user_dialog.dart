@@ -28,7 +28,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
   // Superadmin ke liye saare roles
   static const _adminRoles = [
     'superadmin', 'manager', 'supervisor',
-    'warehouse_manager', 'inventory_manager', 'cashier', 'salesman',
+    'cashier', 'salesman',
   ];
 
   static const _roleLabels = {

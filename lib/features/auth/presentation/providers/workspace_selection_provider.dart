@@ -33,12 +33,3 @@ final selectedBranchIdProvider =
     local.saveSelectedBranchId,
   );
 });
-
-final selectedWarehouseIdProvider =
-    StateNotifierProvider<SelectedLocationNotifier, String>((ref) {
-  final local = ref.read(authLocalDatasourceProvider);
-  return SelectedLocationNotifier(
-    local.getSelectedWarehouseId,
-    local.saveSelectedWarehouseId,
-  );
-});

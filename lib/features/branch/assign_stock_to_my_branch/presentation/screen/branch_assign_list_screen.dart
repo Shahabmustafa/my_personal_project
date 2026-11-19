@@ -7,7 +7,7 @@ import 'package:safishoe_app/core/widget/min_width_scroll.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../superadmin/branch/presentation/providers/branch_provider.dart';
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import '../../../shared/current_branch_provider.dart';
 import '../../../../superadmin/report/presentation/widgets/report_detail_panel.dart';
 import '../../../../superadmin/report/presentation/widgets/report_summary_card.dart';

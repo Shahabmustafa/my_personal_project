@@ -274,7 +274,6 @@ class _InvoiceMetaRow extends ConsumerStatefulWidget {
 class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
   final _cashAmountCtrl = TextEditingController();
   final _customerKey = GlobalKey<KeyboardDropdownState<CustomerModel>>();
-  final _printerKey = GlobalKey<KeyboardDropdownState<PrinterLookupItem>>();
   final _salesmanKey = GlobalKey<KeyboardDropdownState<EmployeeLookupItem>>();
 
   @override
@@ -289,7 +288,6 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
     final notifier = ref.read(saleInvoiceProvider.notifier);
     final customersAsync = ref.watch(customersForSaleProvider);
     final salesmenAsync = ref.watch(salesmenProvider);
-    final printersAsync = ref.watch(printersForSaleProvider);
     final bankAsync = ref.watch(bankEntriesForSaleProvider);
     final isMobile = Responsive(context).isMobile;
 
@@ -299,8 +297,6 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
         _customerKey.currentState?.open();
       } else if (e?.action == SaleShortcut.salesman) {
         _salesmanKey.currentState?.open();
-      } else if (e?.action == SaleShortcut.printer) {
-        _printerKey.currentState?.open();
       }
     });
 
@@ -313,7 +309,7 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
       ),
       child: Column(
         children: [
-          // ── Row 1: Customer / Salesman / Printer ─────────────────────
+          // ── Row 1: Customer / Salesman ─────────────────────
           _adaptiveRow(isMobile, [
             Expanded(
               child: customersAsync.when(
@@ -347,26 +343,6 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                 async: salesmenAsync,
                 selected: state.salesman,
                 onSelected: notifier.selectSalesman,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: printersAsync.when(
-                loading: () => const _FieldLoading(),
-                error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(printersForSaleProvider)),
-                data: (list) => KeyboardDropdown<PrinterLookupItem>(
-                  key: _printerKey,
-                  filter: (f) => list
-                      .where(
-                        (e) => e.label.toLowerCase().contains(f.toLowerCase()),
-                      )
-                      .toList(),
-                  selectedItem: state.printer,
-                  itemAsString: (e) => e.label,
-                  compareFn: (a, b) => a.id == b.id,
-                  onSelected: notifier.selectPrinter,
-                  decoration: _decor('Printer', required: true, hint: 'Ctrl + P'),
-                ),
               ),
             ),
           ]),
@@ -855,8 +831,6 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       warning = 'Please select a customer';
     } else if (state.salesman == null) {
       warning = 'Please select a salesman';
-    } else if (state.printer == null) {
-      warning = 'Please select a printer';
     } else if (state.paymentType == 'card' && state.bankEntry == null) {
       warning = 'Please select a bank account for card sale';
     } else if (state.paymentType == 'cash_card') {

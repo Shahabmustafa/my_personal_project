@@ -11,7 +11,7 @@ import '../../../../superadmin/employee_salary/presentation/providers/employee_s
 import '../../../customer/data/model/customer_model.dart';
 import '../../../sale_invoice/data/model/sale_invoice_model.dart' show SaleInvoiceModel;
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
-    show bankEntriesForSaleProvider, customersForSaleProvider, printersForSaleProvider,
+    show bankEntriesForSaleProvider, customersForSaleProvider,
         salesmenProvider;
 import '../../data/model/sale_return_model.dart';
 import '../provider/sale_return_provider.dart';
@@ -277,7 +277,6 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
     final invoicesAsync = ref.watch(returnInvoiceOptionsProvider);
     final customersAsync = ref.watch(customersForSaleProvider);
     final salesmenAsync = ref.watch(salesmenProvider);
-    final printersAsync = ref.watch(printersForSaleProvider);
     final bankAsync = ref.watch(bankEntriesForSaleProvider);
 
     return Container(
@@ -356,24 +355,6 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
               ),
             ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            flex: 3,
-            child: printersAsync.when(
-              loading: () => const _FieldLoading(),
-              error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(printersForSaleProvider)),
-              data: (list) => DropdownSearch<PrinterLookupItem>(
-                items: (f, _) => list.where((e) => e.label.toLowerCase().contains(f.toLowerCase())).toList(),
-                selectedItem: state.printer,
-                itemAsString: (e) => e.label,
-                compareFn: (a, b) => a.id == b.id,
-                onSelected: notifier.selectPrinter,
-                decoratorProps: DropDownDecoratorProps(decoration: _decor('Printer')),
-                popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
-              ),
-            ),
-          ),
-
           if (state.paymentType == 'card' || state.paymentType == 'cash_card') ...[
             const SizedBox(width: 16),
             Expanded(

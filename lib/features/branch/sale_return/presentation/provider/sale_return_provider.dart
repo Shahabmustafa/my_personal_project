@@ -9,6 +9,7 @@ import '../../../sale_exchange/data/model/sale_exchange_model.dart' show ReturnC
 import '../../../sale_invoice/data/model/sale_invoice_model.dart' show SaleInvoiceModel;
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
     show
+        printersForSaleProvider,
         customersForSaleProvider,
         salesmenProvider,
         saleInvoiceRepositoryProvider,
@@ -208,6 +209,20 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       : super(const SaleReturnState()) {
     _loadReturnNumber();
     _loadDefaultCustomer();
+    _loadBranchPrinter();
+  }
+
+  /// Printer ab dropdown se nahi chunna parta — branch ko jo printer
+  /// "Assign Print" mein assign hua hai wahi khud lag jata hai.
+  Future<void> _loadBranchPrinter() async {
+    try {
+      final list = await _ref.read(printersForSaleProvider.future);
+      if (mounted && state.printer == null && list.isNotEmpty) {
+        state = state.copyWith(printer: list.first);
+      }
+    } catch (_) {
+      // Printer load na ho to bhi sale ho sakti hai (header ke bina).
+    }
   }
 
   /// Har naye return pe by default "Walk-in Customer" (branches ke darmiyan
@@ -393,14 +408,6 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     }
   }
 
-  void selectPrinter(PrinterLookupItem? printer) {
-    if (printer == null) {
-      state = state.copyWith(clearPrinter: true);
-    } else {
-      state = state.copyWith(printer: printer);
-    }
-  }
-
   void setNote(String note) => state = state.copyWith(note: note);
 
   /// Return ke liye stock limit nahi lagta — jitni bhi qty return karni ho
@@ -542,7 +549,6 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     }
     if (state.customer == null) return 'Select a customer';
     if (state.salesman == null) return 'Select a salesman';
-    if (state.printer == null) return 'Select a printer';
     if (state.paymentType == 'card' && state.bankEntry == null) {
       return 'Select a bank account for card refund';
     }
@@ -671,6 +677,7 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     state = const SaleReturnState(numberLoading: true);
     await _loadReturnNumber();
     await _loadDefaultCustomer();
+    await _loadBranchPrinter();
   }
 }
 

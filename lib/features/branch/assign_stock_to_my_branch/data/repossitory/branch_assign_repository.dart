@@ -1,4 +1,4 @@
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import '../datasoruce/branch_assign_datasource.dart';
 
 class BranchAssignRepository {

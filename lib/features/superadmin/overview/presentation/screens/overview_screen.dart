@@ -133,12 +133,6 @@ class _Content extends StatelessWidget {
         const Color(0xFF00838F),
       ),
       _StatCardData(
-        'Total Warehouses',
-        '${stats.totalWarehouses}',
-        AppIcons.warehouseOutlined,
-        const Color(0xFF6A1B9A),
-      ),
-      _StatCardData(
         'Total Articles',
         '${stats.totalArticles}',
         AppIcons.inventory2Outlined,

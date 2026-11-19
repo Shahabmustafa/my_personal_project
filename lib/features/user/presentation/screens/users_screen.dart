@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/model/user_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../superadmin/branch/presentation/providers/branch_provider.dart';
-import '../../../superadmin/warehouse/presentation/providers/warehouse_provider.dart';
 import '../../../superadmin/head_office/presentation/providers/head_office_provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/user_state.dart';
@@ -46,7 +45,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
 
   static const _roles = [
     'superadmin', 'manager', 'supervisor',
-    'warehouse_manager', 'inventory_manager', 'cashier', 'salesman',
+    'cashier', 'salesman',
   ];
 
   @override
@@ -55,7 +54,6 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(userProvider.notifier).loadAllUsers();
       ref.read(branchProvider.notifier).loadAllBranches();
-      ref.read(warehouseProvider.notifier).loadAllWarehouses();
       ref.read(headOfficeProvider.notifier).loadAllHeadOffices();
     });
   }
@@ -92,7 +90,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                   ],
                 ),
                 const Spacer(),
-                RefreshIconButton(onRefresh: () => Future.wait([ref.read(userProvider.notifier).loadAllUsers(), ref.read(branchProvider.notifier).loadAllBranches(), ref.read(warehouseProvider.notifier).loadAllWarehouses(), ref.read(headOfficeProvider.notifier).loadAllHeadOffices()])),
+                RefreshIconButton(onRefresh: () => Future.wait([ref.read(userProvider.notifier).loadAllUsers(), ref.read(branchProvider.notifier).loadAllBranches(), ref.read(headOfficeProvider.notifier).loadAllHeadOffices()])),
                 const SizedBox(width: 8),
                 if (canEdit)
                   ElevatedButton.icon(
@@ -205,7 +203,6 @@ class _DesktopTable extends StatelessWidget {
                   _TH('Role', flex: 2),
                   _TH('Status', center: true, flex: 2),
                   _TH('Branches', center: true, flex: 2),
-                  _TH('WH', center: true, flex: 2),       // short — no wrap
                   if (canEdit) _TH('Actions', flex: 2),
                 ]),
               ),
@@ -303,35 +300,6 @@ class _DesktopTable extends StatelessWidget {
                                 child: Text(
                                   '${u.branchIds.length}',
                                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF3E63DD)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Warehouses count
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            center: true,
-                            child: u.warehouseIds.isEmpty
-                                ? Text('0', style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)))
-                                : GestureDetector(
-                              onTap: () => _showBranchWarehouseDialog(
-                                context,
-                                title: 'Warehouses — ${u.username}',
-                                icon: AppIcons.warehouseOutlined,
-                                ids: u.warehouseIds,
-                                type: 'warehouse',
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF0FAF0),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  '${u.warehouseIds.length}',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF2E7D32)),
                                 ),
                               ),
                             ),
@@ -448,11 +416,8 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isBranch = type == 'branch';
     final branches = ref.watch(branchProvider).branches;
-    final warehouses = ref.watch(warehouseProvider).warehouses;
 
-    final items = isBranch
-        ? branches.where((b) => ids.contains(b.id)).toList()
-        : warehouses.where((w) => ids.contains(w.id)).toList();
+    final items = branches.where((b) => ids.contains(b.id)).toList();
 
     final accentColor = isBranch ? const Color(0xFF3E63DD) : const Color(0xFF2E7D32);
     final bgColor = isBranch ? const Color(0xFFEAEFFD) : const Color(0xFFF0FAF0);
@@ -484,7 +449,7 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
               AppIcon(AppIcons.infoOutline, size: 16, color: Colors.grey[400]),
               const SizedBox(width: 8),
               Text(
-                isBranch ? 'Branch data loading...' : 'Warehouse data loading...',
+                'Branch data loading...',
                 style: TextStyle(color: Colors.grey[500], fontSize: 13),
               ),
             ],
@@ -493,9 +458,7 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
             : Column(
           mainAxisSize: MainAxisSize.min,
           children: items.map((item) {
-            final name = isBranch
-                ? (item as dynamic).branchName as String
-                : (item as dynamic).warehouseName as String;
+            final name = (item as dynamic).branchName as String;
             final sub = (item as dynamic).city as String;
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
@@ -675,7 +638,6 @@ String _roleLabel(String role) {
   const map = {
     'superadmin': 'Super Admin', 'manager': 'Manager',
     'supervisor': 'Supervisor',
-    'warehouse_manager': 'WH Manager', 'inventory_manager': 'Inv Manager',
     'cashier': 'Cashier', 'salesman': 'Salesman',
   };
   return map[role] ?? role;

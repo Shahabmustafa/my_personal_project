@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../sale_invoice/data/model/sale_invoice_model.dart';
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
-    show salesmenProvider, printersForSaleProvider, bankEntriesForSaleProvider;
+    show salesmenProvider, bankEntriesForSaleProvider;
 import '../provider/sale_exchange_provider.dart';
 import '../widgets/sale_exchange_new_cart_table.dart';
 import '../../../sale_invoice/presentation/widgets/sale_product_selector.dart';
@@ -189,7 +189,7 @@ class SaleExchangeScreen extends ConsumerWidget {
           hint: 'Customer ye le raha hai',
         ),
         SaleProductSelector(
-          leading: const [_SalesmanField(), _PrinterField()],
+          leading: const [_SalesmanField()],
           buttonLabel: 'Add New Item',
           onAdd: (ref, stock, qty) => ref
               .read(saleExchangeProvider.notifier)
@@ -359,28 +359,6 @@ class _SalesmanField extends ConsumerWidget {
             compareFn: (a, b) => a.id == b.id,
             onSelected: ref.read(saleExchangeProvider.notifier).selectSalesman,
             decoratorProps: DropDownDecoratorProps(decoration: _decor('Salesman', required: true)),
-            popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
-          ),
-        );
-  }
-}
-
-class _PrinterField extends ConsumerWidget {
-  const _PrinterField();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(saleExchangeProvider);
-    return ref.watch(printersForSaleProvider).when(
-          loading: () => const _FieldLoading(),
-          error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(printersForSaleProvider)),
-          data: (list) => DropdownSearch<PrinterLookupItem>(
-            items: (f, _) => list.where((e) => e.label.toLowerCase().contains(f.toLowerCase())).toList(),
-            selectedItem: state.printer,
-            itemAsString: (e) => e.label,
-            compareFn: (a, b) => a.id == b.id,
-            onSelected: ref.read(saleExchangeProvider.notifier).selectPrinter,
-            decoratorProps: DropDownDecoratorProps(decoration: _decor('Printer', required: true)),
             popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
           ),
         );
@@ -677,8 +655,6 @@ class _ExchangeFooter extends ConsumerWidget {
     String? warning;
     if (state.salesman == null) {
       warning = 'Please select a salesman';
-    } else if (state.printer == null) {
-      warning = 'Please select a printer';
     } else if (state.differenceAmount != 0) {
       if (state.paymentType == 'card' && state.bankEntry == null) {
         warning = 'Please select a bank account';

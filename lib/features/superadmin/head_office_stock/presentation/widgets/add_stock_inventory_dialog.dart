@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/widget/app_dropdown.dart';
-import 'package:safishoe_app/features/warehouse/stock_inventory/data/models/warehouse_stock_model.dart'
-    show StockLookupItem;
-import 'package:safishoe_app/features/warehouse/stock_inventory/presentation/providers/stock_provider.dart'
+import 'package:safishoe_app/features/catalog/stock_lookup/stock_lookup_provider.dart'
     show
+        StockLookupItem,
         stockProductsProvider,
         stockSizesProvider,
         stockBrandsProvider,
@@ -26,8 +25,8 @@ import 'package:safishoe_app/features/superadmin/head_office_assign_stock/presen
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
-import 'package:safishoe_app/features/warehouse/size/data/model/size_group_model.dart';
-import 'package:safishoe_app/features/warehouse/size/presentation/providers/size_group_provider.dart';
+import 'package:safishoe_app/features/catalog/size/data/model/size_group_model.dart';
+import 'package:safishoe_app/features/catalog/size/presentation/providers/size_group_provider.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
 class AddStockInventoryDialog extends ConsumerStatefulWidget {

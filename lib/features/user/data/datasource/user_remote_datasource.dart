@@ -11,7 +11,6 @@ class UserRemoteDatasource {
   static const _userSelect = '''
     id, username, email, phone_number, role, is_active,
     user_branches(branch_id),
-    user_warehouses(warehouse_id),
     user_head_offices(head_office_id)
   ''';
 
@@ -28,21 +27,6 @@ class UserRemoteDatasource {
         .from('user_branches')
         .select('user_id')
         .eq('branch_id', branchId);
-    final userIds =
-        (junction as List).map((e) => e['user_id'].toString()).toList();
-    if (userIds.isEmpty) return [];
-    final data = await _client
-        .from('users')
-        .select(_userSelect)
-        .inFilter('id', userIds);
-    return (data as List).map((e) => UserModel.fromJson(e)).toList();
-  }
-
-  Future<List<UserModel>> getUsersByWarehouse(String warehouseId) async {
-    final junction = await _client
-        .from('user_warehouses')
-        .select('user_id')
-        .eq('warehouse_id', warehouseId);
     final userIds =
         (junction as List).map((e) => e['user_id'].toString()).toList();
     if (userIds.isEmpty) return [];
@@ -222,20 +206,6 @@ class UserRemoteDatasource {
       await _client.from('user_branches').insert(
             branchIds
                 .map((bid) => {'user_id': userId, 'branch_id': bid})
-                .toList(),
-          );
-    }
-  }
-
-  Future<void> assignWarehousesToUser({
-    required String userId,
-    required List<String> warehouseIds,
-  }) async {
-    await _client.from('user_warehouses').delete().eq('user_id', userId);
-    if (warehouseIds.isNotEmpty) {
-      await _client.from('user_warehouses').insert(
-            warehouseIds
-                .map((wid) => {'user_id': userId, 'warehouse_id': wid})
                 .toList(),
           );
     }

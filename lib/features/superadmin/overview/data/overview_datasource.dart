@@ -6,7 +6,6 @@ import 'admin_charts.dart';
 class OverviewStats {
   final int totalArticles;
   final int totalBranches;
-  final int totalWarehouses;
 
   /// Aaj ka profit (RPC `superadmin_dashboard_stats` se, server-side).
   final double todayProfit;
@@ -25,7 +24,6 @@ class OverviewStats {
   const OverviewStats({
     this.totalArticles = 0,
     this.totalBranches = 0,
-    this.totalWarehouses = 0,
     this.todayProfit = 0,
     this.todaySale = 0,
     this.todayExpense = 0,
@@ -204,7 +202,6 @@ class OverviewDatasource {
     return OverviewStats(
       totalArticles: _toInt(extras['total_articles']),
       totalBranches: _toInt(extras['total_branches']),
-      totalWarehouses: _toInt(extras['total_warehouses']),
       todayProfit: _toDouble(extras['today_profit']),
       todaySale: todayByBranch.fold<double>(0, (s, b) => s + b.amount),
       todayExpense: todayExpense,

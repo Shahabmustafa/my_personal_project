@@ -67,6 +67,21 @@ class PrinterRepository {
         printerHeadId:  printerHeadId,
       );
 
+  Future<void> saveBranchPrinter({
+    required String branchId,
+    required String name,
+    required String address,
+    required String phoneNumber,
+    String? imageUrl,
+  }) =>
+      _datasource.saveBranchPrinter(
+        branchId:    branchId,
+        name:        name,
+        address:     address,
+        phoneNumber: phoneNumber,
+        imageUrl:    imageUrl,
+      );
+
   Future<void> removeAssignPrinter(String id) =>
       _datasource.deleteAssignPrinter(id);
 }

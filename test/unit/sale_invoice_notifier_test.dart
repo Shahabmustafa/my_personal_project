@@ -295,7 +295,6 @@ void main() {
       n.addCartItem(stock('1'));
       n.selectCustomer(_customer());
       n.selectSalesman(salesman);
-      n.selectPrinter(printer);
       expect(await n.saveInvoice(), startsWith('Select a manager'));
     });
 
@@ -305,7 +304,6 @@ void main() {
       n.addCartItem(stock('1'));
       n.selectCustomer(_customer());
       n.selectSalesman(salesman);
-      n.selectPrinter(printer);
       n.selectPaymentType('card');
       expect(await n.saveInvoice(), contains('bank account'));
     });
@@ -316,7 +314,6 @@ void main() {
       n.addCartItem(stock('1', price: 1000));
       n.selectCustomer(_customer());
       n.selectSalesman(salesman);
-      n.selectPrinter(printer);
       n.selectBankEntry(const BankEntryLookupItem(id: 'bk', label: 'HBL'));
       n.selectPaymentType('cash_card');
       n.setCashAmount(1000);
@@ -519,7 +516,6 @@ void main() {
       n.addCartItem(stock('1', price: 1000), quantity: 2);
       n.selectCustomer(_customer());
       n.selectSalesman(salesman);
-      n.selectPrinter(printer);
       return (c, n);
     }
 

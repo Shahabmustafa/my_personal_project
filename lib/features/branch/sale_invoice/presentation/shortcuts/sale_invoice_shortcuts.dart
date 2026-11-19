@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 /// Sale Invoice screen ke keyboard shortcuts:
-///   Ctrl+C customer · Ctrl+M salesman · Ctrl+P printer · Ctrl+B barcode · Ctrl+F article ·
+///   Ctrl+C customer · Ctrl+M salesman · Ctrl+B barcode · Ctrl+F article ·
 ///   Ctrl+S invoice save   (Mac par Cmd bhi chalta hai)
-enum SaleShortcut { customer, salesman, printer, barcode, article, save }
+enum SaleShortcut { customer, salesman, barcode, article, save }
 
 class SaleShortcutEvent {
   final SaleShortcut action;
@@ -81,7 +81,6 @@ class _SaleInvoiceShortcutsState extends ConsumerState<SaleInvoiceShortcuts> {
       bindings: {
         ...both(LogicalKeyboardKey.keyC, _customerOrCopy),
         ...both(LogicalKeyboardKey.keyM, () => _fire(SaleShortcut.salesman)),
-        ...both(LogicalKeyboardKey.keyP, () => _fire(SaleShortcut.printer)),
         ...both(LogicalKeyboardKey.keyB, () => _fire(SaleShortcut.barcode)),
         ...both(LogicalKeyboardKey.keyF, () => _fire(SaleShortcut.article)),
         ...both(LogicalKeyboardKey.keyS, () => _fire(SaleShortcut.save)),

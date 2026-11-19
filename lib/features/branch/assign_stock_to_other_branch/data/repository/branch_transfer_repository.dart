@@ -1,4 +1,4 @@
-import '../../../../warehouse/assign_stock_to_branch/data/models/assign_stock_model.dart';
+import '../../../../catalog/assign_stock_to_branch/data/models/assign_stock_model.dart';
 import '../datasource/branch_transfer_cart_item.dart';
 import '../datasource/branch_transfer_datasource.dart';
 

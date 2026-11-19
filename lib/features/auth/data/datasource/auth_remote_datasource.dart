@@ -20,8 +20,7 @@ class AuthRemoteDatasource {
         .from('users')
         .select('''
           id, username, email, phone_number, role, is_active,
-          user_branches(branch_id),
-          user_warehouses(warehouse_id)
+          user_branches(branch_id)
         ''')
         .eq('id', authUser.id)
         .maybeSingle();
@@ -55,8 +54,7 @@ class AuthRemoteDatasource {
           .from('users')
           .select('''
             id, username, email, phone_number, role, is_active,
-            user_branches(branch_id),
-            user_warehouses(warehouse_id)
+            user_branches(branch_id)
           ''')
           .eq('id', authUser.id)
           .single();

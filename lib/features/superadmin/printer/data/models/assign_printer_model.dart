@@ -1,3 +1,5 @@
+import 'printer_head_model.dart';
+
 class AssignPrinterModel {
   final String id;
   final String branchId;
@@ -11,6 +13,9 @@ class AssignPrinterModel {
   final String printerPhone;
   final DateTime createdAt;
 
+  /// Poora printer head (receipt design screen ke liye).
+  final PrinterHeadModel? head;
+
   AssignPrinterModel({
     required this.id,
     required this.branchId,
@@ -23,6 +28,7 @@ class AssignPrinterModel {
     this.printerAddress = '',
     this.printerPhone = '',
     required this.createdAt,
+    this.head,
   });
 
   factory AssignPrinterModel.fromMap(Map<String, dynamic> map) {
@@ -41,6 +47,7 @@ class AssignPrinterModel {
       printerAddress:  printer['address']    as String? ?? '',
       printerPhone:    printer['phone_number'] as String? ?? '',
       createdAt:       DateTime.parse(map['created_at'] as String),
+      head: printer.isEmpty ? null : PrinterHeadModel.fromMap(printer),
     );
   }
 }

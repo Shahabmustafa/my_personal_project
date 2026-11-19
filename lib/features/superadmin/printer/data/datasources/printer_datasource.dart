@@ -99,7 +99,67 @@ class PrinterDatasource {
     });
   }
 
+  /// Branch ka printer (logo / name / address / phone) ek hi jagah se save.
+  /// Branch ko pehle se printer assigned ho to usi ka head update hota hai
+  /// (assign row wahi rehti hai — purani invoices ka printer_id nahi tootta),
+  /// warna naya head ban kar branch ko assign ho jata hai.
+  /// [imageUrl] null ho to purana logo rehta hai.
+  Future<void> saveBranchPrinter({
+    required String branchId,
+    required String name,
+    required String address,
+    required String phoneNumber,
+    String? imageUrl,
+  }) async {
+    final existing = await _client
+        .from('assign_printer')
+        .select('printer_head_id')
+        .eq('branch_id', branchId)
+        .order('created_at')
+        .limit(1)
+        .maybeSingle();
+
+    if (existing != null) {
+      await _client.from('printer_heads').update({
+        'name':         name,
+        'address':      address,
+        'phone_number': phoneNumber,
+        if (imageUrl != null) 'image_url': imageUrl,
+      }).eq('id', existing['printer_head_id'] as String);
+      return;
+    }
+
+    final head = await _client.from('printer_heads').insert({
+      'name':         name,
+      'image_url':    imageUrl ?? '',
+      'address':      address,
+      'phone_number': phoneNumber,
+    }).select('id').single();
+    try {
+      await _client.from('assign_printer').insert({
+        'branch_id':       branchId,
+        'printer_head_id': head['id'] as String,
+      });
+    } catch (_) {
+      // Assign fail ho to adhoora (be-branch) head na bache.
+      await _client.from('printer_heads').delete().eq('id', head['id'] as String);
+      rethrow;
+    }
+  }
+
+  /// Assignment hatane par uska printer head bhi hat jata hai (ab heads ki
+  /// alag screen nahi — warna be-branch head bekar pare rehte).
   Future<void> deleteAssignPrinter(String id) async {
-    await _client.from('assign_printer').delete().eq('id', id);
+    final row = await _client
+        .from('assign_printer')
+        .select('printer_head_id')
+        .eq('id', id)
+        .maybeSingle();
+    if (row == null) return;
+    // printer_heads delete hone par assign_printer row cascade se hat jati hai.
+    await _client
+        .from('printer_heads')
+        .delete()
+        .eq('id', row['printer_head_id'] as String);
   }
 }

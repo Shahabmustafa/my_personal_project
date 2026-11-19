@@ -104,8 +104,8 @@ class UserCard extends StatelessWidget {
           else
             _RoleBadge(role: user.role),
 
-          // Branch / warehouse chips
-          if (user.branchIds.isNotEmpty || user.warehouseIds.isNotEmpty)
+          // Branch chips
+          if (user.branchIds.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Wrap(
@@ -113,8 +113,6 @@ class UserCard extends StatelessWidget {
                 children: [
                   if (user.branchIds.isNotEmpty)
                     _InfoChip(icon: AppIcons.apartmentOutlined, label: '${user.branchIds.length} branch(es)'),
-                  if (user.warehouseIds.isNotEmpty)
-                    _InfoChip(icon: AppIcons.warehouseOutlined, label: '${user.warehouseIds.length} warehouse(s)'),
                 ],
               ),
             ),
@@ -130,7 +128,6 @@ String _displayRole(String role) {
   const map = {
     'superadmin': 'Super Admin', 'manager': 'Manager',
     'supervisor': 'Supervisor',
-    'warehouse_manager': 'Warehouse Mgr', 'inventory_manager': 'Inventory Mgr',
     'cashier': 'Cashier', 'salesman': 'Salesman',
   };
   return map[role] ?? role;
