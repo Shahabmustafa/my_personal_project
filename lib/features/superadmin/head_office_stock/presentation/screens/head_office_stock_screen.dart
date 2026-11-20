@@ -57,6 +57,7 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
     barcodeOf: (i) => i.barcode,
     qtyOf: (i) => i.quantity,
     salePriceOf: (i) => i.salePrice,
+    purchasePriceOf: (i) => i.purchasePrice,
     discountOf: (i) => i.discount,
     actionsOf: (i) => _RowActions(stock: i),
     badgeOf: (i) => B1g1StockBadge(

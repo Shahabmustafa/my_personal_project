@@ -156,9 +156,9 @@ class HeadOfficeStockActions {
   final StockInventoryRepository _repo;
   HeadOfficeStockActions(this._repo);
 
-  /// Returns (error message or null, list of skipped duplicate labels).
-  Future<({String? error, List<String> skipped})> addBatchStock(
-      List<StockInventoryModel> stocks) async {
+  /// Returns (error message or null, skipped duplicate labels, rows added).
+  Future<({String? error, List<String> skipped, List<StockInventoryModel> added})>
+      addBatchStock(List<StockInventoryModel> stocks) async {
     try {
       final toInsert = <StockInventoryModel>[];
       final skipped = <String>[];
@@ -184,12 +184,17 @@ class HeadOfficeStockActions {
         toInsert.add(s);
       }
 
+      var added = <StockInventoryModel>[];
       if (toInsert.isNotEmpty) {
-        await _repo.addBatchStock(toInsert);
+        added = await _repo.addBatchStock(toInsert);
       }
-      return (error: null, skipped: skipped);
+      return (error: null, skipped: skipped, added: added);
     } catch (e) {
-      return (error: friendlyError(e), skipped: <String>[]);
+      return (
+        error: friendlyError(e),
+        skipped: <String>[],
+        added: <StockInventoryModel>[]
+      );
     }
   }
 

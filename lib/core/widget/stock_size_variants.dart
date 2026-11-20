@@ -113,6 +113,9 @@ class StockSizesBody<T> extends StatefulWidget {
   final String Function(T) barcodeOf;
   final int Function(T) qtyOf;
   final double Function(T) salePriceOf;
+
+  /// Optional — shown only when given (head office; branches don't see cost).
+  final double Function(T)? purchasePriceOf;
   final double Function(T) discountOf;
   final Widget Function(T)? actionsOf;
   final Widget Function(T)? badgeOf;
@@ -125,6 +128,7 @@ class StockSizesBody<T> extends StatefulWidget {
     required this.qtyOf,
     required this.salePriceOf,
     required this.discountOf,
+    this.purchasePriceOf,
     this.refreshToken,
     this.actionsOf,
     this.badgeOf,
@@ -289,8 +293,19 @@ class _StockSizesBodyState<T> extends State<StockSizesBody<T>> {
           const SizedBox(height: 6),
           Row(
             children: [
+              if (widget.purchasePriceOf != null) ...[
+                Text(
+                  'Purchase Rs ${widget.purchasePriceOf!(i).toStringAsFixed(0)}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF3A3F55),
+                  ),
+                ),
+                const SizedBox(width: 14),
+              ],
               Text(
-                'Rs ${widget.salePriceOf(i).toStringAsFixed(0)}',
+                'Sale Rs ${widget.salePriceOf(i).toStringAsFixed(0)}',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

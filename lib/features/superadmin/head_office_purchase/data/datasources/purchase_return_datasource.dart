@@ -16,12 +16,15 @@ class PurchaseReturnDatasource {
     return WarehouseCashCounter.fromJson(res as Map<String, dynamic>);
   }
 
-  /// Purchase return: cash wapas aaya → net_amount barhao
-  Future<void> addBackToCounter(double amount) async {
+  /// Aaj ki purchase return: [netAmount] hamesha total_return_purchase mein,
+  /// lekin cash (net_amount) sirf [cashBack] jitna barhta hai (baqi hissa
+  /// company ka udhaar kam karta hai).
+  Future<void> recordReturnInCounter(
+      {required double netAmount, required double cashBack}) async {
     final counter = await getOrCreateCounter();
     await _client.from('head_office_cash_counter').update({
-      'net_amount': counter.netAmount + amount,
-      'total_return_purchase': counter.totalReturnPurchase + amount,
+      'net_amount': counter.netAmount + cashBack,
+      'total_return_purchase': counter.totalReturnPurchase + netAmount,
     }).eq('id', counter.id);
   }
 
@@ -217,7 +220,9 @@ class PurchaseReturnDatasource {
       }
     }
     final cashBack = netAmount - payableReduced;
-    if (cashBack > 0) await addBackToCounter(cashBack);
+    if (netAmount > 0) {
+      await recordReturnInCounter(netAmount: netAmount, cashBack: cashBack);
+    }
 
     return returnModel;
   }

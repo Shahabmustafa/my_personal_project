@@ -424,12 +424,38 @@ class _PurchaseProductSelectorState
   /// Article inventory mein na ho to yahin se Stock Inventory mein add —
   /// dialog band hone par Article dropdown taza list ke sath.
   Future<void> _openAddStock() async {
-    await showDialog(
+    final added = await showDialog<PurchaseStockAdded>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const AddStockInventoryDialog(),
+      builder: (_) => const AddStockInventoryDialog(forPurchase: true),
     );
-    if (mounted) ref.invalidate(warehouseStockCacheProvider);
+    if (!mounted) return;
+    ref.invalidate(warehouseStockCacheProvider);
+    if (added == null) return;
+
+    // Naye articles seedha invoice cart mein — dobara dropdown se select
+    // karne ki zaroorat nahi.
+    final notifier = ref.read(purchaseInvoiceProvider.notifier);
+    if (added.company != null &&
+        ref.read(purchaseInvoiceProvider).selectedCompany == null) {
+      notifier.selectCompany(StockLookupItem(
+          id: added.company!.id, label: added.company!.label));
+    }
+    final repo = ref.read(purchaseInvoiceRepositoryProvider);
+    var count = 0;
+    for (final item in added.items) {
+      final stock = await repo.getStockByBarcode(item.barcode);
+      if (stock == null) continue;
+      // Qty 0/khali ho to 1 — cart mein badal lo.
+      notifier.addCartItem(stock, quantity: item.qty > 0 ? item.qty : 1);
+      count++;
+    }
+    if (!mounted || count == 0) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('$count articles added to the invoice cart.'),
+      backgroundColor: Colors.green,
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   InputDecoration _dropDecor(String label, {bool enabled = true}) {

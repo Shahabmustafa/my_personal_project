@@ -20,11 +20,14 @@ class PurchaseInvoiceDatasource {
     return WarehouseCashCounter.fromJson(res as Map<String, dynamic>);
   }
 
-  Future<void> deductFromCounter(double paidAmount) async {
+  /// Aaj ki purchase: [netAmount] hamesha total_purchase mein (paid ho ya
+  /// udhaar), lekin cash (net_amount) sirf [paidAmount] jitna kam hota hai.
+  Future<void> recordPurchaseInCounter(
+      {required double netAmount, required double paidAmount}) async {
     final counter = await getOrCreateCounter();
     await _client.from('head_office_cash_counter').update({
       'net_amount': counter.netAmount - paidAmount,
-      'total_purchase': counter.totalPurchase + paidAmount,
+      'total_purchase': counter.totalPurchase + netAmount,
     }).eq('id', counter.id);
   }
 
@@ -280,9 +283,10 @@ class PurchaseInvoiceDatasource {
           item.stockId, item.quantity, item.landedCost, item.salePrice);
     }
 
-    // Deduct paid amount from cash counter
-    if (paidAmount > 0) {
-      await deductFromCounter(paidAmount);
+    // Cash counter: total purchase hamesha, cash sirf paid amount jitna.
+    if (netAmount > 0 || paidAmount > 0) {
+      await recordPurchaseInCounter(
+          netAmount: netAmount, paidAmount: paidAmount);
     }
 
     // Articles ke kharche — cash counter se, company ke khate se bahar.
