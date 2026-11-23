@@ -17,6 +17,9 @@ class EmployeeSalaryModel {
   /// dikhaya jata hai, alag "Return" column ki zaroorat nahi.
   double get netSale => totalSales - totalSalesReturn;
 
+  /// Is mahine ki commission (Net Sale × %) — net_salary ke formula jaisi.
+  double get commissionAmount => netSale * commissionPercent / 100;
+
   EmployeeSalaryModel({
     required this.id,
     required this.userId,

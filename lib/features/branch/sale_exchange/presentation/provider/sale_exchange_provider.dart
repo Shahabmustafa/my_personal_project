@@ -6,7 +6,7 @@ import '../../../shared/current_branch_provider.dart';
 import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
 import '../../../sale_invoice/data/model/sale_invoice_model.dart';
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
-    show salesmenProvider, saleInvoiceRepositoryProvider, printersForSaleProvider;
+    show saleInvoiceRepositoryProvider, printersForSaleProvider;
 import '../../data/datasource/sale_exchange_datasource.dart';
 import '../../data/model/sale_exchange_model.dart';
 import '../../data/repository/sale_exchange_repository.dart';
@@ -161,9 +161,9 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
 
   /// Invoice list se select hone par uski poori detail (items sahit) load
   /// karta hai aur return-side cart seed karta hai (sab quantity 0 se shuru,
-  /// cashier explicitly line opt-in karega). Salesman bhi original invoice
-  /// se default ho jata hai (commissionPercent ke liye salesmenProvider se
-  /// resolve karna padta hai, kyunke invoice model sirf naam rakhta hai).
+  /// cashier explicitly line opt-in karega). Salesman original invoice se
+  /// auto-select NAHI hota — jo salesman exchange deal kar raha hai wahi
+  /// select hoga (adjustment usi ki sales/commission par lagta hai).
   Future<void> selectOriginalInvoice(SaleInvoiceModel summary) async {
     if (!mounted) return;
     state = state.copyWith(originalInvoiceLoading: true, clearError: true);
@@ -215,25 +215,12 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
       } catch (_) {}
       final returnItems = [...invoiceReturnItems, ...receivedItems];
 
-      EmployeeLookupItem? resolvedSalesman;
-      if (detail.salesmanId != null) {
-        try {
-          final salesmen = await _ref.read(salesmenProvider.future);
-          final matches = salesmen.where((s) => s.id == detail.salesmanId);
-          resolvedSalesman = matches.isEmpty ? null : matches.first;
-        } catch (_) {
-          // salesmen list load na ho to bhi exchange continue ho sakta hai — cashier manually select karega
-        }
-      }
-
       if (!mounted) return;
       state = state.copyWith(
         originalInvoice: detail,
         originalInvoiceLoading: false,
         returnCartItems: returnItems,
         newCartItems: const [],
-        salesman: resolvedSalesman,
-        clearSalesman: resolvedSalesman == null,
       );
     } catch (e) {
       if (mounted) {

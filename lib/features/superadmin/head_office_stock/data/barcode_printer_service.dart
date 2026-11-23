@@ -85,9 +85,11 @@ class BarcodePrintService {
     doc.addPage(
       pw.Page(
         pageFormat: format,
-        margin: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        // Content upar se shuru hota hai (center nahi) — printer ka feed/offset
+        // ho to bhi neeche ke digits sticker ke kinare se kat na jayein.
+        margin: const pw.EdgeInsets.fromLTRB(20, 10, 20, 6),
         build: (pw.Context ctx) => pw.Column(
-          mainAxisAlignment: pw.MainAxisAlignment.center,
+          mainAxisAlignment: pw.MainAxisAlignment.start,
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           children: [
             // Shop name
@@ -119,7 +121,7 @@ class BarcodePrintService {
               barcode: pw.Barcode.code128(),
               data: barcode,
               width: double.infinity,
-              height: 32,
+              height: 36,
               drawText: false,
               color: PdfColors.black,
             ),

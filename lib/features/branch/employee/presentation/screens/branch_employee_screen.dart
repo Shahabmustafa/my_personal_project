@@ -4,7 +4,9 @@ import '../../../../superadmin/employee_salary/data/models/employee_salary_model
 import '../../../../superadmin/employee_salary/presentation/providers/employee_salary_providers.dart';
 
 import '../providers/employee_detail_provider.dart';
+import '../../../shared/current_branch_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
+import 'package:safishoe_app/core/widget/assign_filter_dialog.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
@@ -27,6 +29,78 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
   String _searchQuery = '';
   EmployeeSalaryModel? _selected;
 
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+  static DateTimeRange _thisMonth() {
+    final n = DateTime.now();
+    return DateTimeRange(start: DateTime(n.year, n.month, 1), end: _day(n));
+  }
+
+  /// Default: current month (1 tareekh se aaj tak).
+  DateTimeRange _range = _thisMonth();
+
+  bool get _isThisMonth {
+    final m = _thisMonth();
+    return _range.start == m.start && _range.end == m.end;
+  }
+
+  String get _rangeLabel {
+    String f(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    return _isThisMonth ? 'This month' : '${f(_range.start)} - ${f(_range.end)}';
+  }
+
+  Future<void> _openFilterDialog() async {
+    final r = await showAssignFilterDialog(
+      context,
+      branchLabel: 'Branch',
+      allLabel: 'This branch',
+      branches: const {},
+      showBranch: false,
+      current: (branch: null, branch2: null, from: _range.start, to: _range.end),
+    );
+    if (r == null || !mounted) return;
+    final today = _day(DateTime.now());
+    // Dates clear ho jayein to default (current month) par wapas.
+    var from = r.from == null ? null : _day(r.from!);
+    var to = r.to == null ? null : _day(r.to!);
+    if (from == null && to == null) return _resetRange();
+    to ??= today;
+    from ??= DateTime(to.year, to.month, 1);
+    if (to.isAfter(today)) to = today;
+    if (from.isAfter(to)) from = to;
+    setState(() {
+      _range = DateTimeRange(start: from!, end: to!);
+      _selected = null;
+    });
+  }
+
+  void _resetRange() => setState(() {
+        _range = _thisMonth();
+        _selected = null;
+      });
+
+  /// Default (this month) mein employee_salary ke stored totals; doosri
+  /// range mein transactions se nikale gaye totals.
+  EmployeeSalaryModel _forRange(
+      EmployeeSalaryModel e, Map<String, EmployeeRangeTotals>? totals) {
+    if (_isThisMonth || totals == null) return e;
+    final t = totals[e.id] ?? (sales: 0.0, returns: 0.0);
+    return EmployeeSalaryModel(
+      id: e.id,
+      userId: e.userId,
+      userName: e.userName,
+      userRole: e.userRole,
+      branchId: e.branchId,
+      branchName: e.branchName,
+      salary: e.salary,
+      commissionPercent: e.commissionPercent,
+      totalSales: t.sales,
+      totalSalesReturn: t.returns,
+      netSalary: e.salary + (t.sales - t.returns) * e.commissionPercent / 100,
+      createdAt: e.createdAt,
+    );
+  }
+
   void _select(EmployeeSalaryModel e) {
     if (MediaQuery.of(context).size.width < 768) {
       showModalBottomSheet(
@@ -40,7 +114,7 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
           initialChildSize: 0.85,
           maxChildSize: 0.95,
           builder: (_, c) => SingleChildScrollView(
-              controller: c, child: _EmployeeDetailPanel(employee: e)),
+              controller: c, child: _EmployeeDetailPanel(employee: e, from: _range.start, to: _range.end)),
         ),
       );
     } else {
@@ -52,6 +126,13 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
   Widget build(BuildContext context) {
     final salariesAsync = ref.watch(employeeSalariesForBranchProvider);
     final isMobile = MediaQuery.of(context).size.width < 768;
+    final totalsAsync = _isThisMonth
+        ? null
+        : ref.watch(employeeRangeTotalsProvider((
+            branchId: ref.watch(currentBranchIdProvider),
+            from: _range.start,
+            to: _range.end,
+          )));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
@@ -69,11 +150,23 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                     const Text('Employees',
                         style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                     Text(
-                        '${salariesAsync.value?.length ?? 0} employee${(salariesAsync.value?.length ?? 0) == 1 ? '' : 's'} in this branch',
+                        '${salariesAsync.value?.length ?? 0} employee${(salariesAsync.value?.length ?? 0) == 1 ? '' : 's'} in this branch · $_rangeLabel',
                         style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
                   ],
                 ),
                 const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Badge(
+                    isLabelVisible: !_isThisMonth,
+                    label: const Text('1'),
+                    child: OutlinedButton.icon(
+                      onPressed: _openFilterDialog,
+                      icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
+                      label: const Text('Filter'),
+                    ),
+                  ),
+                ),
                 Tooltip(
                   message: 'Refresh',
                   child: InkWell(
@@ -97,21 +190,32 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
           // ── Search ──────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: TextField(cursorHeight: 16,
-                  onChanged: (v) => setState(() => _searchQuery = v),
-                  decoration: _searchDecor('Search by name or role...'),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: TextField(cursorHeight: 16,
+                    onChanged: (v) => setState(() => _searchQuery = v),
+                    decoration: _searchDecor('Search by name or role...'),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
 
           // ── Content ─────────────────────────────────────────────────
           Expanded(
-            child: salariesAsync.when(
+            child: (totalsAsync?.isLoading ?? false)
+                ? const Center(child: CircularProgressIndicator())
+                : (totalsAsync?.hasError ?? false)
+                    ? _ErrorView(
+                        message: friendlyError(totalsAsync!.error),
+                        onRetry: () => ref.invalidate(employeeRangeTotalsProvider),
+                      )
+                    : salariesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => _ErrorView(
                 message: friendlyError(e),
@@ -127,7 +231,10 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                 }
 
                 final q = _searchQuery.toLowerCase();
-                final filtered = latestByUser.values.where((s) {
+                final totals = totalsAsync?.value;
+                final filtered = latestByUser.values
+                    .map((e) => _forRange(e, totals))
+                    .where((s) {
                   return s.userName.toLowerCase().contains(q) ||
                       s.userRole.toLowerCase().contains(q);
                 }).toList();
@@ -160,7 +267,10 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                           child: Stack(children: [
                             SingleChildScrollView(
                                 child: _EmployeeDetailPanel(
-                                    key: ValueKey(sel.userId), employee: sel)),
+                                    key: ValueKey('${sel.userId}${_range.start}${_range.end}'),
+                                    employee: sel,
+                                    from: _range.start,
+                                    to: _range.end)),
                             Positioned(
                               top: 6,
                               right: 6,
@@ -216,6 +326,7 @@ class _DesktopTable extends StatelessWidget {
                   _TH('Name', flex: 3),
                   _TH('Role', flex: 2),
                   _TH('Salary', flex: 2, alignEnd: true),
+                  _TH('Comm %', flex: 1, alignEnd: true),
                   _TH('Commission', flex: 2, alignEnd: true),
                   _TH('Sale', flex: 2, alignEnd: true),
                   _TH('Net Salary', flex: 2, alignEnd: true),
@@ -269,12 +380,22 @@ class _DesktopTable extends StatelessWidget {
                           ),
                         ),
                         Expanded(
-                          flex: 2,
+                          flex: 1,
                           child: _TD(
                             child: Align(
                               alignment: Alignment.centerRight,
                               child: Text('${_fmtAmt(e.commissionPercent)}%',
                                   style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: _TD(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Text('Rs. ${_fmtAmt(e.commissionAmount)}',
+                                  style: const TextStyle(fontSize: 13)),
                             ),
                           ),
                         ),
@@ -369,8 +490,10 @@ class _MobileList extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  _statColumn('Commission', '${_fmtAmt(e.commissionPercent)}%',
-                      const Color(0xFF8A8FA3)),
+                  _statColumn(
+                      'Commission (${_fmtAmt(e.commissionPercent)}%)',
+                      'Rs. ${_fmtAmt(e.commissionAmount)}',
+                      const Color(0xFF2D2D3A)),
                   const SizedBox(width: 20),
                   _statColumn('Sale', 'Rs. ${_fmtAmt(e.netSale)}', const Color(0xFF2D2D3A)),
                 ],
@@ -518,18 +641,26 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
 
 class _EmployeeDetailPanel extends ConsumerWidget {
   final EmployeeSalaryModel employee;
-  const _EmployeeDetailPanel({super.key, required this.employee});
+  final DateTime from;
+  final DateTime to;
+  const _EmployeeDetailPanel(
+      {super.key, required this.employee, required this.from, required this.to});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final e = employee;
     final detailAsync =
-        ref.watch(employeeDetailProvider((userId: e.userId, branchId: e.branchId)));
+        ref.watch(employeeDetailProvider((
+      userId: e.userId,
+      employeeSalaryId: e.id,
+      branchId: e.branchId,
+      from: from,
+      to: to,
+    )));
     final d = detailAsync.value;
-    final month = const [
-      'January', 'February', 'March', 'April', 'May', 'June', 'July',
-      'August', 'September', 'October', 'November', 'December'
-    ][DateTime.now().month - 1];
+    String f(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final month = '${f(from)} - ${f(to)}';
 
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -569,9 +700,10 @@ class _EmployeeDetailPanel extends ConsumerWidget {
           _row('Total Sale', 'Rs. ${_fmtAmt(e.totalSales)}'),
           _row('Sale Return', 'Rs. ${_fmtAmt(e.totalSalesReturn)}'),
           _row('Net Sale', 'Rs. ${_fmtAmt(e.netSale)}'),
+          _row('Commission Amount', 'Rs. ${_fmtAmt(e.commissionAmount)}'),
           _row('Net Salary', 'Rs. ${_fmtAmt(e.netSalary)}', bold: true, color: _primary),
           const SizedBox(height: 16),
-          _section('This month ($month)'),
+          _section('Activity ($month)'),
           if (detailAsync.isLoading)
             const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),

@@ -11,7 +11,6 @@ import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
     show
         printersForSaleProvider,
         customersForSaleProvider,
-        salesmenProvider,
         saleInvoiceRepositoryProvider,
         currentBranchMaxInvoiceDiscountPctProvider;
 import '../../data/datasource/sale_return_datasource.dart';
@@ -262,7 +261,8 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
   /// karta hai aur return items ko us invoice ki lines se seed karta hai
   /// (sab quantity 0 se shuru — cashier explicitly line opt-in karega,
   /// bilkul SaleExchangeNotifier.selectOriginalInvoice jaisa). Customer aur
-  /// salesman bhi original invoice se resolve ho jate hain.
+  /// salesman original invoice se auto-select NAHI hota — jo salesman return
+  /// deal kar raha hai wahi select hoga (deduction usi ki sales se hoti hai).
   Future<void> selectOriginalInvoice(SaleInvoiceModel summary) async {
     if (!mounted) return;
     state = state.copyWith(originalInvoiceLoading: true, clearError: true);
@@ -317,22 +317,6 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
         }
       }
 
-      EmployeeLookupItem? resolvedSalesman;
-      if (detail.salesmanId != null) {
-        try {
-          // Doosri branch ki invoice ho to salesman bhi usi branch ka hai.
-          final salesmen = detail.branchId == _branchId
-              ? await _ref.read(salesmenProvider.future)
-              : await _ref
-                  .read(saleInvoiceRepositoryProvider)
-                  .getSalesmen(detail.branchId);
-          final matches = salesmen.where((s) => s.id == detail.salesmanId);
-          resolvedSalesman = matches.isEmpty ? null : matches.first;
-        } catch (_) {
-          // salesmen list load na ho to bhi return continue ho sakta hai
-        }
-      }
-
       if (!mounted) return;
       state = state.copyWith(
         originalInvoice: detail,
@@ -341,8 +325,6 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
         cartItems: const [],
         customer: resolvedCustomer,
         clearCustomer: resolvedCustomer == null,
-        salesman: resolvedSalesman,
-        clearSalesman: resolvedSalesman == null,
       );
     } catch (e) {
       if (mounted) {
