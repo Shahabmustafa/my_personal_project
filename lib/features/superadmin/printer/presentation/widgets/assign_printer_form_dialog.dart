@@ -126,7 +126,7 @@ class _AssignPrinterFormDialogState
   void _snack(String msg, Color color) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: color),
+      SnackBar(content: Text(msg)),
     );
   }
 

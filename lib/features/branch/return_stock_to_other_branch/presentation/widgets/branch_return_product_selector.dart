@@ -114,9 +114,7 @@ class _BranchReturnProductSelectorState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${stock.productName ?? 'Item'} is out of stock'),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
       return;
     }
@@ -129,9 +127,7 @@ class _BranchReturnProductSelectorState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
-          backgroundColor: Colors.orange.shade700,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
       return;
     }

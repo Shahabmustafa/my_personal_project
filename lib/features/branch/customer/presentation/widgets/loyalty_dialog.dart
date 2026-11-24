@@ -52,9 +52,7 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
             content: Text(_isAdd
                 ? '$points points added successfully'
                 : '$points points redeemed successfully'),
-            backgroundColor: const Color(0xFF2E7D32),
-            behavior: SnackBarBehavior.floating,
-          ),
+            behavior: SnackBarBehavior.floating,),
         );
       }
     } catch (e) {
@@ -63,9 +61,7 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(friendlyError(e)),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-          ),
+            behavior: SnackBarBehavior.floating,),
         );
       }
     }

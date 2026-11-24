@@ -94,9 +94,7 @@ class _PurchaseProductSelectorState
     if (ref.read(purchaseInvoiceProvider).expense == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: const Text('Enter the Expense first (0 if none).'),
-        backgroundColor: Colors.orange.shade700,
-        behavior: SnackBarBehavior.floating,
-      ));
+        behavior: SnackBarBehavior.floating,));
       _expenseFocus.requestFocus();
       return;
     }
@@ -453,9 +451,7 @@ class _PurchaseProductSelectorState
     if (!mounted || count == 0) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('$count articles added to the invoice cart.'),
-      backgroundColor: Colors.green,
-      behavior: SnackBarBehavior.floating,
-    ));
+      behavior: SnackBarBehavior.floating,));
   }
 
   InputDecoration _dropDecor(String label, {bool enabled = true}) {

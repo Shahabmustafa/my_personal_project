@@ -54,9 +54,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               if (error != null && mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text(error),
-                  backgroundColor: Colors.redAccent,
-                  behavior: SnackBarBehavior.floating,
-                ));
+                  behavior: SnackBarBehavior.floating,));
               }
             },
             child: const Text('Delete'),

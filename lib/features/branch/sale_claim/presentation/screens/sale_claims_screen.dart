@@ -76,9 +76,7 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Claim sent to Head Office'),
-            backgroundColor: Colors.green,
-          ),
+            content: Text('Claim sent to Head Office'),),
         );
       }
     }

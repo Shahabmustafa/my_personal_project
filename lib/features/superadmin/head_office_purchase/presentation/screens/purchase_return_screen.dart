@@ -379,9 +379,7 @@ class _ReturnFooter extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Select a company first — a return needs a company'),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
       return;
     }
@@ -524,9 +522,7 @@ class _ReturnFooter extends ConsumerWidget {
     if (err != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(friendlyError(err, prefix: 'Error: ')),
-          backgroundColor: Colors.red,
-        ),
+          content: Text(friendlyError(err, prefix: 'Error: ')),),
       );
       return;
     }

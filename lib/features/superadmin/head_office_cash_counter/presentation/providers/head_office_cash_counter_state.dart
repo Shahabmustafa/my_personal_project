@@ -34,4 +34,6 @@ class HeadOfficeCashCounterState {
   double get totalReturn =>
       records.fold(0, (sum, r) => sum + r.totalReturnPurchase);
   double get totalExpense => records.fold(0, (sum, r) => sum + r.expense);
+  double get totalSalary =>
+      records.fold(0, (sum, r) => sum + r.salaryPayment);
 }

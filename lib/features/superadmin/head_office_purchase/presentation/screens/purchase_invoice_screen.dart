@@ -283,11 +283,8 @@ class _InvoiceFooter extends ConsumerWidget {
               Text('Please select a company first'),
             ],
           ),
-          backgroundColor: Colors.orange.shade700,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          margin: const EdgeInsets.all(16),
-        ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
       );
       return;
     }
@@ -320,9 +317,7 @@ class _InvoiceFooter extends ConsumerWidget {
           if (err != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(friendlyError(err, prefix: 'Error: ')),
-                backgroundColor: Colors.red,
-              ),
+                content: Text(friendlyError(err, prefix: 'Error: ')),),
             );
             return;
           }

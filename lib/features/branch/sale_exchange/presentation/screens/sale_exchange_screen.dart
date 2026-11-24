@@ -674,11 +674,8 @@ class _ExchangeFooter extends ConsumerWidget {
             const SizedBox(width: 10),
             Text(warning),
           ]),
-          backgroundColor: Colors.orange.shade700,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          margin: const EdgeInsets.all(16),
-        ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
       );
       return;
     }
@@ -718,7 +715,7 @@ class _ExchangeFooter extends ConsumerWidget {
 
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: ')), backgroundColor: Colors.red.shade700),
+        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
       );
       return;
     }

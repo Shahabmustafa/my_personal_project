@@ -416,7 +416,7 @@ class _IncomingSaleClaimsScreenState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))),
       );
     } finally {
       if (mounted) setState(() => _busyId = null);

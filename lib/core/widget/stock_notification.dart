@@ -13,9 +13,7 @@ void showStockNotification(
   messenger.showSnackBar(
     SnackBar(
       behavior: SnackBarBehavior.floating,
-      width: 420,
       duration: const Duration(seconds: 8),
-      backgroundColor: const Color(0xFF1F2333),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       content: Row(
         children: [
@@ -52,7 +50,6 @@ void showStockNotification(
               label: 'View',
               textColor: const Color(0xFF8ED4AA),
               onPressed: onView,
-            ),
-    ),
+            ),),
   );
 }

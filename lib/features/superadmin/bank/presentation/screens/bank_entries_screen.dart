@@ -204,7 +204,7 @@ class _BankEntriesScreenState extends ConsumerState<BankEntriesScreen> {
 
   void _snack(BuildContext ctx, String msg, Color color) {
     ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: color),
+      SnackBar(content: Text(msg)),
     );
   }
 }

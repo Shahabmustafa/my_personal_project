@@ -82,16 +82,14 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Print design saved.'),
-          backgroundColor: Colors.green,
-        ),
+          content: Text('Print design saved.'),),
       );
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))),
       );
     }
   }

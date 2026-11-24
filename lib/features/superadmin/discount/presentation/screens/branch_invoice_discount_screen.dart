@@ -41,9 +41,7 @@ class _BranchInvoiceDiscountScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.errorMessage!),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-          ),
+            behavior: SnackBarBehavior.floating,),
         );
       }
     });

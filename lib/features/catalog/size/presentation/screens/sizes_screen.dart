@@ -82,9 +82,7 @@ class _SizesScreenState extends ConsumerState<SizesScreen> {
       if (next.status == SizeStatus.error && next.errorMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(next.errorMessage!),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ));
+          behavior: SnackBarBehavior.floating,));
       }
     });
 

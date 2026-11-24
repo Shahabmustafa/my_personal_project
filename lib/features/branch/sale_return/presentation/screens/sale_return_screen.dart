@@ -596,11 +596,8 @@ Row(
             const SizedBox(width: 10),
             Text(warning),
           ]),
-          backgroundColor: Colors.orange.shade700,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          margin: const EdgeInsets.all(16),
-        ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
       );
       return;
     }
@@ -639,9 +636,7 @@ Row(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(friendlyError(error, prefix: 'Error: ')),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
       return;
     }
@@ -658,7 +653,7 @@ Row(
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: ')), backgroundColor: Colors.orange.shade700),
+            SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))),
           );
         }
       }
@@ -668,9 +663,7 @@ Row(
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Sale return saved successfully!'),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-      ),
+        behavior: SnackBarBehavior.floating,),
     );
     ref.read(saleReturnProvider.notifier).resetReturn();
   }

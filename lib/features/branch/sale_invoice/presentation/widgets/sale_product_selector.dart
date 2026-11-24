@@ -150,9 +150,7 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
     if (stock.quantity <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('${stock.productName ?? 'Item'} is out of stock'),
-        backgroundColor: Colors.red.shade700,
-        behavior: SnackBarBehavior.floating,
-      ));
+        behavior: SnackBarBehavior.floating,));
       return;
     }
 
@@ -166,9 +164,7 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
         content: Text(added <= 0
             ? 'Only ${stock.quantity} in stock — already in cart'
             : 'Only ${stock.quantity} in stock — added $added instead of $requested'),
-        backgroundColor: Colors.orange.shade700,
-        behavior: SnackBarBehavior.floating,
-      ));
+        behavior: SnackBarBehavior.floating,));
     }
 
     _barcodeCtrl.clear();

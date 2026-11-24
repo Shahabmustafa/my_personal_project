@@ -110,9 +110,7 @@ class _BranchAssignListScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not load items. Please try again.'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
     }
   }
@@ -157,9 +155,7 @@ class _BranchAssignListScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),
-          backgroundColor: Colors.orange.shade700,
-        ),
+          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
       );
     }
   }
@@ -863,11 +859,7 @@ Future<void> _confirmAccept(
             ? 'Stock accepted and added to branch inventory!'
             : friendlyError(error, prefix: 'Error: '),
       ),
-      backgroundColor: error == null
-          ? Colors.green.shade700
-          : Colors.red.shade700,
-      behavior: SnackBarBehavior.floating,
-    ),
+      behavior: SnackBarBehavior.floating,),
   );
 }
 
@@ -944,11 +936,7 @@ Future<void> _confirmReject(
             ? 'Assignment rejected. Stock returned to sender.'
             : friendlyError(error, prefix: 'Error: '),
       ),
-      backgroundColor: error == null
-          ? Colors.orange.shade700
-          : Colors.red.shade700,
-      behavior: SnackBarBehavior.floating,
-    ),
+      behavior: SnackBarBehavior.floating,),
   );
 }
 

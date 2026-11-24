@@ -38,9 +38,7 @@ class _BranchCashCounterScreenState
     ref.read(branchCashCounterProvider.notifier).refresh();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Payment sent — waiting for Head Office to accept'),
-        backgroundColor: Colors.green,
-      ),
+        content: Text('Payment sent — waiting for Head Office to accept'),),
     );
   }
 

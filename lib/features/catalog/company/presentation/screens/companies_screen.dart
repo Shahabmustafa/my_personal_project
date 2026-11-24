@@ -48,9 +48,7 @@ class _CompaniesScreenState extends ConsumerState<CompaniesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.errorMessage!),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-          ),
+            behavior: SnackBarBehavior.floating,),
         );
       }
     });

@@ -105,9 +105,7 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),
-          backgroundColor: Colors.orange.shade700,
-        ),
+          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
       );
     }
   }
@@ -135,9 +133,7 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not load items. Please try again.'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
     }
   }
@@ -822,9 +818,7 @@ class _TransferFooter extends ConsumerWidget {
     if (state.destinationBranch == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a destination branch first'),
-          backgroundColor: Colors.orange,
-        ),
+          content: Text('Please select a destination branch first'),),
       );
       return;
     }
@@ -870,9 +864,7 @@ class _TransferFooter extends ConsumerWidget {
               const SizedBox(width: 8),
               Text('Stock sent to $branchName successfully'),
             ],
-          ),
-          backgroundColor: Colors.green.shade700,
-        ),
+          ),),
       );
       final transferNumber = ref.read(branchTransferProvider).transferNumber;
       ref.read(branchTransferProvider.notifier).clearCart();
@@ -902,15 +894,13 @@ class _TransferFooter extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(friendlyError(e, prefix: 'Print failed: ')),
-              backgroundColor: Colors.orange.shade700,
-            ),
+              content: Text(friendlyError(e, prefix: 'Print failed: ')),),
           );
         }
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
       );
     }
   }

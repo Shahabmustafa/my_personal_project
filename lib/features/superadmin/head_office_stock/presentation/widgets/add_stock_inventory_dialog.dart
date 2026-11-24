@@ -331,7 +331,7 @@ class _AddStockInventoryDialogState
   void _showSnack(String msg, Color color) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
+    ).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override

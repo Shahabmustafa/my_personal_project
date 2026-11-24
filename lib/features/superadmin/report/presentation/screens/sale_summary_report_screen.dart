@@ -87,9 +87,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),
-          backgroundColor: Colors.orange.shade700,
-        ),
+          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
       );
     } finally {
       if (mounted) setState(() => _loadingId = null);

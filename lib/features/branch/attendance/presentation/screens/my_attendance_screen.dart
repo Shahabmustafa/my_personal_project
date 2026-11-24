@@ -80,9 +80,7 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(text),
-      backgroundColor: color,
-      behavior: SnackBarBehavior.floating,
-    ));
+      behavior: SnackBarBehavior.floating,));
   }
 
   static String _message(Object e) => e is PostgrestException

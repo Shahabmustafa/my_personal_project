@@ -451,10 +451,8 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
       content: Text(error == null
           ? (_isEdit ? 'Expense updated.' : 'Expense added.')
           : friendlyError(error, prefix: 'Error: ')),
-      backgroundColor: error == null ? Colors.green.shade700 : Colors.red.shade700,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ));
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),));
   }
 
   void _openAddHeadDialog(BuildContext context) {
@@ -917,9 +915,7 @@ Future<void> _confirmDelete(BuildContext context, WidgetRef ref,
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text(error == null ? 'Expense deleted.' : friendlyError(error, prefix: 'Error: ')),
-    backgroundColor: error == null ? Colors.green.shade700 : Colors.red.shade700,
-    behavior: SnackBarBehavior.floating,
-  ));
+    behavior: SnackBarBehavior.floating,));
 }
 
 String _fmtDate(DateTime d) => dfmt.fmtDateTime(d);

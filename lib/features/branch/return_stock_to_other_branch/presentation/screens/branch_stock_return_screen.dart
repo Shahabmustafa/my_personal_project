@@ -76,9 +76,7 @@ class _BranchStockReturnScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not load items. Please try again.'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
     }
   }
@@ -1204,9 +1202,7 @@ class _ReturnFooter extends ConsumerWidget {
     if (state.destinationBranch == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a destination branch first'),
-          backgroundColor: Colors.orange,
-        ),
+          content: Text('Please select a destination branch first'),),
       );
       return;
     }
@@ -1241,15 +1237,13 @@ class _ReturnFooter extends ConsumerWidget {
               const SizedBox(width: 8),
               Text('Stock returned to $branchName successfully'),
             ],
-          ),
-          backgroundColor: Colors.green.shade700,
-        ),
+          ),),
       );
       ref.read(branchStockReturnProvider.notifier).clearCart();
       ref.invalidate(sentStockReturnsProvider);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
       );
     }
   }

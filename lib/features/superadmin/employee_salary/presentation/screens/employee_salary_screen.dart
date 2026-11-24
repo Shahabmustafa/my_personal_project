@@ -217,7 +217,7 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
 
   void _snack(BuildContext ctx, String msg, Color color) {
     ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: color),
+      SnackBar(content: Text(msg)),
     );
   }
 }

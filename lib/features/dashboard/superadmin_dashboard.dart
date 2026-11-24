@@ -24,6 +24,7 @@ import 'package:safishoe_app/core/widget/stock_notification.dart';
 import '../superadmin/branch_payments/presentation/screens/branch_payments_screen.dart';
 import '../superadmin/printer/presentation/screens/assign_printer_screen.dart';
 import '../superadmin/employee_salary/presentation/screens/employee_salary_screen.dart';
+import '../superadmin/employee_salary/presentation/screens/pay_salary_screen.dart';
 import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
 import '../superadmin/report/presentation/screens/branch_reports_screens.dart';
 import '../superadmin/report/presentation/screens/pair_incentive_report_screen.dart';
@@ -249,6 +250,10 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       shortcut: 'M',
     ),
     SidebarItem(
+      icon: AppIcons.accountBalanceWalletOutlined,
+      label: 'Pay Salary',
+    ),
+    SidebarItem(
       icon: AppIcons.listAlt,
       label: 'Sale Summary',
       shortcut: 'S',
@@ -421,6 +426,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     BankEntriesScreen(),
     AssignPrinterScreen(),
     EmployeeSalaryScreen(),
+    PaySalaryScreen(),
     SaleSummaryReportScreen(),
     PurchaseSummaryReportScreen(),
     BranchTargetReportScreen(),

@@ -95,9 +95,7 @@ class _BranchTargetScreenState extends ConsumerState<BranchTargetScreen> {
   void _snack(String msg, {bool error = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
-      backgroundColor: error ? Colors.redAccent : null,
-      behavior: SnackBarBehavior.floating,
-    ));
+      behavior: SnackBarBehavior.floating,));
   }
 
   Future<void> _selectBranch(String? id) async {

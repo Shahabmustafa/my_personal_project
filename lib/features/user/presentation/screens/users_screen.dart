@@ -35,9 +35,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(error),
-        backgroundColor: Colors.redAccent,
-        behavior: SnackBarBehavior.floating,
-      ),
+        behavior: SnackBarBehavior.floating,),
     );
   }
 

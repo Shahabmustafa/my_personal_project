@@ -460,11 +460,9 @@ void _copyBarcode(BuildContext context, String barcode) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text('Barcode copied: $barcode'),
-      backgroundColor: Colors.green.shade600,
       duration: const Duration(seconds: 2),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
   );
 }
 
@@ -495,9 +493,7 @@ void _confirmDelete(
             if (err != null && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(friendlyError(err, prefix: 'Error: ')),
-                  backgroundColor: Colors.red,
-                ),
+                  content: Text(friendlyError(err, prefix: 'Error: ')),),
               );
             }
           },
@@ -642,11 +638,7 @@ void _showEditDialog(
                             err == null
                                 ? 'Stock updated successfully!'
                                 : friendlyError(err, prefix: 'Error: '),
-                          ),
-                          backgroundColor: err == null
-                              ? Colors.green
-                              : Colors.red,
-                        ),
+                          ),),
                       );
                     }
                   },

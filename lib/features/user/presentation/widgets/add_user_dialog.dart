@@ -95,9 +95,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                 ? 'User created and assigned to ${branchIds.length} branch(es)'
                 : 'User created successfully',
           ),
-          backgroundColor: const Color(0xFF2E7D32),
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
     } else {
       final error =
@@ -105,9 +103,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
     }
   }

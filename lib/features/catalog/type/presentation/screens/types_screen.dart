@@ -78,9 +78,7 @@ class _TypesScreenState extends ConsumerState<TypesScreen> {
       if (next.status == TypeStatus.error && next.errorMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(next.errorMessage!),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ));
+          behavior: SnackBarBehavior.floating,));
       }
     });
 

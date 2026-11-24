@@ -290,9 +290,7 @@ class _AssignFooter extends ConsumerWidget {
     if (state.selectedBranch == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a branch first'),
-          backgroundColor: Colors.orange,
-        ),
+          content: Text('Please select a branch first'),),
       );
       return;
     }
@@ -328,9 +326,7 @@ class _AssignFooter extends ConsumerWidget {
               const SizedBox(width: 8),
               Text('Stock assigned to $branchName successfully'),
             ],
-          ),
-          backgroundColor: Colors.green.shade700,
-        ),
+          ),),
       );
       final assignmentNumber =
           ref.read(hoAssignStockProvider).assignmentNumber;
@@ -354,18 +350,14 @@ class _AssignFooter extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(friendlyError(e, prefix: 'Print failed: ')),
-              backgroundColor: Colors.orange.shade700,
-            ),
+              content: Text(friendlyError(e, prefix: 'Print failed: ')),),
           );
         }
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(friendlyError(error, prefix: 'Error: ')),
-          backgroundColor: Colors.red,
-        ),
+          content: Text(friendlyError(error, prefix: 'Error: ')),),
       );
     }
   }

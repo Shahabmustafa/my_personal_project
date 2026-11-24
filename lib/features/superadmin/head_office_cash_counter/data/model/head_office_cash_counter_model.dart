@@ -6,6 +6,9 @@ class HeadOfficeCashCounterModel {
   final double totalReturnPurchase;
   final double expense;
 
+  /// Us din employees ko pay ki gayi salary.
+  final double salaryPayment;
+
   /// Us din branches ki taraf se bheji gayi (accepted) payments.
   final double branchPayments;
 
@@ -16,6 +19,7 @@ class HeadOfficeCashCounterModel {
     this.totalPurchase = 0,
     this.totalReturnPurchase = 0,
     this.expense = 0,
+    this.salaryPayment = 0,
     this.branchPayments = 0,
   });
 
@@ -28,6 +32,7 @@ class HeadOfficeCashCounterModel {
         totalPurchase: totalPurchase,
         totalReturnPurchase: totalReturnPurchase,
         expense: expense,
+        salaryPayment: salaryPayment,
         branchPayments: branchPayments,
       );
 
@@ -48,6 +53,7 @@ class HeadOfficeCashCounterModel {
       totalPurchase: toDouble(json['total_purchase']),
       totalReturnPurchase: toDouble(json['total_return_purchase']),
       expense: toDouble(json['expense']),
+      salaryPayment: toDouble(json['salary_payment']),
     );
   }
 }

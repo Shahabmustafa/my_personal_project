@@ -177,9 +177,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
-      backgroundColor: error ? Colors.redAccent : Colors.green,
-      behavior: SnackBarBehavior.floating,
-    ));
+      behavior: SnackBarBehavior.floating,));
   }
 
   void _showForm(BuildContext context, {CustomerModel? customer}) {

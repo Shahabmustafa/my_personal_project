@@ -79,9 +79,7 @@ class _CompanyPaymentScreenState extends ConsumerState<CompanyPaymentScreen> {
   void _snack(String msg, {bool error = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      backgroundColor: error ? Colors.red.shade700 : Colors.green.shade700,
-    ));
+      content: Text(msg),));
   }
 
   @override

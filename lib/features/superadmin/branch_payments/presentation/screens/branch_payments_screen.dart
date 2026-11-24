@@ -453,9 +453,7 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(friendlyError(e, prefix: 'Error: ')),
-          backgroundColor: Colors.red,
-        ),
+          content: Text(friendlyError(e, prefix: 'Error: ')),),
       );
     }
   }

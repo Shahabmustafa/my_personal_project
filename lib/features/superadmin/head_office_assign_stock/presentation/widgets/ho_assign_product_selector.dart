@@ -102,10 +102,8 @@ class _HoAssignProductSelectorState
               Expanded(child: Text(error)),
             ],
           ),
-          backgroundColor: Colors.orange.shade700,
           behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-        ),
+          duration: const Duration(seconds: 3),),
       );
       return;
     }

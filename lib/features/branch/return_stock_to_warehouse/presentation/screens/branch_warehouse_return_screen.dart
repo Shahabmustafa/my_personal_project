@@ -76,9 +76,7 @@ class _BranchWarehouseReturnScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not load items. Please try again.'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
+          behavior: SnackBarBehavior.floating,),
       );
     }
   }
@@ -1158,9 +1156,7 @@ class _ReturnFooter extends ConsumerWidget {
     if (state.destinationHeadOffice == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Admin (Head Office) not found. Please add one first.'),
-          backgroundColor: Colors.orange,
-        ),
+          content: Text('Admin (Head Office) not found. Please add one first.'),),
       );
       return;
     }
@@ -1196,15 +1192,13 @@ class _ReturnFooter extends ConsumerWidget {
               const SizedBox(width: 8),
               Text('Stock returned to $headOfficeName successfully'),
             ],
-          ),
-          backgroundColor: Colors.green.shade700,
-        ),
+          ),),
       );
       ref.read(branchWarehouseReturnProvider.notifier).clearCart();
       ref.invalidate(sentWarehouseReturnsProvider);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: ')), backgroundColor: Colors.red),
+        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
       );
     }
   }

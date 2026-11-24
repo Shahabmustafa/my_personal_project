@@ -314,7 +314,10 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
             Expanded(
               child: customersAsync.when(
                 loading: () => const _FieldLoading(),
-                error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(customersForSaleProvider)),
+                error: (e, _) => InlineError(
+                  e,
+                  onRetry: () => ref.invalidate(customersForSaleProvider),
+                ),
                 data: (list) {
                   final active = list.where((c) => c.isActive).toList();
                   return KeyboardDropdown<CustomerModel>(
@@ -328,7 +331,11 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                     itemAsString: (c) => c.name,
                     compareFn: (a, b) => a.id == b.id,
                     onSelected: notifier.selectCustomer,
-                    decoration: _decor('Customer', required: true, hint: 'Ctrl + C'),
+                    decoration: _decor(
+                      'Customer',
+                      required: true,
+                      hint: 'Ctrl + C',
+                    ),
                   );
                 },
               ),
@@ -355,7 +362,10 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
               Expanded(
                 child: bankAsync.when(
                   loading: () => const _FieldLoading(),
-                  error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(bankEntriesForSaleProvider)),
+                  error: (e, _) => InlineError(
+                    e,
+                    onRetry: () => ref.invalidate(bankEntriesForSaleProvider),
+                  ),
                   data: (list) => DropdownSearch<BankEntryLookupItem>(
                     items: (f, _) => list
                         .where(
@@ -381,7 +391,8 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
               if (state.paymentType == 'cash_card') ...[
                 const SizedBox(width: 16),
                 Expanded(
-                  child: TextField(cursorHeight: 16, 
+                  child: TextField(
+                    cursorHeight: 16,
                     controller: _cashAmountCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -529,7 +540,6 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.blueGrey.shade800,
           content: Text(
             now > 0
                 ? 'Admin changed this branch\'s invoice discount to ${_fmtPct(now)}% '
@@ -547,7 +557,8 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
 
     final isMobile = Responsive(context).isMobile;
 
-    final noteField = TextField(cursorHeight: 16, 
+    final noteField = TextField(
+      cursorHeight: 16,
       onChanged: (v) => ref.read(saleInvoiceProvider.notifier).setNote(v),
       decoration: InputDecoration(
         hintText: 'Note (optional)',
@@ -628,7 +639,9 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
           minimumSize: const Size(0, 46),
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
         onPressed:
             state.isSaving || state.cartItems.isEmpty || state.manager == null
@@ -684,7 +697,8 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
                       SizedBox(
                         width: 150,
                         // Cashier edit nahi kar sakta — admin ka tay kiya % khud lagta hai.
-                        child: TextFormField(cursorHeight: 16, 
+                        child: TextFormField(
+                          cursorHeight: 16,
                           key: ValueKey(
                             'branch-disc-${manualLocked ? 0 : branchPct}',
                           ),
@@ -725,72 +739,89 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
                 saveButton,
               ],
             )
-          : Row(
-              children: [
-                _stat('Sub Total', state.subtotal.toStringAsFixed(0)),
-                const SizedBox(width: 28),
-                _stat(
-                  'Discount',
-                  '- ${state.itemDiscount.toStringAsFixed(0)}',
-                  color: Colors.orange.shade700,
-                ),
-                if (state.b1g1Applied) ...[
-                  const SizedBox(width: 28),
-                  _stat(
-                    'Buy 1 Get 1 Free',
-                    '- ${state.b1g1Discount.toStringAsFixed(0)}',
-                    color: Colors.green.shade700,
-                  ),
-                ],
-                if (state.autoDiscount > 0) ...[
-                  const SizedBox(width: 28),
-                  _stat(
-                    'Bulk Discount (${_tierLabel(tier)})',
-                    '- ${state.autoDiscount.toStringAsFixed(0)}',
-                    color: Colors.green.shade700,
-                  ),
-                ],
-                if (allowDiscount) ...[
-                  const SizedBox(width: 20),
-                  SizedBox(
-                    width: 150,
-                    // Cashier edit nahi kar sakta — admin ka tay kiya % khud lagta hai.
-                    child: TextFormField(cursorHeight: 16, 
-                      key: ValueKey(
-                        'branch-disc-${manualLocked ? 0 : branchPct}',
-                      ),
-                      initialValue: manualLocked ? '0' : _fmtPct(branchPct),
-                      enabled: false,
-                      decoration: InputDecoration(
-                        labelText: 'Extra Discount %',
-                        suffixText: '%',
-                        helperText: manualLocked
-                            ? 'Auto discount applied (${_tierLabel(tier)})'
-                            : 'Set by admin  •  - Rs. ${state.invoiceDiscount.toStringAsFixed(0)}',
-                        helperStyle: const TextStyle(fontSize: 10),
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                      ),
+          // Wide window: original single row. Narrow: wahi row scale-down hoti
+          // hai (note field fixed width) taake right overflow na ho.
+          : LayoutBuilder(
+              builder: (context, box) {
+                final wide = box.maxWidth >= 1180;
+                final row = Row(
+                  children: [
+                    _stat('Sub Total', state.subtotal.toStringAsFixed(0)),
+                    const SizedBox(width: 28),
+                    _stat(
+                      'Discount',
+                      '- ${state.itemDiscount.toStringAsFixed(0)}',
+                      color: Colors.orange.shade700,
                     ),
-                  ),
-                ],
-                const SizedBox(width: 28),
-                Expanded(child: noteField),
-                const SizedBox(width: 20),
-                netBlock,
-                const SizedBox(width: 20),
-                const _HoldButtons(),
-                const SizedBox(width: 10),
-                clearButton,
-                const SizedBox(width: 10),
-                saveButton,
-              ],
+                    if (state.b1g1Applied) ...[
+                      const SizedBox(width: 28),
+                      _stat(
+                        'Buy 1 Get 1 Free',
+                        '- ${state.b1g1Discount.toStringAsFixed(0)}',
+                        color: Colors.green.shade700,
+                      ),
+                    ],
+                    if (state.autoDiscount > 0) ...[
+                      const SizedBox(width: 28),
+                      _stat(
+                        'Bulk Discount (${_tierLabel(tier)})',
+                        '- ${state.autoDiscount.toStringAsFixed(0)}',
+                        color: Colors.green.shade700,
+                      ),
+                    ],
+                    if (allowDiscount) ...[
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 150,
+                        // Cashier edit nahi kar sakta — admin ka tay kiya % khud lagta hai.
+                        child: TextFormField(
+                          cursorHeight: 16,
+                          key: ValueKey(
+                            'branch-disc-${manualLocked ? 0 : branchPct}',
+                          ),
+                          initialValue: manualLocked ? '0' : _fmtPct(branchPct),
+                          enabled: false,
+                          decoration: InputDecoration(
+                            labelText: 'Extra Discount %',
+                            suffixText: '%',
+                            helperText: manualLocked
+                                ? 'Auto discount applied (${_tierLabel(tier)})'
+                                : 'Set by admin  •  - Rs. ${state.invoiceDiscount.toStringAsFixed(0)}',
+                            helperStyle: const TextStyle(fontSize: 10),
+                            isDense: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: 28),
+                    wide
+                        ? Expanded(child: noteField)
+                        : SizedBox(width: 220, child: noteField),
+                    const SizedBox(width: 20),
+                    netBlock,
+                    const SizedBox(width: 20),
+                    const _HoldButtons(),
+                    const SizedBox(width: 10),
+                    clearButton,
+                    const SizedBox(width: 10),
+                    saveButton,
+                  ],
+                );
+                return wide
+                    ? row
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: row,
+                      );
+              },
             ),
     );
   }
@@ -855,10 +886,8 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
               Text(warning),
             ],
           ),
-          backgroundColor: Colors.orange.shade700,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          margin: const EdgeInsets.all(16),
         ),
       );
       return;
@@ -906,10 +935,7 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
 
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(error, prefix: 'Error: ')),
-          backgroundColor: Colors.red.shade700,
-        ),
+        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
       );
       return;
     }
@@ -929,10 +955,7 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(friendlyError(e, prefix: 'Print failed: ')),
-              backgroundColor: Colors.orange.shade700,
-            ),
+            SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))),
           );
         }
       }
@@ -984,9 +1007,9 @@ class _ManagerWarningBanner extends ConsumerWidget {
     final assignedName = ref.watch(assignedManagerNameProvider).value;
     final message = assignedName != null && assignedName.isNotEmpty
         ? 'Manager "$assignedName" is assigned to this branch but has no salary set. '
-            'Add the salary under Employees before creating an invoice.'
+              'Add the salary under Employees before creating an invoice.'
         : 'This branch has no manager assigned. Ask the admin to assign a manager '
-            'to this branch, then add the manager\'s salary under Employees.';
+              'to this branch, then add the manager\'s salary under Employees.';
 
     const fg = Color(0xFFC62828);
 
@@ -1143,9 +1166,6 @@ class _HeldInvoicesDialog extends ConsumerWidget {
                                 duration: Duration(
                                   seconds: note == null ? 3 : 7,
                                 ),
-                                backgroundColor: note == null
-                                    ? null
-                                    : Colors.orange.shade800,
                                 content: Text(
                                   note == null
                                       ? 'Held invoice reopened.'

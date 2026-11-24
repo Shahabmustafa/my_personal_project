@@ -155,9 +155,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(error),
-                  backgroundColor: Colors.redAccent,
-                  behavior: SnackBarBehavior.floating,
-                ),
+                  behavior: SnackBarBehavior.floating,),
               );
               return;
             }

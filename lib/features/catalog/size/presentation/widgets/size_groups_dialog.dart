@@ -58,8 +58,7 @@ class SizeGroupsDialog extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(friendlyError(e)),
-            backgroundColor: Colors.redAccent));
+            content: Text(friendlyError(e))));
       }
     }
   }
