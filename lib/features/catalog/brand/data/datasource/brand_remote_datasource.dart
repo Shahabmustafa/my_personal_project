@@ -9,6 +9,7 @@ class BrandRemoteDatasource {
     final data = await _client
         .from('brands')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => BrandModel.fromJson(e)).toList();
   }
@@ -17,6 +18,7 @@ class BrandRemoteDatasource {
     final existing = await _client
         .from('brands')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('name', model.name.trim())
         .maybeSingle();
     if (existing != null) {
@@ -34,6 +36,7 @@ class BrandRemoteDatasource {
     final existing = await _client
         .from('brands')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('name', model.name.trim())
         .neq('id', model.id)
         .maybeSingle();

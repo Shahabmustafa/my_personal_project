@@ -48,6 +48,7 @@ class SaleReportDatasource {
     final res = await _client
         .from('assign_printer')
         .select('id, printer_heads(*)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId)
         .limit(1);
     final rows = res as List;

@@ -162,6 +162,7 @@ class PairIncentiveDatasource {
     final r = await _client
         .from('employee_salary')
         .select('created_at')
+        .isFilter('deleted_at', null)
         .eq('id', employeeId)
         .single();
     return DateTime.parse(r['created_at'] as String).toLocal().year;

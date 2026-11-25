@@ -11,7 +11,7 @@ class EmployeeSalaryReportDatasource {
 
   /// Abhi chal rahe mahine ka live hisaab.
   Future<List<EmployeeSalaryReportRow>> fetchLive({String? branchId}) async {
-    var query = _client.from('employee_salary').select(_joins);
+    var query = _client.from('employee_salary').select(_joins).isFilter('deleted_at', null);
     if (branchId != null) query = query.eq('branch_id', branchId);
     final res = await query;
     return (res as List)
@@ -45,6 +45,7 @@ class EmployeeSalaryReportDatasource {
       _client
           .from('employee_salary')
           .select(_joins)
+          .isFilter('deleted_at', null)
           .eq('id', employeeSalaryId)
           .maybeSingle(),
       _client

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/employee_salary_model.dart';
 import '../models/employee_salary_history_model.dart';
@@ -10,6 +11,7 @@ class EmployeeSalaryDatasource {
     final response = await _client
         .from('employee_salary')
         .select('*, users(username, role), branches(branch_name)')
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
 
     return (response as List)
@@ -21,6 +23,7 @@ class EmployeeSalaryDatasource {
     final response = await _client
         .from('employee_salary')
         .select('*, users(username, role), branches(branch_name)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId)
         .order('created_at', ascending: false);
 
@@ -35,6 +38,7 @@ class EmployeeSalaryDatasource {
     final response = await _client
         .from('employee_salary')
         .select('*, users(username, role), branches(branch_name)')
+        .isFilter('deleted_at', null)
         .eq('user_id', userId)
         .maybeSingle();
 
@@ -61,7 +65,7 @@ class EmployeeSalaryDatasource {
   }
 
   Future<void> deleteEmployeeSalary(String id) async {
-    await _client.from('employee_salary').delete().eq('id', id);
+    await _client.from('employee_salary').update(softDeleted()).eq('id', id);
   }
 
   /// Pichle mahinon ka archived total_sales/total_sales_return/net_salary —

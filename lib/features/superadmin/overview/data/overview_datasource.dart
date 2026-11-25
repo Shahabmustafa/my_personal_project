@@ -115,11 +115,13 @@ class OverviewDatasource {
       _client
           .from('branches')
           .select('id, branch_name')
+          .isFilter('deleted_at', null)
           .eq('status', 'active')
           .order('branch_name'),
       _client
           .from('expense_entries')
           .select('amount')
+          .isFilter('deleted_at', null)
           .gte('created_at', todayUtc)
           .lt('created_at', tomorrowUtc),
       _client

@@ -19,6 +19,7 @@ class SaleInvoiceDatasource {
     final res = await _client
         .from('employee_salary')
         .select('id, user_id, commission_percent, users!inner(username, role)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId)
         .eq('users.role', role);
     return (res as List).map((e) {
@@ -38,6 +39,7 @@ class SaleInvoiceDatasource {
     final res = await _client
         .from('bank_entries')
         .select('id, account_number, bank_heads(bank_name)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId);
     return (res as List).map((e) {
       final bank = e['bank_heads'] as Map<String, dynamic>?;
@@ -54,6 +56,7 @@ class SaleInvoiceDatasource {
     final res = await _client
         .from('assign_printer')
         .select('id, printer_heads(*)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId);
     return (res as List).map((e) {
       return PrinterLookupItem.fromHead(

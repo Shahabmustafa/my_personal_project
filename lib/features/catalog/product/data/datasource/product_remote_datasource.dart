@@ -23,29 +23,18 @@ class ProductRemoteDatasource {
     return _client.storage.from(_bucket).getPublicUrl(path);
   }
 
-  Future<void> deleteImage(String imageUrl) async {
-    if (imageUrl.isEmpty) return;
-    try {
-      final uri = Uri.parse(imageUrl);
-      final segments = uri.pathSegments;
-      final bucketIndex = segments.indexOf(_bucket);
-      if (bucketIndex == -1) return;
-      final path = segments.sublist(bucketIndex + 1).join('/');
-      await _client.storage.from(_bucket).remove([path]);
-    } catch (_) {}
-  }
-
   Future<List<ProductModel>> getAll() async {
     final data = await _client
         .from('products')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => ProductModel.fromJson(e)).toList();
   }
 
   /// Server-side paginated + searched page of products.
   Future<PageResult<ProductModel>> fetchPage(PageRequest request) async {
-    var query = _client.from('products').select();
+    var query = _client.from('products').select().isFilter('deleted_at', null);
     if (request.search.isNotEmpty) {
       query = query.ilike('article_name', '%${request.search}%');
     }
@@ -62,7 +51,7 @@ class ProductRemoteDatasource {
   Future<bool> articleNameExists(String articleName, {String? excludeId}) async {
     final needle = articleName.trim().replaceAllMapped(
         RegExp(r'[\\%_]'), (m) => '\\${m[0]}');
-    var query = _client.from('products').select('id').ilike('article_name', needle);
+    var query = _client.from('products').select('id').isFilter('deleted_at', null).ilike('article_name', needle);
     if (excludeId != null && excludeId.isNotEmpty) {
       query = query.neq('id', excludeId);
     }
@@ -96,13 +85,9 @@ class ProductRemoteDatasource {
     return ProductModel.fromJson(data);
   }
 
+  /// Soft delete — image storage mein rehti hai taake record poora mehfooz rahe.
   Future<void> delete(String id, String imageUrl) async {
-    // Check stock before touching the image, so a refused delete keeps it.
     await deleteCatalogRow(_client,
-        table: 'products',
-        column: 'product_id',
-        id: id,
-        label: 'product',
-        beforeDelete: () => deleteImage(imageUrl));
+        table: 'products', column: 'product_id', id: id, label: 'product');
   }
 }

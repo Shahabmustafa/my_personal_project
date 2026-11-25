@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/b1g1_offer_model.dart';
 
@@ -71,6 +72,7 @@ class B1g1OfferDatasource {
     final res = await _client
         .from(_table)
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: true);
     return (res as List)
         .map((e) => B1g1OfferModel.fromJson(e as Map<String, dynamic>))
@@ -90,13 +92,14 @@ class B1g1OfferDatasource {
   }
 
   Future<void> delete(String id) async {
-    await _client.from(_table).delete().eq('id', id);
+    await _client.from(_table).update(softDeleted()).eq('id', id);
   }
 
   Future<List<B1g1Lookup>> _lookup(String table, String nameCol) async {
     final res = await _client
         .from(table)
         .select('id, $nameCol')
+        .isFilter('deleted_at', null)
         .order(nameCol, ascending: true);
     return (res as List)
         .map((e) => B1g1Lookup(

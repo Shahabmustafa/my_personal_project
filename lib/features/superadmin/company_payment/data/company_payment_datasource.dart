@@ -42,6 +42,7 @@ class CompanyPaymentDatasource {
     final res = await _client
         .from('companies')
         .select('opening_balance')
+        .isFilter('deleted_at', null)
         .eq('id', companyId)
         .single();
     return CompanyPayment._d(res['opening_balance']);

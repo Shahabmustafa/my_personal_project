@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/size_group_model.dart';
 
@@ -5,7 +6,7 @@ class SizeGroupDatasource {
   final SupabaseClient _client = Supabase.instance.client;
 
   Future<List<SizeGroupModel>> getAll() async {
-    final data = await _client.from('size_groups').select().order('name');
+    final data = await _client.from('size_groups').select().isFilter('deleted_at', null).order('name');
     return (data as List).map((e) => SizeGroupModel.fromJson(e)).toList();
   }
 
@@ -13,6 +14,7 @@ class SizeGroupDatasource {
     final dup = _client
         .from('size_groups')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('name', model.name.trim());
     final existing = await (model.id.isEmpty ? dup : dup.neq('id', model.id))
         .maybeSingle();
@@ -30,6 +32,6 @@ class SizeGroupDatasource {
   }
 
   Future<void> delete(String id) async {
-    await _client.from('size_groups').delete().eq('id', id);
+    await _client.from('size_groups').update(softDeleted()).eq('id', id);
   }
 }

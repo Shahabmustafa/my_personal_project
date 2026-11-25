@@ -23,6 +23,7 @@ import '../superadmin/incoming_branch_returns/presentation/providers/incoming_br
 import 'package:safishoe_app/core/widget/stock_notification.dart';
 import '../superadmin/branch_payments/presentation/screens/branch_payments_screen.dart';
 import '../superadmin/printer/presentation/screens/assign_printer_screen.dart';
+import '../superadmin/barcode_sticker/presentation/barcode_sticker_screen.dart';
 import '../superadmin/employee_salary/presentation/screens/employee_salary_screen.dart';
 import '../superadmin/employee_salary/presentation/screens/pay_salary_screen.dart';
 import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
@@ -245,6 +246,12 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       group: 'Printer',
     ),
     SidebarItem(
+      icon: AppIcons.localPrintshopOutlined,
+      label: 'Barcode Sticker',
+      shortcut: '5',
+      group: 'Printer',
+    ),
+    SidebarItem(
       icon: AppIcons.paymentsOutlined,
       label: 'Employee Salary',
       shortcut: 'M',
@@ -425,6 +432,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     BankHeadsScreen(),
     BankEntriesScreen(),
     AssignPrinterScreen(),
+    BarcodeStickerScreen(),
     EmployeeSalaryScreen(),
     PaySalaryScreen(),
     SaleSummaryReportScreen(),

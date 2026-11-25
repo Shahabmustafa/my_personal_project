@@ -34,6 +34,7 @@ class HoAssignStockDatasource {
     final res = await _client
         .from('branches')
         .select('id, branch_name, city, phone_number, status')
+        .isFilter('deleted_at', null)
         .eq('status', 'active')
         .order('branch_name');
 
@@ -87,6 +88,7 @@ class HoAssignStockDatasource {
     final res = await _client
         .from('stock_inventory')
         .select('quantity')
+        .isFilter('deleted_at', null)
         .eq('id', stockId)
         .single();
 
@@ -169,7 +171,7 @@ class HoAssignStockDatasource {
   // assigned_by kisi branch ki id ho to woh branch transfer hai.
   Future<List<HoAssignStockModel>> fetchBranchTransfers() async {
     final branchRes =
-        await _client.from('branches').select('id, branch_name');
+        await _client.from('branches').select('id, branch_name').isFilter('deleted_at', null);
     final branchNames = {
       for (final b in branchRes as List)
         b['id'] as String: b['branch_name'] as String? ?? '',
@@ -197,6 +199,7 @@ class HoAssignStockDatasource {
     final hoRes = await _client
         .from('head_offices')
         .select('id, head_office_name')
+        .isFilter('deleted_at', null)
         .inFilter('id', ids.toList());
     for (final h in hoRes as List) {
       out[h['id'] as String] = h['head_office_name'] as String? ?? 'Head Office';
@@ -206,6 +209,7 @@ class HoAssignStockDatasource {
       final bRes = await _client
           .from('branches')
           .select('id, branch_name')
+          .isFilter('deleted_at', null)
           .inFilter('id', missing);
       for (final b in bRes as List) {
         out[b['id'] as String] = b['branch_name'] as String? ?? '';
@@ -276,6 +280,7 @@ class HoAssignStockDatasource {
       final res = await _client
           .from('stock_inventory')
           .select('quantity')
+          .isFilter('deleted_at', null)
           .eq('id', stockId)
           .single();
 

@@ -28,7 +28,11 @@ final stockFilterOptionsProvider =
     FutureProvider.autoDispose<StockFilterOptions>((ref) async {
       final client = Supabase.instance.client;
       Future<List<StockFilterOption>> load(String table, String col) async {
-        final res = await client.from(table).select('id, $col').order(col);
+        final res = await client
+            .from(table)
+            .select('id, $col')
+            .isFilter('deleted_at', null)
+            .order(col);
         return (res as List)
             .map((e) => StockFilterOption(e['id'] as String, '${e[col]}'))
             .toList();

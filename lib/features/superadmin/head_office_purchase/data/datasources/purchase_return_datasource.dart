@@ -93,7 +93,7 @@ class PurchaseReturnDatasource {
 
   Future<List<StockLookupItem>> fetchCompanies() async {
     final res =
-        await _client.from('companies').select('id, name').order('name');
+        await _client.from('companies').select('id, name').isFilter('deleted_at', null).order('name');
     return (res as List)
         .map((e) =>
             StockLookupItem(id: e['id'] as String, label: e['name'] as String))
@@ -104,6 +104,7 @@ class PurchaseReturnDatasource {
     final res = await _client
         .from('companies')
         .select('id, name, opening_balance')
+        .isFilter('deleted_at', null)
         .eq('id', companyId)
         .maybeSingle();
     if (res == null) return null;
@@ -141,6 +142,7 @@ class PurchaseReturnDatasource {
     final res = await _client
         .from('stock_inventory')
         .select('quantity')
+        .isFilter('deleted_at', null)
         .eq('id', stockId)
         .single();
     final currentQty = (res['quantity'] as int? ?? 0);

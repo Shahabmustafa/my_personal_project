@@ -107,7 +107,7 @@ class PurchaseReportDatasource {
 
   /// Company filter dropdown ke liye.
   Future<List<(String, String)>> fetchCompanies() async {
-    final res = await _client.from('companies').select('id, name').order('name');
+    final res = await _client.from('companies').select('id, name').isFilter('deleted_at', null).order('name');
     return (res as List)
         .map((e) => (e['id'].toString(), e['name']?.toString() ?? ''))
         .toList();

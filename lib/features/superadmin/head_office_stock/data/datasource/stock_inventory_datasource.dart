@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../../core/pagination/pagination.dart';
 import '../model/stock_inventory_model.dart';
@@ -83,7 +84,7 @@ class StockInventoryDatasource {
   ''';
 
   Future<List<StockInventoryModel>> fetchAll() async {
-    final response = await _client.from(_table).select(_joins);
+    final response = await _client.from(_table).select(_joins).isFilter('deleted_at', null);
     final list = (response as List)
         .map((e) => StockInventoryModel.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -103,6 +104,7 @@ class StockInventoryDatasource {
     final res = await _client
         .from(_table)
         .select('id')
+        .isFilter('deleted_at', null)
         .eq('barcode', barcode)
         .maybeSingle();
     return res != null;
@@ -120,6 +122,7 @@ class StockInventoryDatasource {
     final res = await _client
         .from(_table)
         .select('id')
+        .isFilter('deleted_at', null)
         .eq('product_id', productId)
         .eq('size_id', sizeId)
         .eq('brand_id', brandId)
@@ -167,6 +170,6 @@ class StockInventoryDatasource {
   }
 
   Future<void> deleteStock(String stockId) async {
-    await _client.from(_table).delete().eq('id', stockId);
+    await _client.from(_table).update(softDeleted()).eq('id', stockId);
   }
 }

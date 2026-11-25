@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/branch_model.dart';
 
@@ -5,7 +6,7 @@ class BranchRemoteDatasource {
   final SupabaseClient _client = Supabase.instance.client;
 
   Future<List<BranchModel>> getAllBranches() async {
-    final data = await _client.from('branches').select().order('created_at', ascending: false);
+    final data = await _client.from('branches').select().isFilter('deleted_at', null).order('created_at', ascending: false);
     return (data as List).map((e) => BranchModel.fromJson(e)).toList();
   }
 
@@ -14,13 +15,14 @@ class BranchRemoteDatasource {
     final data = await _client
         .from('branches')
         .select()
+        .isFilter('deleted_at', null)
         .inFilter('id', branchIds)
         .order('branch_name');
     return (data as List).map((e) => BranchModel.fromJson(e)).toList();
   }
 
   Future<BranchModel> getBranchById(String id) async {
-    final data = await _client.from('branches').select().eq('id', id).single();
+    final data = await _client.from('branches').select().isFilter('deleted_at', null).eq('id', id).single();
     return BranchModel.fromJson(data);
   }
 
@@ -61,7 +63,7 @@ class BranchRemoteDatasource {
 
   Future<void> deleteBranch(String id) async {
     try {
-      await _client.from('branches').delete().eq('id', id);
+      await _client.from('branches').update(softDeleted()).eq('id', id);
     } on PostgrestException catch (e) {
       // Still referenced by stock / sales rows (FK RESTRICT / NO ACTION).
       if (e.code == '23503') {

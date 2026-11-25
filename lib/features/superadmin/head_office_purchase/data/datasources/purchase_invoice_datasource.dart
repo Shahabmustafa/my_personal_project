@@ -148,7 +148,7 @@ class PurchaseInvoiceDatasource {
 
   Future<List<StockLookupItem>> fetchCompanies() async {
     final res =
-        await _client.from('companies').select('id, name').order('name');
+        await _client.from('companies').select('id, name').isFilter('deleted_at', null).order('name');
     return (res as List)
         .map((e) =>
             StockLookupItem(id: e['id'] as String, label: e['name'] as String))
@@ -161,6 +161,7 @@ class PurchaseInvoiceDatasource {
     final res = await _client
         .from('companies')
         .select('id, name, opening_balance')
+        .isFilter('deleted_at', null)
         .eq('id', companyId)
         .maybeSingle();
     if (res == null) return null;
@@ -182,6 +183,7 @@ class PurchaseInvoiceDatasource {
     final res = await _client
         .from('stock_inventory')
         .select('quantity')
+        .isFilter('deleted_at', null)
         .eq('id', stockId)
         .single();
     final currentQty = (res['quantity'] as int? ?? 0);
@@ -199,6 +201,7 @@ class PurchaseInvoiceDatasource {
     final res = await _client
         .from('stock_inventory')
         .select('quantity, purchase_price, products(purchase_price)')
+        .isFilter('deleted_at', null)
         .eq('id', stockId)
         .single();
     final currentQty = (res['quantity'] as int? ?? 0);
@@ -321,6 +324,7 @@ class PurchaseInvoiceDatasource {
     final res = await _client
         .from('purchase_invoices')
         .select('*, companies(name), head_office_expenses(expense_head_id, amount)')
+        .isFilter('head_office_expenses.deleted_at', null)
         .eq('head_office_id', headOfficeId)
         .order('created_at', ascending: false);
 
@@ -336,6 +340,7 @@ class PurchaseInvoiceDatasource {
         .from('purchase_invoices')
         .select(
             '*, companies(name), head_office_expenses(expense_head_id, amount, expense_heads(name))')
+        .isFilter('head_office_expenses.deleted_at', null)
         .eq('id', invoiceId)
         .single();
 

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/bank_head_model.dart';
 import '../models/bank_entry_model.dart';
@@ -12,6 +13,7 @@ class BankDatasource {
     final response = await _client
         .from('bank_heads')
         .select('*')
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
 
     return (response as List)
@@ -24,7 +26,7 @@ class BankDatasource {
   }
 
   Future<void> deleteBankHead(String id) async {
-    await _client.from('bank_heads').delete().eq('id', id);
+    await _client.from('bank_heads').update(softDeleted()).eq('id', id);
   }
 
   // ─── BANK ENTRIES ────────────────────────────────────────────────────────────
@@ -33,6 +35,7 @@ class BankDatasource {
     final response = await _client
         .from('bank_entries')
         .select('*, bank_heads(bank_name), branches(branch_name, address, city)')
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
 
     return (response as List)
@@ -55,6 +58,6 @@ class BankDatasource {
   }
 
   Future<void> deleteBankEntry(String id) async {
-    await _client.from('bank_entries').delete().eq('id', id);
+    await _client.from('bank_entries').update(softDeleted()).eq('id', id);
   }
 }

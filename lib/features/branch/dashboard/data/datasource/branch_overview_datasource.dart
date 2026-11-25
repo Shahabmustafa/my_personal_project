@@ -34,6 +34,7 @@ class BranchOverviewDatasource {
     final res = await _client
         .from('employee_salary')
         .select('id, users!inner(role)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId)
         .eq('users.role', 'salesman');
     return (res as List).length;

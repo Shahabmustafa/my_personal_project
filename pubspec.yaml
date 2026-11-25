@@ -54,6 +54,7 @@ dependencies:
   latlong2: ^0.10.1
   url_launcher: ^6.3.2
   google_fonts: ^8.1.0
+  barcode: ^2.2.9
 
 dev_dependencies:
   flutter_test:

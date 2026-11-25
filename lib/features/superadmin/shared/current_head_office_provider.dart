@@ -10,6 +10,7 @@ final headOfficeIdProvider = FutureProvider<String>((ref) async {
   final res = await client
       .from('head_offices')
       .select('id')
+      .isFilter('deleted_at', null)
       .order('created_at')
       .limit(1)
       .maybeSingle();
@@ -40,6 +41,7 @@ final headOfficeContactProvider =
   final res = await Supabase.instance.client
       .from('head_offices')
       .select('address, city, phone_number')
+      .isFilter('deleted_at', null)
       .eq('id', id)
       .maybeSingle();
   final parts = [res?['address'], res?['city']]

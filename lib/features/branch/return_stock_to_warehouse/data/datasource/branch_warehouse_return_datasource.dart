@@ -23,6 +23,7 @@ class BranchWarehouseReturnDatasource {
     final res = await _client
         .from('head_offices')
         .select('id, head_office_name')
+        .isFilter('deleted_at', null)
         .order('created_at')
         .limit(1)
         .maybeSingle();

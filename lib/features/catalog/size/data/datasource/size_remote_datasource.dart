@@ -9,6 +9,7 @@ class SizeRemoteDatasource {
     final data = await _client
         .from('sizes')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => SizeModel.fromJson(e)).toList();
   }
@@ -17,6 +18,7 @@ class SizeRemoteDatasource {
     final existing = await _client
         .from('sizes')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('number', model.number.trim())
         .maybeSingle();
     if (existing != null) {
@@ -34,6 +36,7 @@ class SizeRemoteDatasource {
     final existing = await _client
         .from('sizes')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('number', model.number.trim())
         .neq('id', model.id)
         .maybeSingle();

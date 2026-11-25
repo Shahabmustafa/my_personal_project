@@ -58,7 +58,7 @@ Future<Map<String, String>> _names(
 }
 
 Future<Map<String, String>> _branchNames() async {
-  final rows = await _c.from('branches').select('id, branch_name');
+  final rows = await _c.from('branches').select('id, branch_name').isFilter('deleted_at', null);
   return {for (final r in rows) r['id'].toString(): r['branch_name'] as String};
 }
 
@@ -133,6 +133,7 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
             final ex = await _c
                 .from('expense_entries')
                 .select()
+                .isFilter('deleted_at', null)
                 .eq('branch_cash_counter_id', r['id'] as String)
                 .order('created_at');
             final heads = await _names(
@@ -177,6 +178,7 @@ Future<SimpleReportData> expenseReport(SimpleReportQuery q) async {
     var b = _c
         .from('expense_entries')
         .select()
+        .isFilter('deleted_at', null)
         .gte('created_at', q.startIso)
         .lt('created_at', q.endIso);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
@@ -241,7 +243,7 @@ Future<SimpleReportData> expenseReport(SimpleReportQuery q) async {
 
 Future<SimpleReportData> customerReport(SimpleReportQuery q) async {
   final customers = await _all(() {
-    var b = _c.from('customers').select();
+    var b = _c.from('customers').select().isFilter('deleted_at', null);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
     return b.order('name').order('id');
   });

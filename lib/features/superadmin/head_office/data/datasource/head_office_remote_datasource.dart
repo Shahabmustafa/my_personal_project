@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/head_office_model.dart';
 
@@ -8,13 +9,14 @@ class HeadOfficeRemoteDatasource {
     final data = await _client
         .from('head_offices')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => HeadOfficeModel.fromJson(e)).toList();
   }
 
   Future<HeadOfficeModel> getHeadOfficeById(String id) async {
     final data =
-        await _client.from('head_offices').select().eq('id', id).single();
+        await _client.from('head_offices').select().isFilter('deleted_at', null).eq('id', id).single();
     return HeadOfficeModel.fromJson(data);
   }
 
@@ -50,6 +52,6 @@ class HeadOfficeRemoteDatasource {
   }
 
   Future<void> deleteHeadOffice(String id) async {
-    await _client.from('head_offices').delete().eq('id', id);
+    await _client.from('head_offices').update(softDeleted()).eq('id', id);
   }
 }

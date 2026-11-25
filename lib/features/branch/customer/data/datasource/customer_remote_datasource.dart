@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../../core/pagination/pagination.dart';
 import '../model/customer_model.dart';
@@ -12,7 +13,7 @@ class CustomerRemoteDatasource {
     PageRequest request, {
     List<String>? branchIds,
   }) async {
-    var query = _client.from('customers').select();
+    var query = _client.from('customers').select().isFilter('deleted_at', null);
     if (branchIds != null) {
       if (branchIds.isEmpty) {
         query = query.eq('is_walkin', true);
@@ -40,6 +41,7 @@ class CustomerRemoteDatasource {
     final data = await _client
         .from('customers')
         .select()
+        .isFilter('deleted_at', null)
         .or('branch_id.eq.$branchId,is_walkin.eq.true')
         .order('is_walkin', ascending: false)
         .order('name');
@@ -51,6 +53,7 @@ class CustomerRemoteDatasource {
     final data = await _client
         .from('customers')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => CustomerModel.fromJson(e)).toList();
   }
@@ -63,6 +66,7 @@ class CustomerRemoteDatasource {
     final data = await _client
         .from('customers')
         .select()
+        .isFilter('deleted_at', null)
         .or('branch_id.in.($ids),is_walkin.eq.true')
         .order('is_walkin', ascending: false)
         .order('name');
@@ -76,6 +80,7 @@ class CustomerRemoteDatasource {
       final existing = await _client
           .from('customers')
           .select('id')
+          .isFilter('deleted_at', null)
           .eq('phone_number', customer.phoneNumber)
           .maybeSingle();
       if (existing != null) {
@@ -111,6 +116,7 @@ class CustomerRemoteDatasource {
     final current = await _client
         .from('customers')
         .select('loyalty_points')
+        .isFilter('deleted_at', null)
         .eq('id', customerId)
         .single();
 
@@ -133,6 +139,7 @@ class CustomerRemoteDatasource {
     final current = await _client
         .from('customers')
         .select('loyalty_points')
+        .isFilter('deleted_at', null)
         .eq('id', customerId)
         .single();
 
@@ -152,7 +159,7 @@ class CustomerRemoteDatasource {
 
   /// Delete customer
   Future<void> deleteCustomer(String id) async {
-    await _client.from('customers').delete().eq('id', id);
+    await _client.from('customers').update(softDeleted()).eq('id', id);
   }
 
   /// Toggle active status

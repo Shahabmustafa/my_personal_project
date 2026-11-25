@@ -9,6 +9,7 @@ class ColorRemoteDatasource {
     final data = await _client
         .from('colors')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => ColorModel.fromJson(e)).toList();
   }
@@ -17,6 +18,7 @@ class ColorRemoteDatasource {
     final existing = await _client
         .from('colors')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('name', model.name.trim())
         .maybeSingle();
     if (existing != null) {
@@ -34,6 +36,7 @@ class ColorRemoteDatasource {
     final existing = await _client
         .from('colors')
         .select('id')
+        .isFilter('deleted_at', null)
         .ilike('name', model.name.trim())
         .neq('id', model.id)
         .maybeSingle();

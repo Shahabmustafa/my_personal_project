@@ -20,6 +20,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('products')
         .select('id, article_name')
+        .isFilter('deleted_at', null)
         .order('article_name');
     return (res as List)
         .map((e) => StockLookupItem(
@@ -31,6 +32,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('sizes')
         .select('id, number')
+        .isFilter('deleted_at', null)
         .order('number');
     return (res as List)
         .map((e) => StockLookupItem(
@@ -42,6 +44,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('brands')
         .select('id, name')
+        .isFilter('deleted_at', null)
         .order('name');
     return (res as List)
         .map((e) => StockLookupItem(
@@ -53,6 +56,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('companies')
         .select('id, name')
+        .isFilter('deleted_at', null)
         .order('name');
     return (res as List)
         .map((e) => StockLookupItem(
@@ -64,6 +68,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('colors')
         .select('id, name')
+        .isFilter('deleted_at', null)
         .order('name');
     return (res as List)
         .map((e) => StockLookupItem(
@@ -75,6 +80,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('categories')
         .select('id, name')
+        .isFilter('deleted_at', null)
         .order('name');
     return (res as List)
         .map((e) => StockLookupItem(
@@ -86,6 +92,7 @@ class StockLookupDatasource {
     final res = await _client
         .from('types')
         .select('id, name')
+        .isFilter('deleted_at', null)
         .order('name');
     return (res as List)
         .map((e) => StockLookupItem(

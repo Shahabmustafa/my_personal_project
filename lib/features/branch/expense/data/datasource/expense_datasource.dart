@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/expense_entry_model.dart';
 import '../model/expense_head_model.dart';
@@ -34,6 +35,7 @@ class ExpenseDatasource {
     final data = await _client
         .from('expense_entries')
         .select('*, expense_heads(name)')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId)
         .order('created_at', ascending: false);
     return (data as List)
@@ -46,6 +48,7 @@ class ExpenseDatasource {
     final data = await _client
         .from('expense_entries')
         .select('*, expense_heads(name), branches(branch_name)')
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List)
         .map((e) => ExpenseEntryModel.fromJson(e as Map<String, dynamic>))
@@ -96,7 +99,7 @@ class ExpenseDatasource {
   }
 
   Future<void> deleteEntry(String id) async {
-    await _client.from('expense_entries').delete().eq('id', id);
+    await _client.from('expense_entries').update(softDeleted()).eq('id', id);
   }
 
   // ── Head office (superadmin) ki apni expense — `head_office_expenses` ────
@@ -109,6 +112,7 @@ class ExpenseDatasource {
     final data = await _client
         .from('head_office_expenses')
         .select('*, expense_heads(name)')
+        .isFilter('deleted_at', null)
         .eq('head_office_id', headOfficeId)
         .order('created_at', ascending: false);
     return (data as List)

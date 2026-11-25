@@ -24,7 +24,7 @@ class SalaryPayDatasource {
   /// ke mahine dikhane ka faida nahi.
   Future<DateTime?> fetchEarliestMonth() async {
     final res =
-        await _client.from('employee_salary').select('users(created_at)');
+        await _client.from('employee_salary').select('users(created_at)').isFilter('deleted_at', null);
     DateTime? min;
     for (final r in res as List) {
       final c = ((r as Map)['users'] as Map?)?['created_at'] as String?;

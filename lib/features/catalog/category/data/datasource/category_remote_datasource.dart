@@ -9,6 +9,7 @@ class CategoryRemoteDatasource {
     final data = await _client
         .from('categories')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => CategoryModel.fromJson(e)).toList();
   }
@@ -22,7 +23,7 @@ class CategoryRemoteDatasource {
         .replaceAll(r'\', r'\\')
         .replaceAll('%', r'\%')
         .replaceAll('_', r'\_');
-    var query = _client.from('categories').select('id').ilike('name', pattern);
+    var query = _client.from('categories').select('id').isFilter('deleted_at', null).ilike('name', pattern);
     if (exceptId != null) query = query.neq('id', exceptId);
     final rows = await query.limit(1);
     return (rows as List).isNotEmpty;

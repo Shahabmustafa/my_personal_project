@@ -10,6 +10,7 @@ class CompanyRemoteDatasource {
     final data = await _client
         .from('companies')
         .select()
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
     return (data as List).map((e) => CompanyModel.fromJson(e)).toList();
   }
@@ -21,6 +22,7 @@ class CompanyRemoteDatasource {
     final data = await _client
         .from('companies')
         .select()
+        .isFilter('deleted_at', null)
         .eq('head_office_id', headOfficeId)
         .order('name');
     return (data as List).map((e) => CompanyModel.fromJson(e)).toList();
@@ -34,6 +36,7 @@ class CompanyRemoteDatasource {
     final existing = await _client
         .from('companies')
         .select('id')
+        .isFilter('deleted_at', null)
         .eq('head_office_id', company.headOfficeId)
         .ilike('name', company.name.trim())
         .maybeSingle();
@@ -58,6 +61,7 @@ class CompanyRemoteDatasource {
     final existing = await _client
         .from('companies')
         .select('id')
+        .isFilter('deleted_at', null)
         .eq('head_office_id', company.headOfficeId)
         .ilike('name', company.name.trim())
         .neq('id', company.id)

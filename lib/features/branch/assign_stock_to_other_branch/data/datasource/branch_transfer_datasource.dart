@@ -35,6 +35,7 @@ class BranchTransferDatasource {
     final res = await _client
         .from('branches')
         .select('id, branch_name, city, phone_number, status')
+        .isFilter('deleted_at', null)
         .eq('status', 'active')
         .neq('id', excludeBranchId)
         .order('branch_name');

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/db/soft_delete.dart';
 import 'dart:typed_data';
 import 'package:safishoe_app/core/service/print/receipt_options.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -30,6 +31,7 @@ class PrinterDatasource {
     final response = await _client
         .from('printer_heads')
         .select('*')
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
 
     return (response as List)
@@ -71,7 +73,7 @@ class PrinterDatasource {
   }
 
   Future<void> deletePrinterHead(String id) async {
-    await _client.from('printer_heads').delete().eq('id', id);
+    await _client.from('printer_heads').update(softDeleted()).eq('id', id);
   }
 
   // ─── ASSIGN PRINTER ──────────────────────────────────────────────────────────
@@ -82,6 +84,7 @@ class PrinterDatasource {
         .select(
           '*, branches(branch_name, address, city), printer_heads(*)',
         )
+        .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
 
     return (response as List)
@@ -114,6 +117,7 @@ class PrinterDatasource {
     final existing = await _client
         .from('assign_printer')
         .select('printer_head_id')
+        .isFilter('deleted_at', null)
         .eq('branch_id', branchId)
         .order('created_at')
         .limit(1)
@@ -153,13 +157,13 @@ class PrinterDatasource {
     final row = await _client
         .from('assign_printer')
         .select('printer_head_id')
+        .isFilter('deleted_at', null)
         .eq('id', id)
         .maybeSingle();
     if (row == null) return;
     // printer_heads delete hone par assign_printer row cascade se hat jati hai.
     await _client
-        .from('printer_heads')
-        .delete()
+        .from('printer_heads').update(softDeleted())
         .eq('id', row['printer_head_id'] as String);
   }
 }
