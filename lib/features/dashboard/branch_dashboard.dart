@@ -174,11 +174,6 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       group: 'Reports',
     ),
     SidebarItem(
-      icon: AppIcons.inventory2Outlined,
-      label: 'Brand Wise Sale',
-      group: 'Reports',
-    ),
-    SidebarItem(
       icon: AppIcons.apartmentOutlined,
       label: 'Size Wise Sale',
       group: 'Reports',
@@ -270,7 +265,6 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     BranchGraphReportScreen(report: BranchGraphReport.hourlySale),
     BranchGraphReportScreen(report: BranchGraphReport.topArticles),
     BranchGraphReportScreen(report: BranchGraphReport.category),
-    BranchGraphReportScreen(report: BranchGraphReport.brand),
     BranchGraphReportScreen(report: BranchGraphReport.size),
     BranchGraphReportScreen(report: BranchGraphReport.stockAlert),
     BranchGraphReportScreen(report: BranchGraphReport.staff),

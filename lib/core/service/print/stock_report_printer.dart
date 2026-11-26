@@ -73,6 +73,7 @@ class StockReportPrinter {
     required List<StockReportRow> rows,
     String title = 'Stock Inventory',
     required List<String> filterLabels,
+    bool showBrand = true,
   }) async {
     final bold = pw.Font.helveticaBold();
     final regular = pw.Font.helvetica();
@@ -125,19 +126,20 @@ class StockReportPrinter {
           cellPadding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
           oddRowDecoration:
               const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF5F7FC)),
-          headers: const [
-            '#', 'Barcode', 'Article', 'Brand', 'Sizes (pairs)', 'Color',
+          headers: [
+            '#', 'Barcode', 'Article', if (showBrand) 'Brand', 'Sizes (pairs)',
+            'Color',
             'Category', 'Type', 'Qty', 'Sale Price'
           ],
           columnWidths: {
             0: const pw.FixedColumnWidth(22),
             1: const pw.FlexColumnWidth(2),
             2: const pw.FlexColumnWidth(2),
-            4: const pw.FlexColumnWidth(3.2),
+            (showBrand ? 4 : 3): const pw.FlexColumnWidth(3.2),
           },
           cellAlignments: {
-            8: pw.Alignment.centerRight,
-            9: pw.Alignment.centerRight,
+            (showBrand ? 8 : 7): pw.Alignment.centerRight,
+            (showBrand ? 9 : 8): pw.Alignment.centerRight,
           },
           data: [
             for (var i = 0; i < groups.length; i++)
@@ -145,7 +147,7 @@ class StockReportPrinter {
                 '${i + 1}',
                 groups[i].barcode,
                 groups[i].first.article ?? '-',
-                groups[i].first.brand ?? '-',
+                if (showBrand) groups[i].first.brand ?? '-',
                 groups[i].sizes,
                 groups[i].first.color ?? '-',
                 groups[i].first.category ?? '-',

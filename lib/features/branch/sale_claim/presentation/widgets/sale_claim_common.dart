@@ -52,10 +52,11 @@ class SaleClaimTextCell extends StatelessWidget {
   }
 }
 
-/// Claim ki product detail ke DataCells ke liye ek line: "Article · Brand".
-String claimProductLabel(SaleClaimModel c) {
+/// Claim ki product detail ke DataCells ke liye ek line: "Article · Brand"
+/// (branch mein brand nahi dikhta — [showBrand] false).
+String claimProductLabel(SaleClaimModel c, {bool showBrand = true}) {
   final name = c.productName ?? '—';
-  final brand = c.brandName;
+  final brand = showBrand ? c.brandName : null;
   return brand == null || brand.isEmpty ? name : '$name · $brand';
 }
 
@@ -183,7 +184,7 @@ class SaleClaimCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(claimProductLabel(c),
+              Text(claimProductLabel(c, showBrand: showBranch),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
@@ -293,7 +294,7 @@ Future<void> showSaleClaimDetail(
               kv('Sale Date', claimFmtDate(c.saleDate)),
               section('PRODUCT'),
               kv('Product', c.productName),
-              kv('Brand', c.brandName),
+              if (showBranch) kv('Brand', c.brandName),
               kv('Category', c.categoryName),
               kv('Type', c.typeName),
               kv('Size', c.sizeName),

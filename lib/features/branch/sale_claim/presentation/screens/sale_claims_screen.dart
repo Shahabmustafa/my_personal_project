@@ -271,7 +271,7 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
                       color: _accent))),
               DataCell(Text(c.invoiceNumber ?? '—')),
               DataCell(Text(c.customerName ?? '—')),
-              DataCell(Text(claimProductLabel(c))),
+              DataCell(Text(claimProductLabel(c, showBrand: false))),
               DataCell(Text(c.sizeName ?? '—')),
               DataCell(Text(c.colorName ?? '—')),
               DataCell(Text('${c.quantity}')),

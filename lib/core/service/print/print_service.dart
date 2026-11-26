@@ -1,11 +1,11 @@
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
+import 'direct_print.dart';
 import 'receipt_options.dart';
 import '../../../features/branch/sale_exchange/data/model/sale_exchange_model.dart';
 import '../../../features/branch/sale_invoice/data/model/sale_invoice_model.dart';
@@ -17,9 +17,9 @@ import 'package:safishoe_app/core/utils/error_text.dart';
 /// policy footer).
 ///
 /// On web there's no way to talk to a printer directly, so it always opens
-/// the browser's print dialog. On desktop it tries to match [PrinterLookupItem.label]
-/// against an installed OS printer and prints straight to it with no dialog;
-/// if no match is found it falls back to the picker dialog.
+/// the browser's print dialog. On desktop [printDirectly] sends the job to the
+/// printer matching [PrinterLookupItem.label], else to the computer's default
+/// printer, with no dialog.
 class ThermalPrintService {
   ThermalPrintService._();
 
@@ -736,47 +736,11 @@ class ThermalPrintService {
     required PrinterLookupItem? printer,
   }) async {
     final bytes = Uint8List.fromList(await doc.save());
-
-    if (kIsWeb) {
-      await Printing.layoutPdf(name: jobName, onLayout: (_) async => bytes);
-      return;
-    }
-
-    final matched = await _resolveDesktopPrinter(printer?.label);
-    if (matched == null) {
-      // No configured/matching printer found on this machine — fall back
-      // to the picker dialog instead of failing silently.
-      await Printing.layoutPdf(name: jobName, onLayout: (_) async => bytes);
-      return;
-    }
-
-    try {
-      await Printing.directPrintPdf(
-        printer: matched,
-        name: jobName,
-        onLayout: (_) async => bytes,
-      );
-    } catch (e) {
-      debugPrint(friendlyError(e, prefix: 'Direct print failed, falling back to dialog: '));
-      await Printing.layoutPdf(name: jobName, onLayout: (_) async => bytes);
-    }
-  }
-
-  static Future<Printer?> _resolveDesktopPrinter(String? label) async {
-    if (label == null || label.isEmpty) return null;
-    final printers = await Printing.listPrinters();
-    if (printers.isEmpty) return null;
-
-    final needle = label.toLowerCase();
-    for (final p in printers) {
-      if (p.name.toLowerCase() == needle) return p;
-    }
-    for (final p in printers) {
-      if (p.name.toLowerCase().contains(needle) || needle.contains(p.name.toLowerCase())) {
-        return p;
-      }
-    }
-    return null;
+    await printDirectly(
+      jobName: jobName,
+      printerName: printer?.label,
+      onLayout: (_) async => bytes,
+    );
   }
 
   /// Printer head ka logo (Supabase Storage public URL) download karke

@@ -402,7 +402,6 @@ class _ItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final remaining = item.quantity - claimed;
     final details = [
-      if (item.brandName != null) item.brandName!,
       if (item.sizeName != null) 'Size ${item.sizeName}',
       if (item.colorName != null) item.colorName!,
       if (item.categoryName != null) item.categoryName!,

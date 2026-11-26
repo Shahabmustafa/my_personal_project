@@ -70,7 +70,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
 
   String _subtitle(BranchStockModel s) => [
     s.colorName,
-    s.brandName,
     s.categoryName,
     s.typeName,
   ].whereType<String>().join(' · ');
@@ -145,7 +144,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
     final labels = <String>[
       if (name(options.categories, 'category_id') case final v?) 'Category: $v',
       if (name(options.types, 'type_id') case final v?) 'Type: $v',
-      if (name(options.brands, 'brand_id') case final v?) 'Brand: $v',
       if (name(options.sizes, 'size_id') case final v?) 'Size: $v',
       if (state.filters['stock_level'] == 'low') 'Low Stock',
       if (state.filters['stock_level'] == 'out') 'Out of Stock',
@@ -168,7 +166,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
             StockReportRow(
               barcode: r.barcode,
               article: r.productName,
-              brand: r.brandName,
               size: r.sizeName,
               color: r.colorName,
               category: r.categoryName,
@@ -178,6 +175,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
             ),
         ],
         filterLabels: labels,
+        showBrand: false,
       );
     } catch (e) {
       if (mounted) {
@@ -416,7 +414,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                 controller: _searchCtrl,
                 onChanged: notifier.setSearch,
                 decoration: InputDecoration(
-                  hintText: 'Search by article, barcode, size, color, brand...',
+                  hintText: 'Search by article, barcode, size, color...',
                   hintStyle: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF8A8FA3),
@@ -588,7 +586,6 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                                       Expanded(flex: 1, child: _TH('#')),
                                       Expanded(flex: 3, child: _TH('Barcode')),
                                       Expanded(flex: 3, child: _TH('Article')),
-                                      Expanded(flex: 2, child: _TH('Brand')),
                                       Expanded(flex: 2, child: _TH('Size')),
                                       Expanded(flex: 2, child: _TH('Color')),
                                       Expanded(flex: 2, child: _TH('Category')),
@@ -713,15 +710,6 @@ class _StockRow extends StatelessWidget {
                 ],
               ),
             ),
-            // Brand
-            Expanded(
-              flex: 2,
-              child: Text(
-                item.first.brandName ?? '—',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF5A5F73)),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
             // Size
             Expanded(
               flex: 2,
@@ -813,7 +801,6 @@ class _StockCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final low = item.qty < 5;
     final detail = [
-      item.first.brandName,
       item.sizesLabel,
       item.first.colorName,
     ].whereType<String>().join(' · ');

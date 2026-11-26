@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
+import '../../../../core/service/print/direct_print.dart';
 import '../../barcode_sticker/data/sticker_design.dart';
 
 /// Handles thermal label PDF generation and printing.
@@ -44,8 +44,8 @@ class BarcodePrintService {
   /// Diye gaye design se print (designer ka "Test Print" bhi yahi use karta hai).
   static Future<void> printDesign(
       StickerDesign design, StickerValues values) async {
-    await Printing.layoutPdf(
-      name: 'Barcode_${values.barcode}',
+    await printDirectly(
+      jobName: 'Barcode_${values.barcode}',
       format: _format(design),
       onLayout: (_) => _buildPdf(design, values),
     );
