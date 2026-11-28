@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/model/branch_target_row.dart';
 import 'branch_target_detail_screen.dart';
@@ -29,7 +30,7 @@ class BranchTargetYearDetailScreen extends StatefulWidget {
 
 class _BranchTargetYearDetailScreenState
     extends State<BranchTargetYearDetailScreen> {
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   static const _green = Color(0xFF22A06B);
   static const _orange = Color(0xFFE56A00);
   static const _grey = Color(0xFF8A8FA3);

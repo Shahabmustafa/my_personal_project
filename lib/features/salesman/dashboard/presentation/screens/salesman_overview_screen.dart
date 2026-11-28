@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
@@ -83,7 +84,7 @@ class SalesmanOverviewScreen extends ConsumerWidget {
                             AppIcons.pointOfSaleOutlined, const Color(0xFF22A06B)),
                         _CardSpec('This Month Sale',
                             'Rs. ${monthTotal.toStringAsFixed(0)}',
-                            AppIcons.trendingUpOutlined, const Color(0xFF3E63DD)),
+                            AppIcons.trendingUpOutlined, AppColors.lightPrimary),
                         _CardSpec('This Month Commission',
                             'Rs. ${monthCommission.toStringAsFixed(0)}',
                             AppIcons.percentOutlined, const Color(0xFF6C4DE0)),
@@ -92,7 +93,7 @@ class SalesmanOverviewScreen extends ConsumerWidget {
                             profile == null
                                 ? '—'
                                 : 'Rs. ${profile.salary.toStringAsFixed(0)}',
-                            AppIcons.savingsOutlined, const Color(0xFF1565C0)),
+                            AppIcons.savingsOutlined, AppColors.lightPrimary),
                       ]),
                       const SizedBox(height: 20),
                       _RecentSalesCard(sales: sales.take(5).toList()),

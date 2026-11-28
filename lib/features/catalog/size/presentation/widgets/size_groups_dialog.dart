@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/features/catalog/stock_lookup/stock_lookup_provider.dart'
@@ -12,7 +13,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
-const _primary = Color(0xFF3E63DD);
+const _primary = AppColors.lightPrimary;
 const _muted = Color(0xFF8A8FA3);
 const _border = Color(0xFFE7E9F0);
 

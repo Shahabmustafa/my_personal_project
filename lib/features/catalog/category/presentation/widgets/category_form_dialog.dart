@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/model/category_model.dart';
 
@@ -41,7 +42,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
-          const AppIcon(AppIcons.categoryOutlined, color: Color(0xFF3E63DD), size: 20),
+          const AppIcon(AppIcons.categoryOutlined, color: AppColors.lightPrimary, size: 20),
           const SizedBox(width: 8),
           Text(isEdit ? 'Edit Category' : 'Add Category',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
@@ -71,7 +72,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
               focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide:
-                      const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+                      const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
               errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: const BorderSide(color: Colors.redAccent)),
@@ -88,7 +89,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3E63DD),
+            backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8)),

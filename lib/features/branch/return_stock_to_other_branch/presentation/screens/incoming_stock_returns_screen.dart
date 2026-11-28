@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
 import 'package:safishoe_app/core/widget/assign_filter_dialog.dart';
 
-const _primary = Color(0xFF3E63DD);
+const _primary = AppColors.lightPrimary;
 
 /// Receiving branch's screen for accepting/rejecting stock returns sent by
 /// other branches — same layout as assign_stock_to_my_branch's
@@ -356,7 +357,7 @@ class _ReturnsTable extends ConsumerWidget {
           child: Column(
             children: [
               Container(
-                color: const Color(0xFFF7F8FC),
+                color: AppColors.lightPrimary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 14,
@@ -371,7 +372,7 @@ class _ReturnsTable extends ConsumerWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF5A5F73),
+                            color: Colors.white,
                             letterSpacing: 0.3,
                           ),
                         ),

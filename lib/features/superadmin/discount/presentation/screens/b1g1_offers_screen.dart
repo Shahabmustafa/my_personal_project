@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/widget/app_dropdown.dart';
@@ -19,7 +20,7 @@ import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class B1g1OffersScreen extends ConsumerWidget {
   const B1g1OffersScreen({super.key});
 
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

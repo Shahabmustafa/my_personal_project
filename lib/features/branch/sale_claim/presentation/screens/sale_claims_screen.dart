@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -173,7 +174,7 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
                 label: 'Total Claims',
                 value: '${filtered.length}',
                 icon: AppIcons.warningAmberOutlined,
-                color: const Color(0xFF1565C0),
+                color: AppColors.lightPrimary,
               ),
               ReportSummaryCard(
                 label: 'Pending',

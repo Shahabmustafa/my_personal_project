@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -190,7 +191,7 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
               },
               icon: const AppIcon(AppIcons.refresh, size: 18),
               tooltip: 'Refresh',
-              color: const Color(0xFF3E63DD),
+              color: AppColors.lightPrimary,
             ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
@@ -198,7 +199,7 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
               icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
               label: const Text('Add Stock'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3E63DD),
+                backgroundColor: AppColors.lightPrimary,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
@@ -258,7 +259,7 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
-                      color: Color(0xFF3E63DD),
+                      color: AppColors.lightPrimary,
                       width: 1.5,
                     ),
                   ),
@@ -294,11 +295,11 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
                   : const AppIcon(
                       AppIcons.printOutlined,
                       size: 18,
-                      color: Color(0xFF3E63DD),
+                      color: AppColors.lightPrimary,
                     ),
               label: const Text('Print'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF3E63DD),
+                foregroundColor: AppColors.lightPrimary,
                 side: const BorderSide(color: Color(0xFFE7E9F0)),
                 backgroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
@@ -407,7 +408,7 @@ class _StatsCards extends StatelessWidget {
         label: 'Total Stock',
         value: '${groupThousands(stats.totalQty)} pairs',
         icon: AppIcons.warehouseOutlined,
-        color: const Color(0xFF3E63DD),
+        color: AppColors.lightPrimary,
       ),
       ReportSummaryCard(
         label: 'Total Purchase Price',
@@ -607,7 +608,7 @@ void _showEditDialog(
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3E63DD),
+              backgroundColor: AppColors.lightPrimary,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -677,7 +678,7 @@ class _RowActions extends ConsumerWidget {
       children: [
         _actionBtn(
           icon: AppIcons.editOutlined,
-          color: const Color(0xFF3E63DD),
+          color: AppColors.lightPrimary,
           tooltip: 'Edit',
           onPressed: () => _showEditDialog(context, ref, stock),
         ),
@@ -689,7 +690,7 @@ class _RowActions extends ConsumerWidget {
         ),
         _actionBtn(
           icon: AppIcons.printOutlined,
-          color: const Color(0xFF3E63DD),
+          color: AppColors.lightPrimary,
           tooltip: 'Print label',
           onPressed: () => _showPrintDialog(context, stock),
         ),
@@ -770,7 +771,7 @@ class _DesktopTableState extends State<_DesktopTable> {
     const headerStyle = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w600,
-      color: Color(0xFF8A8FA3),
+      color: Colors.white,
       letterSpacing: 0.3,
     );
 
@@ -801,7 +802,7 @@ class _DesktopTableState extends State<_DesktopTable> {
                       children: [
                         Container(
                           decoration: const BoxDecoration(
-                            color: Color(0xFFF7F8FC),
+                            color: AppColors.lightPrimary,
                             border: Border(
                               bottom: BorderSide(color: Color(0xFFE7E9F0)),
                             ),
@@ -1087,7 +1088,7 @@ class _MobileCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF3E63DD),
+                    color: AppColors.lightPrimary,
                   ),
                 ),
                 const AppIcon(
@@ -1111,7 +1112,7 @@ class _MobileCard extends StatelessWidget {
                 _chip(
                   'Sale',
                   'Rs ${g.saleText}',
-                  color: const Color(0xFF3E63DD),
+                  color: AppColors.lightPrimary,
                 ),
                 _chip('Qty', '${g.qty}', color: const Color(0xFF2E7D32)),
                 _chip(
@@ -1163,7 +1164,7 @@ class _BarcodeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xFF3E63DD);
+    const primary = AppColors.lightPrimary;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

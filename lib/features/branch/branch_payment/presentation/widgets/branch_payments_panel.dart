@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,7 +97,7 @@ class _BranchPaymentsPanelState extends State<BranchPaymentsPanel> {
               child: Row(
                 children: [
                   const AppIcon(AppIcons.paymentsOutlined,
-                      size: 20, color: Color(0xFF3E63DD)),
+                      size: 20, color: AppColors.lightPrimary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -179,11 +180,11 @@ class _BranchPaymentsPanelState extends State<BranchPaymentsPanel> {
                 style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF8A8FA3))),
+                    color: Colors.white)),
           ),
         );
     return Container(
-      color: const Color(0xFFF7F8FC),
+      color: AppColors.lightPrimary,
       child: Row(children: [
         th('Payment No'),
         if (showBranch) th('From Branch'),
@@ -224,7 +225,7 @@ class _DesktopRow extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 fontFamily: 'monospace',
                 fontSize: 13,
-                color: Color(0xFF3E63DD)))),
+                color: AppColors.lightPrimary))),
         if (showBranch)
           cell(Text(p.branchName ?? '—', style: const TextStyle(fontSize: 13))),
         cell(Text(_fmtDate(p.paidAt), style: const TextStyle(fontSize: 13))),
@@ -260,7 +261,7 @@ class _MobileRow extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         fontFamily: 'monospace',
                         fontSize: 13,
-                        color: Color(0xFF3E63DD))),
+                        color: AppColors.lightPrimary)),
                 const SizedBox(height: 4),
                 Text(
                   showBranch

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,7 +34,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
 
   final _searchCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
-  static const _primary = Color(0xFF1565C0);
+  static const _primary = AppColors.lightPrimary;
 
   @override
   void initState() {

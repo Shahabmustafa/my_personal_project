@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../data/model/customer_model.dart';
@@ -60,7 +61,7 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
-          const AppIcon(AppIcons.personOutline, color: Color(0xFF3E63DD), size: 20),
+          const AppIcon(AppIcons.personOutline, color: AppColors.lightPrimary, size: 20),
           const SizedBox(width: 8),
           Text(isEdit ? 'Edit Customer' : 'Add Customer',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
@@ -145,7 +146,7 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3E63DD),
+            backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -219,7 +220,7 @@ class _Field extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide:
-            const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+            const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
         errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide: const BorderSide(color: Colors.redAccent)),

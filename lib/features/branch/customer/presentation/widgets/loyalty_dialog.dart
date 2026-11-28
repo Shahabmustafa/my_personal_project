@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,7 +133,7 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
                           color: _isAdd
-                              ? const Color(0xFF3E63DD)
+                              ? AppColors.lightPrimary
                               : const Color(0xFFF7F8FC),
                           borderRadius: const BorderRadius.horizontal(
                               left: Radius.circular(8)),
@@ -199,7 +200,7 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                   focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(
-                          color: Color(0xFF3E63DD), width: 1.5)),
+                          color: AppColors.lightPrimary, width: 1.5)),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Enter points';
@@ -223,7 +224,7 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor:
-                _isAdd ? const Color(0xFF3E63DD) : Colors.redAccent,
+                _isAdd ? AppColors.lightPrimary : Colors.redAccent,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8)),

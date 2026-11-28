@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/branch_target_row.dart';
@@ -25,7 +26,7 @@ class BranchTargetReportScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<BranchTargetReportScreen> createState() => _BranchTargetReportScreenState();
 
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   static const _achievedColor = Color(0xFF22A06B);
   static const _pendingColor = Color(0xFFE56A00);
 
@@ -96,7 +97,7 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
             ],
           ),
           const SizedBox(height: 4),
-          Text('$label (current month) — click a branch: year → month → day',
+          Text('$label (current month) — click ${restrictToOwnBranch ? 'the row' : 'a branch'}: year → month → day',
               style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3))),
           const SizedBox(height: 16),
           if (myTarget != null)

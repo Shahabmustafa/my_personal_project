@@ -4,9 +4,14 @@
 -- Net sale = invoices - returns + exchange ka farq; Profit = total_price -
 -- purchase_price * qty (returns minus, exchange: nayi items - wapas li hui).
 -- Sab dinon ka hisaab Asia/Karachi calendar ke mutabiq.
+-- p_from / p_to (dono din shamil) dein to p_days ki jagah wahi range chalti hai.
+DROP FUNCTION IF EXISTS public.admin_dashboard_charts(uuid, int);
+
 CREATE OR REPLACE FUNCTION public.admin_dashboard_charts(
   p_branch_id uuid DEFAULT NULL,
-  p_days int DEFAULT 7
+  p_days int DEFAULT 7,
+  p_from date DEFAULT NULL,
+  p_to date DEFAULT NULL
 )
  RETURNS json
  LANGUAGE sql
@@ -14,8 +19,8 @@ CREATE OR REPLACE FUNCTION public.admin_dashboard_charts(
  SET search_path TO 'public'
 AS $function$
   WITH rng AS (
-    SELECT ((now() AT TIME ZONE 'Asia/Karachi')::date - (GREATEST(p_days, 1) - 1)) AS s,
-           (now() AT TIME ZONE 'Asia/Karachi')::date AS e
+    SELECT COALESCE(p_from, t.e - (GREATEST(p_days, 1) - 1)) AS s, t.e
+    FROM (SELECT COALESCE(p_to, (now() AT TIME ZONE 'Asia/Karachi')::date) AS e) t
   ),
   days AS (
     SELECT gs::date AS d FROM rng, generate_series(rng.s, rng.e, INTERVAL '1 day') gs
@@ -81,7 +86,7 @@ AS $function$
                   AND (p_branch_id IS NULL OR p.branch_id = p_branch_id)
                   AND (p.created_at AT TIME ZONE 'Asia/Karachi')::date = d.d), 0) AS cash_in,
       COALESCE((SELECT SUM(x.amount) FROM public.expense_entries x
-                WHERE (p_branch_id IS NULL OR x.branch_id = p_branch_id)
+                WHERE x.deleted_at IS NULL AND (p_branch_id IS NULL OR x.branch_id = p_branch_id)
                   AND (x.created_at AT TIME ZONE 'Asia/Karachi')::date = d.d), 0) AS cash_out
     FROM days d
   ),
@@ -103,7 +108,7 @@ AS $function$
                 JOIN public.sale_invoices si ON si.id = sii.sale_invoice_id, rng
                 WHERE si.branch_id = b.id AND (si.created_at AT TIME ZONE 'Asia/Karachi')::date BETWEEN rng.s AND rng.e), 0) AS pairs
     FROM public.branches b
-    WHERE b.status = 'active'
+    WHERE b.status = 'active' AND b.deleted_at IS NULL
   ),
   stock AS (
     SELECT product_id, SUM(quantity) AS qty, SUM(quantity * purchase_price) AS value
@@ -169,4 +174,5 @@ AS $function$
   );
 $function$;
 
-GRANT EXECUTE ON FUNCTION public.admin_dashboard_charts(uuid, int) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_dashboard_charts(uuid, int, date, date) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_dashboard_charts(uuid, int, date, date) TO authenticated;

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:dropdown_search/dropdown_search.dart';
@@ -23,7 +24,7 @@ import 'package:safishoe_app/core/service/print/print_service.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
 
-const _primary = Color(0xFF1565C0);
+const _primary = AppColors.lightPrimary;
 
 /// Sending branch's screen for transferring stock directly to another
 /// branch (bypassing the warehouse) — reuses the same `assign_stock_to_branch`

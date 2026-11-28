@@ -1,6 +1,8 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/admin_charts.dart';
 import '../../data/overview_datasource.dart';
 import '../providers/overview_provider.dart';
 import '../widgets/admin_dashboard_charts.dart';
@@ -8,19 +10,61 @@ import '../widgets/admin_dashboard_charts.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
-class OverviewScreen extends ConsumerWidget {
+class OverviewScreen extends ConsumerStatefulWidget {
   const OverviewScreen({super.key});
 
-  static const _accent = Color(0xFF3E63DD);
+  @override
+  ConsumerState<OverviewScreen> createState() => _OverviewScreenState();
+}
+
+class _OverviewScreenState extends ConsumerState<OverviewScreen> {
+  static const _accent = AppColors.lightPrimary;
+
+  /// Upar ke cards aur graphs ki custom date range; null = aaj.
+  DateTimeRange? _range;
+
+  Future<void> _pickDate({required bool isStart}) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final picked = await pickDashboardRange(
+      context,
+      current: _range ?? DateTimeRange(start: today, end: today),
+      isStart: isStart,
+    );
+    if (picked != null && mounted) setState(() => _range = picked);
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final statsAsync = ref.watch(overviewStatsProvider);
+  Widget build(BuildContext context) {
+    final range = _range;
+    final today = DateUtils.dateOnly(DateTime.now());
+    final baseAsync = ref.watch(overviewStatsProvider);
+    // Custom range par sale, profit, expense, branch aur top article usi
+    // range ke (analytics wala RPC); articles/branches ki ginti waisi hi.
+    final chartsQuery = (null, 1, range) as ChartQuery;
+    final chartsAsync = range == null
+        ? null
+        : ref.watch(adminChartsProvider(chartsQuery));
+    final statsAsync = chartsAsync == null
+        ? baseAsync
+        : baseAsync.when(
+            loading: () => const AsyncValue<OverviewStats>.loading(),
+            error: AsyncValue<OverviewStats>.error,
+            data: (base) =>
+                chartsAsync.whenData((c) => _rangeStats(base, c)),
+          );
+
+    void reload() {
+      ref.invalidate(overviewStatsProvider);
+      if (range != null) ref.invalidate(adminChartsProvider(chartsQuery));
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
       body: RefreshIndicator(
-        onRefresh: () async => ref.refresh(overviewStatsProvider.future),
+        onRefresh: () async {
+          reload();
+          await ref.read(overviewStatsProvider.future);
+        },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
           children: [
@@ -48,10 +92,36 @@ class OverviewScreen extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => ref.invalidate(overviewStatsProvider),
+                  onPressed: reload,
                   icon: const AppIcon(AppIcons.refresh, size: 18, color: _accent),
                   tooltip: 'Refresh',
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                DashboardDateField(
+                  label: 'Start Date',
+                  value: range?.start ?? today,
+                  highlighted: range != null,
+                  onTap: () => _pickDate(isStart: true),
+                ),
+                DashboardDateField(
+                  label: 'End Date',
+                  value: range?.end ?? today,
+                  highlighted: range != null,
+                  onTap: () => _pickDate(isStart: false),
+                ),
+                if (range != null)
+                  TextButton.icon(
+                    onPressed: () => setState(() => _range = null),
+                    icon: const AppIcon(AppIcons.clear, size: 16),
+                    label: const Text('Today'),
+                  ),
               ],
             ),
             const SizedBox(height: 20),
@@ -71,10 +141,10 @@ class OverviewScreen extends ConsumerWidget {
                         size: 44,
                       ),
                       const SizedBox(height: 10),
-                      ErrorView(error: e, onRetry: () => ref.invalidate(overviewStatsProvider)),
+                      ErrorView(error: e, onRetry: reload),
                       const SizedBox(height: 14),
                       FilledButton.icon(
-                        onPressed: () => ref.invalidate(overviewStatsProvider),
+                        onPressed: reload,
                         icon: const AppIcon(AppIcons.refresh, size: 16),
                         label: const Text('Retry'),
                       ),
@@ -82,7 +152,7 @@ class OverviewScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              data: (s) => _Content(stats: s),
+              data: (s) => _Content(stats: s, range: range),
             ),
           ],
         ),
@@ -91,9 +161,36 @@ class OverviewScreen extends ConsumerWidget {
   }
 }
 
+OverviewStats _rangeStats(OverviewStats base, AdminCharts c) => OverviewStats(
+  totalArticles: base.totalArticles,
+  totalBranches: base.totalBranches,
+  todaySale: c.sum((p) => p.netSale),
+  todayProfit: c.sum((p) => p.profit),
+  todayExpense: c.sum((p) => p.cashOut),
+  todaySaleByBranch: [
+    for (final b in c.branches)
+      BranchSaleToday(
+        branchId: b.id,
+        branchName: b.name,
+        amount: b.netSale,
+        invoiceCount: b.invoices.round(),
+      ),
+  ],
+  topArticle: c.topSelling.isEmpty
+      ? null
+      : TopArticle(
+          productId: '',
+          articleName: c.topSelling.first.name,
+          quantity: c.topSelling.first.quantity.round(),
+          amount: c.topSelling.first.amount,
+        ),
+);
+
 class _Content extends StatelessWidget {
+  /// Custom range ho to [stats] ke "today" wale figures us range ke hain.
   final OverviewStats stats;
-  const _Content({required this.stats});
+  final DateTimeRange? range;
+  const _Content({required this.stats, this.range});
 
   String _pkr(double v) {
     final s = v.toStringAsFixed(0);
@@ -109,19 +206,19 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final cards = <_StatCardData>[
       _StatCardData(
-        "Today's Sale",
+        range == null ? "Today's Sale" : 'Sale',
         _pkr(stats.todaySale),
         AppIcons.paymentsOutlined,
         const Color(0xFF2E7D32),
       ),
       _StatCardData(
-        "Today's Expense",
+        range == null ? "Today's Expense" : 'Expense',
         _pkr(stats.todayExpense),
         AppIcons.accountBalanceWalletOutlined,
         const Color(0xFFE56A00),
       ),
       _StatCardData(
-        "Today's Profit",
+        range == null ? "Today's Profit" : 'Profit',
         _pkr(stats.todayProfit),
         AppIcons.savingsOutlined,
         const Color(0xFF00796B),
@@ -136,9 +233,13 @@ class _Content extends StatelessWidget {
         'Total Articles',
         '${stats.totalArticles}',
         AppIcons.inventory2Outlined,
-        const Color(0xFF3E63DD),
+        AppColors.lightPrimary,
       ),
     ];
+
+    final period = range == null
+        ? ''
+        : '${dashboardDate(range!.start)} - ${dashboardDate(range!.end)}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,11 +269,26 @@ class _Content extends StatelessWidget {
           },
         ),
         const SizedBox(height: 28),
-        _TodayBranchSaleChart(rows: stats.todaySaleByBranch),
+        _TodayBranchSaleChart(
+          rows: stats.todaySaleByBranch,
+          title: range == null
+              ? "Today's Sale — All Branches"
+              : 'Sale — All Branches ($period)',
+        ),
         const SizedBox(height: 20),
-        _TopArticleCard(article: stats.topArticle),
+        _TopArticleCard(
+          article: stats.topArticle,
+          title: range == null
+              ? 'Top Selling Article'
+              : 'Top Selling Article ($period)',
+        ),
         const SizedBox(height: 20),
-        _TodayByBranch(rows: stats.todaySaleByBranch),
+        _TodayByBranch(
+          rows: stats.todaySaleByBranch,
+          title: range == null
+              ? "Today's Sale — Branch Wise"
+              : 'Sale — Branch Wise ($period)',
+        ),
         const SizedBox(height: 28),
         const AdminDashboardCharts(),
       ],
@@ -196,7 +312,8 @@ final _chartCardDecoration = BoxDecoration(
 /// gradient bars.
 class _TodayBranchSaleChart extends StatelessWidget {
   final List<BranchSaleToday> rows;
-  const _TodayBranchSaleChart({required this.rows});
+  final String title;
+  const _TodayBranchSaleChart({required this.rows, required this.title});
 
   static const _barTop = Color(0xFF3B9A5E);
   static const _barBottom = Color(0xFF8ED4AA);
@@ -227,10 +344,10 @@ class _TodayBranchSaleChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  "Today's Sale — All Branches",
-                  style: TextStyle(
+                  title,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF1A1D23),
@@ -380,7 +497,8 @@ class _TodayBranchSaleChart extends StatelessWidget {
 
 class _TopArticleCard extends StatelessWidget {
   final TopArticle? article;
-  const _TopArticleCard({required this.article});
+  final String title;
+  const _TopArticleCard({required this.article, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -392,9 +510,9 @@ class _TopArticleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Top Selling Article',
-            style: TextStyle(
+          Text(
+            title,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Color(0xFF1A1D23),
@@ -522,7 +640,8 @@ class _StatCard extends StatelessWidget {
 
 class _TodayByBranch extends StatelessWidget {
   final List<BranchSaleToday> rows;
-  const _TodayByBranch({required this.rows});
+  final String title;
+  const _TodayByBranch({required this.rows, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -535,11 +654,11 @@ class _TodayByBranch extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(18, 16, 18, 10),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
             child: Text(
-              "Today's Sale — Branch Wise",
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
           ),
           const Divider(height: 1, color: Color(0xFFE7E9F0)),
@@ -548,7 +667,7 @@ class _TodayByBranch extends StatelessWidget {
               padding: EdgeInsets.all(24),
               child: Center(
                 child: Text(
-                  'No sales today yet',
+                  'No sales in this period',
                   style: TextStyle(color: Color(0xFF8A8FA3)),
                 ),
               ),
@@ -565,7 +684,7 @@ class _TodayByBranch extends StatelessWidget {
                     const AppIcon(
                       AppIcons.storefrontOutlined,
                       size: 18,
-                      color: Color(0xFF3E63DD),
+                      color: AppColors.lightPrimary,
                     ),
                     const SizedBox(width: 10),
                     Expanded(

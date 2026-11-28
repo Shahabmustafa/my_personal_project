@@ -69,6 +69,16 @@ class AppTheme {
       ),
     ),
 
+    // DataTable headers — brand navy background, safed text.
+    dataTableTheme: const DataTableThemeData(
+      headingRowColor: WidgetStatePropertyAll(AppColors.lightPrimary),
+      headingTextStyle: TextStyle(
+        color: Colors.white,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+
     // Elevated Button Theme
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(

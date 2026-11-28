@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
@@ -207,7 +208,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                   label: 'Total Entries',
                   value: '${state.entries.length}',
                   icon: AppIcons.listOutlined,
-                  color: const Color(0xFF3E63DD),
+                  color: AppColors.lightPrimary,
                 ),
               ],
             ),
@@ -598,7 +599,7 @@ class _DesktopTable extends ConsumerWidget {
               // Header
               Container(
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
+                  color: AppColors.lightPrimary,
                   border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
                 child: Row(children: [
@@ -762,7 +763,7 @@ class _TH extends StatelessWidget {
               style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF8A8FA3),
+                  color: Colors.white,
                   letterSpacing: 0.3)),
         ),
       );

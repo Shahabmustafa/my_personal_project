@@ -1,3 +1,6 @@
+import 'dart:math';
+
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -205,6 +208,10 @@ final exchangeInvoiceListProvider =
 
 // ── Cart / active invoice state ───────────────────────────────────────────
 
+/// 1 loyalty point = itne rupay. DB (loyalty_redeem_migration.sql) bhi
+/// 1 point = Rs 1 maanta hai — rate badlein to wahan ka check bhi badlein.
+const double rupeesPerPoint = 1;
+
 class SaleInvoiceState {
   final String invoiceNumber;
   final bool invoiceLoading;
@@ -222,6 +229,10 @@ class SaleInvoiceState {
   /// max % (superadmin set) tak clamp hota hai. Rupees amount [invoiceDiscount]
   /// getter se nikalta hai taaki cart badalne par apne aap recalculate ho.
   final double invoiceDiscountPct;
+
+  /// Cashier ne "Use Points" mein jitne points likhe. Asal mein lagne wale
+  /// [pointsRedeemed] hain (balance aur bill tak mehdood).
+  final int pointsToUse;
 
   /// Admin ka tay kiya hua fixed % (Branch Invoice Discount screen) — har
   /// invoice par khud lagta hai; B1G1 ya tier discount ho to nahi lagta.
@@ -250,6 +261,7 @@ class SaleInvoiceState {
     this.note = '',
     this.cartItems = const [],
     this.invoiceDiscountPct = 0,
+    this.pointsToUse = 0,
     this.branchDiscountPct = 0,
     this.discountTiers = const [],
     this.b1g1Offers = const [],
@@ -301,8 +313,23 @@ class SaleInvoiceState {
 
   /// Items ka net total, invoice-wise extra discount lagne se pehle.
   double get itemsTotal => cartItems.fold(0, (sum, i) => sum + i.lineTotal);
-  double get totalAmount =>
+  /// Baqi sab discounts ke baad ka bill — points is par lagte hain.
+  double get amountBeforePoints =>
       (itemsTotal - invoiceDiscount - autoDiscount).clamp(0, double.infinity);
+
+  /// Is bill par zyada se zyada kitne points lag sakte hain.
+  int get maxRedeemablePoints {
+    final c = customer;
+    if (c == null || c.isWalkIn) return 0;
+    return min(max(c.loyaltyPoints, 0), amountBeforePoints.floor());
+  }
+
+  /// Cart kam ho to khud ghat jate hain.
+  int get pointsRedeemed => min(pointsToUse, maxRedeemablePoints);
+
+  double get pointsDiscount => pointsRedeemed * rupeesPerPoint;
+
+  double get totalAmount => amountBeforePoints - pointsDiscount;
   int get totalQuantity => cartItems.fold(0, (sum, i) => sum + i.quantity);
 
   SaleInvoiceState copyWith({
@@ -323,6 +350,7 @@ class SaleInvoiceState {
     String? note,
     List<SaleCartItem>? cartItems,
     double? invoiceDiscountPct,
+    int? pointsToUse,
     double? branchDiscountPct,
     List<SaleDiscountTierModel>? discountTiers,
     List<B1g1OfferModel>? b1g1Offers,
@@ -343,6 +371,7 @@ class SaleInvoiceState {
     note: note ?? this.note,
     cartItems: cartItems ?? this.cartItems,
     invoiceDiscountPct: invoiceDiscountPct ?? this.invoiceDiscountPct,
+    pointsToUse: pointsToUse ?? this.pointsToUse,
     branchDiscountPct: branchDiscountPct ?? this.branchDiscountPct,
     discountTiers: discountTiers ?? this.discountTiers,
     b1g1Offers: b1g1Offers ?? this.b1g1Offers,
@@ -555,10 +584,24 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
 
   void selectCustomer(CustomerModel? customer) {
     if (customer == null) {
-      state = state.copyWith(clearCustomer: true);
+      state = state.copyWith(clearCustomer: true, pointsToUse: 0);
     } else {
-      state = state.copyWith(customer: customer);
+      state = state.copyWith(
+        customer: customer,
+        pointsToUse: customer.id == state.customer?.id ? null : 0,
+      );
     }
+  }
+
+  void setPointsToUse(int points) =>
+      state = state.copyWith(pointsToUse: max(points, 0));
+
+  /// Customers list dobara load ho to selected customer ka taza balance lo.
+  void refreshSelectedCustomer(List<CustomerModel> customers) {
+    final fresh = customers
+        .where((c) => c.id == state.customer?.id)
+        .firstOrNull;
+    if (fresh != null) state = state.copyWith(customer: fresh);
   }
 
   void selectSalesman(EmployeeLookupItem? emp) {
@@ -752,8 +795,11 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
           subtotal: state.subtotal,
           totalDiscount: state.totalDiscount,
           // Manual invoice discount + head office ka automatic sale-tier
-          // discount — dono ek hi column mein combine ho kar save hote hain.
-          invoiceDiscount: roundMoney(state.invoiceDiscount + state.autoDiscount),
+          // discount + loyalty points — sab ek hi column mein save hote hain.
+          invoiceDiscount: roundMoney(
+            state.invoiceDiscount + state.autoDiscount + state.pointsDiscount,
+          ),
+          pointsRedeemed: state.pointsRedeemed,
           totalAmount: roundMoney(state.totalAmount),
           salesmanCommissionPercent: salesmanCommissionPercent,
           salesmanCommissionAmount: salesmanCommissionAmount,
@@ -874,6 +920,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
       subtotal: saved.subtotal,
       totalDiscount: saved.totalDiscount,
       invoiceDiscount: saved.invoiceDiscount,
+      pointsRedeemed: saved.pointsRedeemed,
       totalAmount: saved.totalAmount,
       salesmanCommissionPercent: saved.salesmanCommissionPercent,
       salesmanCommissionAmount: saved.salesmanCommissionAmount,
@@ -957,6 +1004,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
 
     state = state.copyWith(
       customer: snap.customer,
+      pointsToUse: snap.pointsToUse,
       salesman: snap.salesman,
       bankEntry: snap.bankEntry,
       printer: snap.printer,
@@ -1003,6 +1051,10 @@ final saleInvoiceProvider =
             if (next.hasValue) notifier.setManager(next.value);
           },
         );
+        ref.listen(customersForSaleProvider, (_, next) {
+          final list = next.value;
+          if (list != null) notifier.refreshSelectedCustomer(list);
+        });
         // Admin ke B1G1 offers — load hote hi aur realtime badalne par.
         // Admin ka branch fixed % — load hote hi aur badalne par (realtime).
         ref.listen(

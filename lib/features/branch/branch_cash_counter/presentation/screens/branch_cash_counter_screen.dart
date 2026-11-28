@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,7 +105,7 @@ class _BranchCashCounterScreenState
                                   label: 'Total Sale',
                                   amount: stats.totalSale,
                                   icon: AppIcons.pointOfSaleOutlined,
-                                  color: const Color(0xFF3E63DD))),
+                                  color: AppColors.lightPrimary)),
                           const SizedBox(width: 12),
                           Expanded(
                               child: _SummaryCard(
@@ -146,7 +147,7 @@ class _BranchCashCounterScreenState
                               label: 'Total Sale',
                               amount: stats.totalSale,
                               icon: AppIcons.pointOfSaleOutlined,
-                              color: const Color(0xFF3E63DD))),
+                              color: AppColors.lightPrimary)),
                       const SizedBox(width: 14),
                       Expanded(
                           child: _SummaryCard(
@@ -218,7 +219,7 @@ class _BranchCashCounterScreenState
         ReportDetailOverlay(
           title: 'Cash Counter',
           subtitle: _fmtDate(_selected!.createdAt),
-          accent: const Color(0xFF3E63DD),
+          accent: AppColors.lightPrimary,
           onClose: () => setState(() => _selected = null),
           child: CashCounterBarChart(bars: _barsFor(_selected!)),
         ),
@@ -229,7 +230,7 @@ class _BranchCashCounterScreenState
   void _select(BranchCashCounterModel r) => setState(() => _selected = r);
 
   List<CashCounterBar> _barsFor(BranchCashCounterModel r) => [
-        CashCounterBar('Cash', 'Cash Sale', r.cashSale, const Color(0xFF3E63DD)),
+        CashCounterBar('Cash', 'Cash Sale', r.cashSale, AppColors.lightPrimary),
         CashCounterBar('Card', 'Card Sale', r.cardSale, const Color(0xFF0EA5E9)),
         CashCounterBar('Total', 'Total Sale', r.totalSale, const Color(0xFF6366F1)),
         CashCounterBar('Return', 'Return Sale', r.returnSale, const Color(0xFFE2483D)),
@@ -385,7 +386,7 @@ class _DesktopTableState extends State<_DesktopTable> {
                 children: [
                   Container(
                     height: 48,
-                    color: const Color(0xFFF7F8FC),
+                    color: AppColors.lightPrimary,
                     child: Row(
                       children: [
                         for (final c in _cols)
@@ -395,7 +396,7 @@ class _DesktopTableState extends State<_DesktopTable> {
                                 style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF8A8FA3))),
+                                    color: Colors.white)),
                             alignRight: c.label != 'Date',
                           ),
                       ],
@@ -466,14 +467,14 @@ class _DesktopTableState extends State<_DesktopTable> {
                     style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF3E63DD))),
+                        color: AppColors.lightPrimary)),
               ),
               alignRight: false,
             ),
             amt(1, r.cashSale),
             amt(2, r.cardSale),
             amt(3, r.totalSale,
-                color: const Color(0xFF3E63DD), weight: FontWeight.w600),
+                color: AppColors.lightPrimary, weight: FontWeight.w600),
             amt(4, r.returnSale,
                 color: r.returnSale > 0 ? const Color(0xFFE2483D) : grey),
             amt(5, r.returnAmountInExchange),
@@ -527,7 +528,7 @@ class _MobileCard extends StatelessWidget {
                   style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Color(0xFF3E63DD))),
+                      color: AppColors.lightPrimary)),
             ),
             const SizedBox(height: 14),
             const Divider(height: 1, color: Color(0xFFE7E9F0)),
@@ -539,7 +540,7 @@ class _MobileCard extends StatelessWidget {
             _MobileRow(
                 label: 'Total Sale',
                 value: 'Rs. ${_fmtAmt(r.totalSale)}',
-                valueColor: const Color(0xFF3E63DD)),
+                valueColor: AppColors.lightPrimary),
             const SizedBox(height: 8),
             _MobileRow(
                 label: 'Return Sale',
@@ -649,7 +650,7 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide:
-              const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+              const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
     );
 
 
@@ -708,7 +709,7 @@ class _PayToHeadOfficeDialogState
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: const Row(
         children: [
-          AppIcon(AppIcons.sendOutlined, color: Color(0xFF3E63DD), size: 22),
+          AppIcon(AppIcons.sendOutlined, color: AppColors.lightPrimary, size: 22),
           SizedBox(width: 8),
           Text('Pay to Head Office'),
         ],

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -118,7 +119,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
-          AppIcon(AppIcons.personAddOutlined, color: Color(0xFF3E63DD), size: 22),
+          AppIcon(AppIcons.personAddOutlined, color: AppColors.lightPrimary, size: 22),
           SizedBox(width: 10),
           Text('Add New User',
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
@@ -222,12 +223,12 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFEAEFFD),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF3E63DD).withValues(alpha: 0.2)),
+                    border: Border.all(color: AppColors.lightPrimary.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
                       const AppIcon(AppIcons.apartmentOutlined,
-                          size: 16, color: Color(0xFF3E63DD)),
+                          size: 16, color: AppColors.lightPrimary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -237,7 +238,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                                   ? 'Auto-assigned to ${branchIds.length} branch(es)'
                                   : 'No branch assigned to you yet',
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF3E63DD)),
+                              fontSize: 12, color: AppColors.lightPrimary),
                         ),
                       ),
                     ],
@@ -255,7 +256,7 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3E63DD),
+            backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -319,7 +320,7 @@ InputDecoration _decor(String label, String icon) => InputDecoration(
           borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
       errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: Colors.redAccent)),

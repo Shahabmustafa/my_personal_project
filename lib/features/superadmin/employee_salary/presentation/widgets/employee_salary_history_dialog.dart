@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/employee_salary_model.dart';
@@ -53,7 +54,7 @@ class EmployeeSalaryHistoryDialog extends ConsumerWidget {
                       ),
                       alignment: Alignment.center,
                       child: const AppIcon(AppIcons.history,
-                          size: 16, color: Color(0xFF3E63DD)),
+                          size: 16, color: AppColors.lightPrimary),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -76,7 +77,7 @@ class EmployeeSalaryHistoryDialog extends ConsumerWidget {
                         style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
-                            color: Color(0xFF3E63DD))),
+                            color: AppColors.lightPrimary)),
                   ],
                 );
               },

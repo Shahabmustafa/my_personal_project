@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/models/employee_salary_model.dart';
 
@@ -37,7 +38,7 @@ class EmployeeSalaryCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const AppIcon(AppIcons.personOutline,
-                    size: 18, color: Color(0xFF3E63DD)),
+                    size: 18, color: AppColors.lightPrimary),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -66,7 +67,7 @@ class EmployeeSalaryCard extends StatelessWidget {
               ),
               IconButton(
                 icon: const AppIcon(AppIcons.history,
-                    size: 20, color: Color(0xFF3E63DD)),
+                    size: 20, color: AppColors.lightPrimary),
                 onPressed: onHistory,
                 tooltip: 'History',
               ),
@@ -136,7 +137,7 @@ class _Stat extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: highlight ? const Color(0xFF3E63DD) : const Color(0xFF2D2D3A),
+            color: highlight ? AppColors.lightPrimary : const Color(0xFF2D2D3A),
           ),
         ),
       ],

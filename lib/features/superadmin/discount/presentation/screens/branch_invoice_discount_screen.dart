@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -194,7 +195,7 @@ class _BranchDiscountRowState extends ConsumerState<_BranchDiscountRow> {
         borderRadius: BorderRadius.circular(10),
       ),
       child: const AppIcon(AppIcons.apartmentOutlined,
-          color: Color(0xFF3E63DD), size: 20),
+          color: AppColors.lightPrimary, size: 20),
     );
 
     final active = b.maxInvoiceDiscountPct > 0;

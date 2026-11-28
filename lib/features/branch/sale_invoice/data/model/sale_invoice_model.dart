@@ -16,6 +16,9 @@ class SaleInvoiceModel {
   final double subtotal;
   final double totalDiscount;
   final double invoiceDiscount;
+  /// Is invoice par use hue loyalty points (1 point = Rs 1) — ye raqam
+  /// [invoiceDiscount] mein pehle se shamil hai.
+  final int pointsRedeemed;
   final double totalAmount;
   final double salesmanCommissionPercent;
   final double salesmanCommissionAmount;
@@ -48,6 +51,7 @@ class SaleInvoiceModel {
     required this.subtotal,
     required this.totalDiscount,
     this.invoiceDiscount = 0,
+    this.pointsRedeemed = 0,
     required this.totalAmount,
     this.salesmanCommissionPercent = 0,
     this.salesmanCommissionAmount = 0,
@@ -132,6 +136,7 @@ class SaleInvoiceModel {
       subtotal: _toDouble(json['subtotal']),
       totalDiscount: _toDouble(json['total_discount']),
       invoiceDiscount: _toDouble(json['invoice_discount']),
+      pointsRedeemed: _toDouble(json['points_redeemed']).toInt(),
       totalAmount: _toDouble(json['total_amount']),
       salesmanCommissionPercent: _toDouble(json['salesman_commission_percent']),
       salesmanCommissionAmount: _toDouble(json['salesman_commission_amount']),

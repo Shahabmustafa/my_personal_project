@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,7 +125,7 @@ class _EmployeeSalaryFormDialogState
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3E63DD),
+            backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
             elevation: 0,
             shape:
@@ -237,7 +238,7 @@ class _EmployeeSalaryFormDialogState
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide:
-                const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+                const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
       ),
       validator: (v) {
         if (required && (v == null || v.trim().isEmpty)) {

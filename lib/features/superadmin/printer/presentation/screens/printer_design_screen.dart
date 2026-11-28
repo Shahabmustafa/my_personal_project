@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/print/print_service.dart';
@@ -6,7 +7,7 @@ import '../../data/models/printer_head_model.dart';
 import '../providers/printer_providers.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
-const _primary = Color(0xFF3E63DD);
+const _primary = AppColors.lightPrimary;
 
 void openPrinterDesign(BuildContext context, PrinterHeadModel printer) {
   Navigator.of(context).push(

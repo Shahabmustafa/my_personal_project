@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/branch_filter_dropdown.dart';
 
@@ -30,7 +31,7 @@ Color _statusColor(String v) => switch (v) {
       'pending' => Colors.orange,
       'accepted' || 'approved' => Colors.green,
       'rejected' => Colors.red,
-      _ => const Color(0xFF3E63DD),
+      _ => AppColors.lightPrimary,
     };
 
 /// Tap-to-pick date textfield (read-only) with a clear button.

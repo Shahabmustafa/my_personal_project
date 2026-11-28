@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -36,7 +37,7 @@ class _BranchAssignListScreenState
   DateTime? _fromDate; // assigned-on range (inclusive)
   DateTime? _toDate;
   late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
-  static const _primary = Color(0xFF3E63DD);
+  static const _primary = AppColors.lightPrimary;
 
   AssignStockModel? _selected; // list row (brief)
   AssignStockModel? _detail; // loaded detail (items with names)
@@ -406,7 +407,7 @@ class _AssignTable extends ConsumerWidget {
             children: [
               // Header
               Container(
-                color: const Color(0xFFF7F8FC),
+                color: AppColors.lightPrimary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 14,
@@ -424,7 +425,7 @@ class _AssignTable extends ConsumerWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF5A5F73),
+                            color: Colors.white,
                             letterSpacing: 0.3,
                           ),
                         ),
@@ -485,7 +486,7 @@ class _AssignTable extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF3E63DD),
+                  color: AppColors.lightPrimary,
                   fontFamily: 'monospace',
                 ),
               ),
@@ -547,14 +548,14 @@ class _AssignTable extends ConsumerWidget {
                     _ActionIcon(
                       icon: AppIcons.visibilityOutlined,
                       tooltip: 'View',
-                      color: const Color(0xFF3E63DD),
+                      color: AppColors.lightPrimary,
                       onTap: () => onView(a),
                     ),
                     const SizedBox(width: 4),
                     _ActionIcon(
                       icon: AppIcons.printOutlined,
                       tooltip: 'Print slip',
-                      color: const Color(0xFF3E63DD),
+                      color: AppColors.lightPrimary,
                       onTap: () => onPrint(a),
                     ),
                     if (a.status == 'pending') ...[
@@ -637,7 +638,7 @@ class _SourceTypeTag extends StatelessWidget {
         break;
       case 'warehouse':
         tag = 'Warehouse';
-        color = const Color(0xFF3E63DD);
+        color = AppColors.lightPrimary;
         break;
       case 'branch':
         tag = 'Branch';
@@ -814,7 +815,7 @@ Future<void> _confirmAccept(
             a.assignmentNumber,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF3E63DD),
+              color: AppColors.lightPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -891,7 +892,7 @@ Future<void> _confirmReject(
             a.assignmentNumber,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF3E63DD),
+              color: AppColors.lightPrimary,
             ),
           ),
           const SizedBox(height: 10),

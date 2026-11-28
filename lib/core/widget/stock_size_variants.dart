@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 
 import 'package:safishoe_app/features/superadmin/report/presentation/widgets/report_detail_panel.dart';
@@ -96,7 +97,7 @@ class StockSizesOverlay<T> extends StatelessWidget {
   Widget build(BuildContext context) => ReportDetailOverlay(
     title: title,
     subtitle: subtitle,
-    accent: const Color(0xFF1565C0),
+    accent: AppColors.lightPrimary,
     onClose: onClose,
     child: body,
   );

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:safishoe_app/core/widget/assign_filter_dialog.dart';
@@ -35,7 +36,7 @@ class HoAssignStockListScreen extends ConsumerStatefulWidget {
 
 class _HoAssignStockListScreenState
     extends ConsumerState<HoAssignStockListScreen> {
-  static const _accent = Color(0xFF1565C0);
+  static const _accent = AppColors.lightPrimary;
 
   List<StatusFilterOption> _statusOptions = const [];
   String _filterStatus = 'all';

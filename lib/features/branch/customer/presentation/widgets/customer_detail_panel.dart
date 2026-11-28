@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +6,7 @@ import 'package:safishoe_app/core/utils/error_text.dart';
 import '../../data/model/customer_model.dart';
 import '../providers/customer_sales_provider.dart';
 
-const _primary = Color(0xFF3E63DD);
+const _primary = AppColors.lightPrimary;
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 String _fmt(double v) => v == v.truncate() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);

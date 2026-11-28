@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'admin_charts.dart';
@@ -213,11 +214,24 @@ class OverviewDatasource {
   }
 
   /// Dashboard graphs: [branchId] null = sab branches, [days] 7 = Weekly,
-  /// 30 = Monthly. Sab aggregation server-side RPC mein hoti hai.
-  Future<AdminCharts> fetchCharts({String? branchId, int days = 7}) async {
+  /// 30 = Monthly, ya [range] (dono din shamil). Sab aggregation server-side
+  /// RPC mein hoti hai.
+  Future<AdminCharts> fetchCharts({
+    String? branchId,
+    int days = 7,
+    DateTimeRange? range,
+  }) async {
+    String day(DateTime d) => d.toIso8601String().substring(0, 10);
     final res = await _client.rpc(
       'admin_dashboard_charts',
-      params: {'p_branch_id': branchId, 'p_days': days},
+      params: {
+        'p_branch_id': branchId,
+        'p_days': days,
+        if (range != null) ...{
+          'p_from': day(range.start),
+          'p_to': day(range.end),
+        },
+      },
     );
     return AdminCharts.fromJson(Map<String, dynamic>.from(res as Map));
   }

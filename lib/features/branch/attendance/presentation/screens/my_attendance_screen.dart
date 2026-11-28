@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -28,7 +29,7 @@ class MyAttendanceScreen extends ConsumerStatefulWidget {
 class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
   static const _green = Color(0xFF22A06B);
   static const _red = Color(0xFFE5484D);
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   static const _grey = Color(0xFF8A8FA3);
 
   bool _busy = false;

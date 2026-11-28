@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,7 +102,7 @@ class _IncomingSaleClaimsScreenState
         label: 'Total Claims',
         value: '${scoped.length}',
         icon: AppIcons.warningAmberOutlined,
-        color: const Color(0xFF1565C0),
+        color: AppColors.lightPrimary,
       ),
       ReportSummaryCard(
         label: 'Pending',
@@ -270,8 +271,8 @@ class _IncomingSaleClaimsScreenState
       icon: const AppIcon(AppIcons.visibilityOutlined, size: 15),
       label: const Text('View'),
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF1565C0),
-        side: const BorderSide(color: Color(0xFF1565C0)),
+        foregroundColor: AppColors.lightPrimary,
+        side: const BorderSide(color: AppColors.lightPrimary),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         minimumSize: const Size(0, 30),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,

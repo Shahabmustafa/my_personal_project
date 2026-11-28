@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/pagination/client_pager.dart';
@@ -32,7 +33,7 @@ class _PurchaseSummaryReportScreenState
     extends ConsumerState<PurchaseSummaryReportScreen> {
   static const _purchaseColor = Color(0xFF22A06B);
   static const _returnColor = Colors.red;
-  static const _netColor = Color(0xFF3E63DD);
+  static const _netColor = AppColors.lightPrimary;
   static const _creditColor = Color(0xFFE08A00);
 
   late final _pager = ClientPager(

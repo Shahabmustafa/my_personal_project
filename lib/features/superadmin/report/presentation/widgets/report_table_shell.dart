@@ -120,7 +120,6 @@ class _ReportTableShellState extends State<ReportTableShell> {
   DataTable _table() => DataTable(
         // Row click sirf detail kholta hai — select checkbox nahi.
         showCheckboxColumn: false,
-        headingRowColor: WidgetStateProperty.all(const Color(0xFFF7F8FC)),
         headingRowHeight: _headingHeight,
         dataRowMinHeight: 52,
         dataRowMaxHeight: 60,

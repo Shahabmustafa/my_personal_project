@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/service/print/print_service.dart';
 import '../../../../superadmin/employee_salary/presentation/providers/employee_salary_providers.dart';
 import '../../../customer/data/model/customer_model.dart';
+import '../../../customer/presentation/providers/customer_provider.dart';
+import '../../../customer/presentation/widgets/customer_form_dialog.dart';
+import '../../../shared/current_branch_provider.dart';
 import '../../data/model/sale_invoice_model.dart';
 import '../../../../superadmin/discount/data/model/sale_discount_tier_model.dart';
 import '../provider/sale_invoice_provider.dart';
@@ -282,6 +285,39 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
     super.dispose();
   }
 
+  /// Add Customer form khol kar naya customer save karta hai aur usi ko is
+  /// invoice par select kar deta hai — cart waisi hi rehti hai.
+  Future<void> _addCustomer() async {
+    final branchId = ref.read(currentBranchIdProvider);
+    CustomerModel? draft;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => CustomerFormDialog(
+        branchId: branchId,
+        onSave: (c) => draft = c,
+      ),
+    );
+    final customer = draft;
+    if (customer == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final saved = await ref
+          .read(customerRepositoryProvider)
+          .createCustomer(customer);
+      if (!mounted) return;
+      ref.invalidate(customerProvider);
+      ref.invalidate(customersForSaleProvider);
+      ref.read(saleInvoiceProvider.notifier).selectCustomer(saved);
+      messenger.showSnackBar(
+        SnackBar(content: Text('${saved.name} added and selected')),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(friendlyError(e, prefix: 'Customer not added: '))),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(saleInvoiceProvider);
@@ -312,32 +348,63 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
           // ── Row 1: Customer / Salesman ─────────────────────
           _adaptiveRow(isMobile, [
             Expanded(
-              child: customersAsync.when(
-                loading: () => const _FieldLoading(),
-                error: (e, _) => InlineError(
-                  e,
-                  onRetry: () => ref.invalidate(customersForSaleProvider),
-                ),
-                data: (list) {
-                  final active = list.where((c) => c.isActive).toList();
-                  return KeyboardDropdown<CustomerModel>(
-                    key: _customerKey,
-                    filter: (f) => active
-                        .where(
-                          (c) => c.name.toLowerCase().contains(f.toLowerCase()),
-                        )
-                        .toList(),
-                    selectedItem: state.customer,
-                    itemAsString: (c) => c.name,
-                    compareFn: (a, b) => a.id == b.id,
-                    onSelected: notifier.selectCustomer,
-                    decoration: _decor(
-                      'Customer',
-                      required: true,
-                      hint: 'Ctrl + C',
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: customersAsync.when(
+                      loading: () => const _FieldLoading(),
+                      error: (e, _) => InlineError(
+                        e,
+                        onRetry: () => ref.invalidate(customersForSaleProvider),
+                      ),
+                      data: (list) {
+                        final active = list.where((c) => c.isActive).toList();
+                        return KeyboardDropdown<CustomerModel>(
+                          key: _customerKey,
+                          filter: (f) => active
+                              .where(
+                                (c) => c.name.toLowerCase().contains(f.toLowerCase()),
+                              )
+                              .toList(),
+                          selectedItem: state.customer,
+                          itemAsString: (c) => c.name,
+                          compareFn: (a, b) => a.id == b.id,
+                          onSelected: notifier.selectCustomer,
+                          decoration: _customerDecor(
+                            // Taza record list se — state.customer sirf selection
+                            // ke waqt ka snapshot hai, points purane ho sakte hain.
+                            list
+                                    .where((c) => c.id == state.customer?.id)
+                                    .firstOrNull ??
+                                state.customer,
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(width: 8),
+                  // Naya customer yahin se — Customers screen par jane ki
+                  // zaroorat nahi.
+                  SizedBox(
+                    height: 46,
+                    child: FilledButton.icon(
+                      onPressed: _addCustomer,
+                      icon: const AppIcon(
+                        AppIcons.add,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      label: const Text('Add'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 16),
@@ -474,6 +541,18 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
           decoration: _decor(label, required: required, hint: hint),
         );
       },
+    );
+  }
+
+  /// Customer field — walk-in ke ilawa neeche us ke loyalty points dikhte hain.
+  InputDecoration _customerDecor(CustomerModel? customer) {
+    final base = _decor('Customer', required: true, hint: 'Ctrl + C');
+    if (customer == null || customer.isWalkIn) return base;
+    return base.copyWith(
+      helperText: [
+        if (base.helperText != null) base.helperText!,
+        'Loyalty Points: ${customer.loyaltyPoints}',
+      ].join('   •   '),
     );
   }
 
@@ -723,6 +802,8 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
                         ),
                       ),
                     ],
+                    if (state.maxRedeemablePoints > 0)
+                      _pointsField(state),
                     netBlock,
                   ],
                 ),
@@ -800,6 +881,10 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
                         ),
                       ),
                     ],
+                    if (state.maxRedeemablePoints > 0) ...[
+                      const SizedBox(width: 20),
+                      _pointsField(state),
+                    ],
                     const SizedBox(width: 28),
                     wide
                         ? Expanded(child: noteField)
@@ -823,6 +908,40 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
                       );
               },
             ),
+    );
+  }
+
+  /// Customer ke loyalty points is bill par use karne ka box.
+  Widget _pointsField(SaleInvoiceState state) {
+    return SizedBox(
+      width: 160,
+      child: TextFormField(
+        cursorHeight: 16,
+        // Customer ya invoice badle to box naye sire se bane.
+        key: ValueKey('points-${state.invoiceNumber}-${state.customer?.id}'),
+        initialValue: state.pointsToUse > 0 ? '${state.pointsToUse}' : '',
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onChanged: (v) => ref
+            .read(saleInvoiceProvider.notifier)
+            .setPointsToUse(int.tryParse(v) ?? 0),
+        decoration: InputDecoration(
+          labelText: 'Use Points',
+          hintText: 'Max ${state.maxRedeemablePoints}',
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          helperText: state.pointsRedeemed > 0
+              ? '- Rs. ${state.pointsDiscount.toStringAsFixed(0)}'
+                    '${state.pointsToUse > state.pointsRedeemed ? ' (max)' : ''}'
+              : '1 point = Rs. ${_fmtPct(rupeesPerPoint)}',
+          helperStyle: const TextStyle(fontSize: 10),
+          isDense: true,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+        ),
+      ),
     );
   }
 

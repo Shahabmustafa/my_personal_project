@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +53,7 @@ class BranchOverviewScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: const Color(0xFFE7E9F0)),
                         ),
-                        child: const AppIcon(AppIcons.refresh, color: Color(0xFF3E63DD), size: 20),
+                        child: const AppIcon(AppIcons.refresh, color: AppColors.lightPrimary, size: 20),
                       ),
                     ),
                   ),
@@ -108,7 +109,7 @@ class _CardGrid extends StatelessWidget {
         label: 'Total Article',
         value: '${data.totalArticles}',
         icon: AppIcons.inventory2Outlined,
-        color: const Color(0xFF3E63DD),
+        color: AppColors.lightPrimary,
       ),
       _CardSpec(
         label: 'Total Invoice',
@@ -132,12 +133,18 @@ class _CardGrid extends StatelessWidget {
                 ? const Color(0xFF22A06B)
                 : const Color(0xFFE56A00),
         muted: data.todayTarget <= 0,
+        note: data.todayTarget <= 0
+            ? null
+            : _targetNote(data.todaySale, data.todayTarget),
+        progress: data.todayTarget <= 0
+            ? null
+            : (data.todaySale / data.todayTarget).clamp(0, 1).toDouble(),
       ),
       _CardSpec(
         label: 'Total Salesman',
         value: '${data.totalSalesman}',
         icon: AppIcons.badgeOutlined,
-        color: const Color(0xFF1565C0),
+        color: AppColors.lightPrimary,
       ),
       _CardSpec(
         label: 'Total Expense',
@@ -162,13 +169,17 @@ class _CardGrid extends StatelessWidget {
       final rows = <Widget>[];
       for (var i = 0; i < cards.length; i += 3) {
         final rowCards = cards.sublist(i, (i + 3).clamp(0, cards.length));
-        rows.add(Row(
-          children: [
-            for (int j = 0; j < rowCards.length; j++) ...[
-              Expanded(child: _OverviewCard(spec: rowCards[j])),
-              if (j != rowCards.length - 1) const SizedBox(width: 14),
+        // Target card lamba hota hai — row ke baqi cards bhi utne hi unche.
+        rows.add(IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int j = 0; j < rowCards.length; j++) ...[
+                Expanded(child: _OverviewCard(spec: rowCards[j])),
+                if (j != rowCards.length - 1) const SizedBox(width: 14),
+              ],
             ],
-          ],
+          ),
         ));
         rows.add(const SizedBox(height: 14));
       }
@@ -183,12 +194,18 @@ class _CardSpec {
   final String icon;
   final Color color;
   final bool muted;
+
+  /// Value ke neeche chhoti line aur progress bar (0..1) — target card.
+  final String? note;
+  final double? progress;
   const _CardSpec({
     required this.label,
     required this.value,
     required this.icon,
     required this.color,
     this.muted = false,
+    this.note,
+    this.progress,
   });
 }
 
@@ -237,6 +254,23 @@ class _OverviewCard extends StatelessWidget {
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (spec.progress != null) ...[
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: spec.progress,
+                      minHeight: 6,
+                      backgroundColor: const Color(0xFFE7E9F0),
+                      valueColor: AlwaysStoppedAnimation(spec.color),
+                    ),
+                  ),
+                ],
+                if (spec.note != null) ...[
+                  const SizedBox(height: 4),
+                  Text(spec.note!,
+                      style: const TextStyle(fontSize: 11, color: Color(0xFF5A5F73))),
+                ],
               ],
             ),
           ),
@@ -244,6 +278,15 @@ class _OverviewCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Achieved Rs. X (54.0%) · Remaining Rs. Y"
+String _targetNote(double sale, double target) {
+  final pct = (sale / target * 100).toStringAsFixed(1);
+  final tail = sale >= target
+      ? 'Target completed'
+      : 'Remaining Rs. ${_fmtAmt(target - sale)}';
+  return 'Achieved Rs. ${_fmtAmt(sale)} ($pct%) · $tail';
 }
 
 String _fmtAmt(double v) {

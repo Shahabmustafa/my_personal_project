@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,7 +39,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
   static const _saleColor = Color(0xFF22A06B);
   static const _returnColor = Colors.red;
   static const _exchangeColor = Color(0xFF6C4DE0);
-  static const _netColor = Color(0xFF3E63DD);
+  static const _netColor = AppColors.lightPrimary;
 
   SaleTransactionRow? _selectedRow;
   Widget? _selectedBody;
@@ -66,6 +67,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
   /// Row ka invoice / return / exchange us branch ke assigned printer ke
   /// design mein thermal printer par print karta hai.
   Future<void> _print(SaleTransactionRow t) async {
+    if (_loadingId == t.id) return; // pehla print abhi chal raha hai
     setState(() => _loadingId = t.id);
     final repo = ref.read(saleReportRepositoryProvider);
     try {
@@ -115,6 +117,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
             title: t.number,
             subtitle: subtitle,
             accent: _rowColor(t.type),
+            onPrint: () => _print(t),
             child: body,
           ),
         ));
@@ -366,8 +369,13 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                 if (!widget.restrictToOwnBranch)
                                   const DataColumn(label: Text('Branch')),
                                 const DataColumn(label: Text('Customer')),
+                                const DataColumn(label: Text('Salesman')),
+                                const DataColumn(label: Text('Manager')),
                                 const DataColumn(label: Text('Date')),
-                                const DataColumn(label: Text('Amount'), numeric: true),
+                                const DataColumn(label: Text('Sub Total'), numeric: true),
+                                const DataColumn(label: Text('Discount'), numeric: true),
+                                const DataColumn(label: Text('Points Discount'), numeric: true),
+                                const DataColumn(label: Text('Total'), numeric: true),
                                 const DataColumn(label: Text('Actions')),
                               ],
                               rows: state.transactions
@@ -382,7 +390,14 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                           if (!widget.restrictToOwnBranch)
                                             DataCell(Text(t.branchName ?? '—')),
                                           DataCell(Text(t.customerName ?? '—')),
+                                          DataCell(Text(t.salesmanName ?? '—')),
+                                          DataCell(Text(t.managerName ?? '—')),
                                           DataCell(Text(_fmtDateTime(t.createdAt))),
+                                          DataCell(Text(_rs(t.subTotal))),
+                                          DataCell(Text(_rs(t.discount.abs()),
+                                              style: const TextStyle(color: Color(0xFFE56A00)))),
+                                          DataCell(Text(_rs(t.pointsDiscount),
+                                              style: const TextStyle(color: Color(0xFFE56A00)))),
                                           DataCell(Text(
                                             '${t.amount < 0 ? '- ' : ''}Rs. ${t.amount.abs().toStringAsFixed(0)}',
                                             style: TextStyle(
@@ -407,13 +422,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                                         tooltip: 'View',
                                                         onPressed: () => _viewDetail(t),
                                                       ),
-                                                      IconButton(
-                                                        icon: const AppIcon(
-                                                            AppIcons.printOutlined,
-                                                            size: 19),
-                                                        tooltip: 'Print',
-                                                        onPressed: () => _print(t),
-                                                      ),
                                                     ],
                                                   ),
                                           ),
@@ -428,6 +436,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                   subtitle:
                       '${_selectedRow!.branchName ?? '—'} · ${_fmtDateTime(_selectedRow!.createdAt)}',
                   accent: _rowColor(_selectedRow!.type),
+                  onPrint: () => _print(_selectedRow!),
                   onClose: () => setState(() {
                     _selectedRow = null;
                     _selectedBody = null;
@@ -477,6 +486,9 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
     return '$s – $e';
   }
 }
+
+String _rs(double v) =>
+    '${v < 0 ? '- ' : ''}Rs. ${v.abs().toStringAsFixed(0)}';
 
 class _TypeBadge extends StatelessWidget {
   final SaleTransactionType type;
@@ -579,7 +591,18 @@ class _MobileTransactionList extends StatelessWidget {
                   style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
                   overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(height: 2),
+                Text(
+                  'Salesman: ${t.salesmanName ?? '—'} · Manager: ${t.managerName ?? '—'}',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 6),
+                Text(
+                  'Sub Total: ${_rs(t.subTotal)} · Discount: ${_rs(t.discount.abs())} · Points: ${_rs(t.pointsDiscount)}',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
+                ),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -606,12 +629,14 @@ class _MobileDetailScreen extends StatelessWidget {
   final String title;
   final String subtitle;
   final Color accent;
+  final VoidCallback onPrint;
   final Widget child;
 
   const _MobileDetailScreen({
     required this.title,
     required this.subtitle,
     required this.accent,
+    required this.onPrint,
     required this.child,
   });
 
@@ -624,6 +649,13 @@ class _MobileDetailScreen extends StatelessWidget {
         foregroundColor: const Color(0xFF2D2D3A),
         elevation: 0,
         titleSpacing: 0,
+        actions: [
+          IconButton(
+            icon: const AppIcon(AppIcons.printOutlined, size: 20),
+            tooltip: 'Print',
+            onPressed: onPrint,
+          ),
+        ],
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,

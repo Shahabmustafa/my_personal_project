@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -280,7 +281,7 @@ class _CashChip extends StatelessWidget {
           style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF3E63DD))),
+              color: AppColors.lightPrimary)),
     );
   }
 }
@@ -350,7 +351,7 @@ class _DesktopTable extends StatelessWidget {
           child: Column(children: [
             Container(
               decoration: const BoxDecoration(
-                color: Color(0xFFF7F8FC),
+                color: AppColors.lightPrimary,
                 border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
               ),
               child: const Row(children: [
@@ -399,7 +400,7 @@ class _DesktopTable extends StatelessWidget {
                         flex: 3,
                       ),
                       _Cell(_rs(r.total),
-                          flex: 2, bold: true, color: const Color(0xFF3E63DD)),
+                          flex: 2, bold: true, color: AppColors.lightPrimary),
                       Expanded(
                         flex: 2,
                         child: Padding(
@@ -459,7 +460,7 @@ class _Cell extends StatelessWidget {
                 style: TextStyle(
                     fontSize: header ? 12 : 13,
                     fontWeight: header || bold ? FontWeight.w600 : FontWeight.w400,
-                    color: header ? const Color(0xFF8A8FA3) : (color ?? const Color(0xFF1F2430)),
+                    color: header ? Colors.white : (color ?? const Color(0xFF1F2430)),
                     decoration: strike ? TextDecoration.lineThrough : null)),
             if (sub != null && sub!.isNotEmpty)
               Text(sub!,
@@ -511,7 +512,7 @@ class _PayAction extends StatelessWidget {
     return ElevatedButton(
       onPressed: !canPay || busy || row.total <= 0 ? null : onPay,
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF3E63DD),
+        backgroundColor: AppColors.lightPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -665,7 +666,7 @@ class _ConfirmDialog extends StatelessWidget {
         ElevatedButton(
           onPressed: () => Navigator.pop(context, true),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3E63DD),
+            backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

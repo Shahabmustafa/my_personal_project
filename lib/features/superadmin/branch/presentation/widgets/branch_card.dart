@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/model/branch_model.dart';
 
@@ -35,7 +36,7 @@ class BranchCard extends StatelessWidget {
               color: const Color(0xFFEAEFFD),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Center(child: const AppIcon(AppIcons.apartmentOutlined, color: Color(0xFF3E63DD), size: 22)),
+            child: Center(child: const AppIcon(AppIcons.apartmentOutlined, color: AppColors.lightPrimary, size: 22)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -62,7 +63,7 @@ class BranchCard extends StatelessWidget {
             const SizedBox(width: 8),
             Column(
               children: [
-                _ActionBtn(icon: AppIcons.editOutlined, color: const Color(0xFF3E63DD), onTap: onEdit),
+                _ActionBtn(icon: AppIcons.editOutlined, color: AppColors.lightPrimary, onTap: onEdit),
               ],
             ),
           ],

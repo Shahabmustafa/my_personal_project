@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
@@ -143,7 +144,7 @@ class _ProfileHeaderCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF3E63DD), Color(0xFF5B7FEF)],
+              colors: [AppColors.lightPrimary, Color(0xFF5B7FEF)],
             ),
           ),
           alignment: Alignment.center,
@@ -171,7 +172,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF3E63DD))),
+                      color: AppColors.lightPrimary)),
             ),
             const SizedBox(height: 10),
             _InfoRow(icon: AppIcons.storefrontOutlined, text: branchName),
@@ -232,7 +233,7 @@ class _StatGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final cards = [
       _StatSpec('Salary', 'Rs. ${salary.salary.toStringAsFixed(0)}',
-          AppIcons.savingsOutlined, const Color(0xFF1565C0)),
+          AppIcons.savingsOutlined, AppColors.lightPrimary),
       _StatSpec('Commission', '${salary.commissionPercent.toStringAsFixed(1)}%',
           AppIcons.percentOutlined, const Color(0xFF6C4DE0)),
       _StatSpec('Total Sales', 'Rs. ${salary.totalSales.toStringAsFixed(0)}',
@@ -241,7 +242,7 @@ class _StatGrid extends StatelessWidget {
           'Rs. ${salary.totalSalesReturn.toStringAsFixed(0)}',
           AppIcons.assignmentReturnOutlined, const Color(0xFFE56A00)),
       _StatSpec('Net Sale', 'Rs. ${salary.netSale.toStringAsFixed(0)}',
-          AppIcons.trendingUpOutlined, const Color(0xFF3E63DD)),
+          AppIcons.trendingUpOutlined, AppColors.lightPrimary),
       _StatSpec('Net Salary', 'Rs. ${salary.netSalary.toStringAsFixed(0)}',
           AppIcons.monetizationOnOutlined, const Color(0xFF2E7D32)),
     ];

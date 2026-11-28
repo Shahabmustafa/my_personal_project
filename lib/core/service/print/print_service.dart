@@ -75,8 +75,9 @@ class ThermalPrintService {
           .toList(),
       subtotal: invoice.subtotal,
       totalDiscount: invoice.totalDiscount,
-      extraDiscount: invoice.invoiceDiscount,
+      extraDiscount: invoice.invoiceDiscount - invoice.pointsRedeemed,
       extraDiscountLabel: 'Invoice Discount',
+      pointsRedeemed: invoice.pointsRedeemed,
       grandTotalLabel: 'TOTAL',
       grandTotal: invoice.totalAmount,
       payments: invoice.payments.map((p) => _ReceiptPayment(p.paymentType, p.amount)).toList(),
@@ -462,6 +463,7 @@ class ThermalPrintService {
     required double totalDiscount,
     required double extraDiscount,
     required String extraDiscountLabel,
+    int pointsRedeemed = 0,
     required String grandTotalLabel,
     required double grandTotal,
     required List<_ReceiptPayment> payments,
@@ -512,6 +514,11 @@ class ThermalPrintService {
               _kv('Discount', '-${_fmt(totalDiscount)}'),
             if (o.showDiscount && extraDiscount > 0)
               _kv(extraDiscountLabel, '-${_fmt(extraDiscount)}'),
+            // Points customer ki adaigi ka hissa hain — discount setting
+            // band ho to bhi dikhte hain.
+            if (pointsRedeemed > 0)
+              _kv('Points Used ($pointsRedeemed)',
+                  '-${_fmt(pointsRedeemed.toDouble())}'),
 
             pw.SizedBox(height: 4),
             pw.Row(

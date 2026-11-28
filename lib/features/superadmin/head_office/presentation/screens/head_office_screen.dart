@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
@@ -75,7 +76,7 @@ class _HeadOfficeScreenState extends ConsumerState<HeadOfficeScreen> {
                     icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
                     label: const Text('Add Head Office'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3E63DD),
+                      backgroundColor: AppColors.lightPrimary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
@@ -173,7 +174,7 @@ class _DesktopTable extends StatelessWidget {
               // Header
               Container(
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
+                  color: AppColors.lightPrimary,
                   border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
                 child: Row(children: [
@@ -214,7 +215,7 @@ class _DesktopTable extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const AppIcon(AppIcons.businessOutlined,
-                                  color: Color(0xFF3E63DD), size: 16),
+                                  color: AppColors.lightPrimary, size: 16),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -272,7 +273,7 @@ class _DesktopTable extends StatelessWidget {
                                 child: Row(children: [
                               _IconBtn(
                                 icon: AppIcons.editOutlined,
-                                color: const Color(0xFF3E63DD),
+                                color: AppColors.lightPrimary,
                                 tooltip: 'Edit',
                                 onTap: () => onEdit(h),
                               ),
@@ -336,7 +337,7 @@ class _TH extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF8A8FA3),
+                color: Colors.white,
                 letterSpacing: 0.3)),
       ),
     );
@@ -452,5 +453,5 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
           borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
     );

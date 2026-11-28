@@ -292,8 +292,13 @@ class SaleReportDatasource {
           number: row['number']?.toString() ?? '',
           branchName: row['branch_name']?.toString(),
           customerName: row['customer_name']?.toString(),
+          salesmanName: row['salesman_name']?.toString(),
+          managerName: row['manager_name']?.toString(),
           createdAt: DateTime.parse(row['created_at'].toString()),
           amount: (row['amount'] as num? ?? 0).toDouble(),
+          subTotal: (row['subtotal'] as num? ?? 0).toDouble(),
+          discount: (row['discount'] as num? ?? 0).toDouble(),
+          pointsDiscount: (row['points_discount'] as num? ?? 0).toDouble(),
         ),
     ];
   }

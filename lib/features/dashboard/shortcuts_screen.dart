@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/features/dashboard/sidebar_shell.dart';
 
@@ -12,7 +13,7 @@ class ShortcutsScreen extends StatefulWidget {
 }
 
 class _ShortcutsScreenState extends State<ShortcutsScreen> {
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   String _query = '';
 
   @override

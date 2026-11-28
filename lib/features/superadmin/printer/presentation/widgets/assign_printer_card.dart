@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import '../../data/models/assign_printer_model.dart';
@@ -161,7 +162,7 @@ class AssignPrinterCard extends StatelessWidget {
             children: [
               _CardIconBtn(
                   icon: AppIcons.visibilityOutlined,
-                  color: const Color(0xFF3E63DD),
+                  color: AppColors.lightPrimary,
                   onTap: onDesign),
               const SizedBox(height: 6),
               _CardIconBtn(
@@ -194,7 +195,7 @@ class _DefaultPrinterIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: const AppIcon(AppIcons.printOutlined,
-          color: Color(0xFF3E63DD), size: 22),
+          color: AppColors.lightPrimary, size: 22),
     );
   }
 }

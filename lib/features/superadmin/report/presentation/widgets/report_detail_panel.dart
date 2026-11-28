@@ -305,8 +305,11 @@ class InvoiceDetailBody extends StatelessWidget {
         if (invoice.totalDiscount > 0)
           DetailKV('Discount', '- Rs. ${invoice.totalDiscount.toStringAsFixed(0)}',
               valueColor: Colors.orange),
-        if (invoice.invoiceDiscount > 0)
-          DetailKV('Invoice Discount', '- Rs. ${invoice.invoiceDiscount.toStringAsFixed(0)}',
+        if (invoice.invoiceDiscount - invoice.pointsRedeemed > 0)
+          DetailKV('Invoice Discount', '- Rs. ${(invoice.invoiceDiscount - invoice.pointsRedeemed).toStringAsFixed(0)}',
+              valueColor: Colors.orange),
+        if (invoice.pointsRedeemed > 0)
+          DetailKV('Points Used (${invoice.pointsRedeemed})', '- Rs. ${invoice.pointsRedeemed}',
               valueColor: Colors.orange),
         DetailKV('Total', 'Rs. ${invoice.totalAmount.toStringAsFixed(0)}',
             bold: true, valueColor: Colors.green.shade700),

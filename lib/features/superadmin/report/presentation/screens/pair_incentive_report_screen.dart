@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
@@ -32,7 +33,7 @@ class _PairIncentiveReportScreenState
   static const _green = Color(0xFF22A06B);
   static const _red = Color(0xFFE5484D);
   static const _orange = Color(0xFFE56A00);
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   static const _grey = Color(0xFF8A8FA3);
   static const _mon = [
     'Jan',

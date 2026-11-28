@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'bank_heads_screen.dart';
 import 'bank_entries_screen.dart';
@@ -26,9 +27,9 @@ class BankMainScreen extends StatelessWidget {
             ),
           ),
           bottom: const TabBar(
-            labelColor: Color(0xFF3E63DD),
+            labelColor: AppColors.lightPrimary,
             unselectedLabelColor: Color(0xFF8A8FA3),
-            indicatorColor: Color(0xFF3E63DD),
+            indicatorColor: AppColors.lightPrimary,
             indicatorWeight: 2.5,
             labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             unselectedLabelStyle: TextStyle(fontSize: 14),

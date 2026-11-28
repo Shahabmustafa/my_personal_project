@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Light Colors
-  static const lightPrimary = Color(0xFF2563EB);
+  /// Brand navy (sidebar jaisa) — buttons aur table headers.
+  static const lightPrimary = Color(0xFF061A3D);
   static const lightSecondary = Color(0xFF7C3AED);
   static const lightBackground = Color(0xFFF8F9FA);
   static const lightSurface = Colors.white;

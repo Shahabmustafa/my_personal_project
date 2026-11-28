@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,7 @@ import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 class SaleDiscountTiersScreen extends ConsumerWidget {
   const SaleDiscountTiersScreen({super.key});
 
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -199,7 +200,7 @@ class _TierCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
 
   const _TierCard({required this.tier, required this.onEdit, required this.onDelete});
 
@@ -227,7 +228,7 @@ class _TierCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: const AppIcon(AppIcons.percentOutlined,
-                color: Color(0xFF3E63DD), size: 22),
+                color: AppColors.lightPrimary, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(

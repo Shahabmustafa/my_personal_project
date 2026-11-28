@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,7 +65,7 @@ class _DesktopTable extends ConsumerWidget {
     fontSize: 12,
     color: Colors.white,
   );
-  static const _primary = Color(0xFF1565C0);
+  static const _primary = AppColors.lightPrimary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,7 +119,7 @@ class _CartRow extends ConsumerWidget {
   final int index;
   const _CartRow({required this.item, required this.index});
 
-  static const _primary = Color(0xFF1565C0);
+  static const _primary = AppColors.lightPrimary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -311,7 +312,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalQty = items.fold(0, (s, i) => s + i.quantity);
     final net = items.fold(0.0, (s, i) => s + i.lineTotal);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
 
     Widget cell(String text, int flex, {FontWeight? w}) => Expanded(
           flex: flex,
@@ -365,7 +366,7 @@ class _MobileList extends ConsumerWidget {
   final List<BranchReturnCartItem> items;
   const _MobileList({required this.items});
 
-  static const _primary = Color(0xFF1565C0);
+  static const _primary = AppColors.lightPrimary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

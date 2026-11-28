@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/invoice_page_body.dart';
@@ -35,7 +36,7 @@ class _AssignStockTab extends ConsumerWidget {
           const Row(
             children: [
               AppIcon(AppIcons.localShippingOutlined,
-                  color: Color(0xFF1565C0), size: 24),
+                  color: AppColors.lightPrimary, size: 24),
               SizedBox(width: 8),
               Text(
                 'Assign Stock to Branch',
@@ -66,7 +67,7 @@ class _AssignStockTab extends ConsumerWidget {
                             style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1565C0)),
+                                color: AppColors.lightPrimary),
                           ),
                     const SizedBox(width: 8),
                     InkWell(
@@ -153,7 +154,7 @@ class _AssignFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hoAssignStockProvider);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
     final isMobile = Responsive(context).isMobile;
 
     final totalPairsCol = Column(
@@ -193,7 +194,7 @@ class _AssignFooter extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const AppIcon(AppIcons.storeOutlined,
-                  size: 16, color: Color(0xFF1565C0)),
+                  size: 16, color: AppColors.lightPrimary),
               const SizedBox(width: 6),
               Text(
                 state.selectedBranch!.label,

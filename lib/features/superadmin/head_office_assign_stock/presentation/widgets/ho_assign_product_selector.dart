@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/qty_stepper.dart';
@@ -122,7 +123,7 @@ class _HoAssignProductSelectorState
     final stockAsync = ref.watch(hoAssignStockListProvider);
     final branchesAsync = ref.watch(hoAssignBranchesProvider);
     final assignState = ref.watch(hoAssignStockProvider);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
     final isMobile = Responsive(context).isMobile;
 
     return stockAsync.when(

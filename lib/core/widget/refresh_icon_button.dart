@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -40,7 +41,7 @@ class _RefreshIconButtonState extends State<RefreshIconButton> {
     return IconButton(
       onPressed: _busy ? null : _tap,
       tooltip: widget.tooltip,
-      color: const Color(0xFF3E63DD),
+      color: AppColors.lightPrimary,
       icon: _busy
           ? const SizedBox(
               width: 18,

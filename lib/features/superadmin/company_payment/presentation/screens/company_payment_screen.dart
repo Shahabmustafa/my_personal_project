@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -195,7 +196,7 @@ class _CompanyPaymentScreenState extends ConsumerState<CompanyPaymentScreen> {
                     _info(
                         'Balance After Payment',
                         'Rs. ${_fmt((balance - (double.tryParse(_amountCtrl.text.trim()) ?? 0)).clamp(0, double.infinity).toDouble())}',
-                        const Color(0xFF3E63DD)),
+                        AppColors.lightPrimary),
                 ]),
                 const SizedBox(height: 14),
                 Align(alignment: Alignment.centerRight, child: payBtn),

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart' show Color;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,7 +12,7 @@ import '../presentation/widgets/simple_report.dart';
 
 SupabaseClient get _c => Supabase.instance.client;
 
-const _blue = Color(0xFF3E63DD);
+const _blue = AppColors.lightPrimary;
 const _green = Color(0xFF22A06B);
 const _orange = Color(0xFFE56A00);
 const _red = Color(0xFFE5484D);

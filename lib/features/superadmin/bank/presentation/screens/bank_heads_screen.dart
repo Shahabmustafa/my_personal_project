@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,7 +77,7 @@ class _BankHeadsScreenState extends ConsumerState<BankHeadsScreen> {
                       icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
                       label: const Text('Add Bank'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3E63DD),
+                        backgroundColor: AppColors.lightPrimary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(
@@ -150,7 +151,7 @@ class _BankHeadsScreenState extends ConsumerState<BankHeadsScreen> {
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(
-                        color: Color(0xFF3E63DD), width: 1.5)),
+                        color: AppColors.lightPrimary, width: 1.5)),
               ),
               validator: (v) => (v == null || v.trim().isEmpty)
                   ? 'Bank name is required'
@@ -164,7 +165,7 @@ class _BankHeadsScreenState extends ConsumerState<BankHeadsScreen> {
               child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3E63DD),
+              backgroundColor: AppColors.lightPrimary,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -269,7 +270,7 @@ class _DesktopTable extends StatelessWidget {
               // Header
               Container(
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
+                  color: AppColors.lightPrimary,
                   border:
                       Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
@@ -323,7 +324,7 @@ class _DesktopTable extends StatelessWidget {
                                 child: const AppIcon(
                                     AppIcons.accountBalanceOutlined,
                                     size: 16,
-                                    color: Color(0xFF3E63DD)),
+                                    color: AppColors.lightPrimary),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -412,7 +413,7 @@ class _TH extends StatelessWidget {
               style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF8A8FA3),
+                  color: Colors.white,
                   letterSpacing: 0.3)),
         ),
       );
@@ -497,5 +498,5 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide:
-              const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+              const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
     );

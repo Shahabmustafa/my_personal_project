@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
@@ -30,7 +31,7 @@ class EmployeeSalaryReportScreen extends ConsumerStatefulWidget {
 
 class _EmployeeSalaryReportScreenState
     extends ConsumerState<EmployeeSalaryReportScreen> {
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   static const _green = Color(0xFF22A06B);
   static const _orange = Color(0xFFE56A00);
   static const _grey = Color(0xFF8A8FA3);

@@ -250,7 +250,13 @@ class DashBarChart extends StatelessWidget {
                 barRods: [
                   BarChartRodData(
                     toY: values[i],
-                    width: values.length > 12 ? 8 : 26,
+                    width: values.length > 120
+                        ? 1.5
+                        : values.length > 45
+                        ? 3
+                        : values.length > 12
+                        ? 8
+                        : 26,
                     borderRadius: BorderRadius.circular(4),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -410,7 +416,13 @@ class DashDualBarChart extends StatelessWidget {
       return _Empty(height: height);
     }
     final sc = _scale([...a, ...b]);
-    final w = labels.length > 12 ? 5.0 : 13.0;
+    final w = labels.length > 120
+        ? 0.8
+        : labels.length > 45
+        ? 1.5
+        : labels.length > 12
+        ? 5.0
+        : 13.0;
     return Column(
       children: [
         Row(

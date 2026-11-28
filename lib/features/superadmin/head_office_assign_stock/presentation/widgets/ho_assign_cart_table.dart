@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/qty_stepper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,7 +55,7 @@ class _DesktopTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const headerColor = Color(0xFF1565C0);
+    const headerColor = AppColors.lightPrimary;
 
     return Column(
       children: [
@@ -138,7 +139,7 @@ class _AssignRowState extends ConsumerState<_AssignRow> {
   Widget build(BuildContext context) {
     final item = widget.item;
     final notifier = ref.read(hoAssignStockProvider.notifier);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
 
     return Container(
       color: widget.index.isEven ? Colors.grey.shade50 : Colors.white,
@@ -245,7 +246,7 @@ class _Footer extends StatelessWidget {
     final totalQty = items.fold(0, (s, i) => s + i.quantity);
     final totalPurchase =
         items.fold<double>(0, (s, i) => s + i.purchasePrice * i.quantity);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
 
     return Container(
       decoration: const BoxDecoration(
@@ -303,7 +304,7 @@ class _MobileList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(hoAssignStockProvider.notifier);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
 
     return ListView.separated(
       padding: const EdgeInsets.all(10),

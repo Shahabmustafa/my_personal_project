@@ -29,6 +29,7 @@ import '../branch/sale_claim/presentation/screens/sale_claims_screen.dart';
 import '../branch/sale_exchange/presentation/screens/sale_exchange_invoice_picker_screen.dart';
 import '../branch/sale_invoice/presentation/screens/sale_invoice_screen.dart';
 import '../branch/sale_return/presentation/screens/sale_return_screen.dart';
+import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
 import '../superadmin/report/presentation/screens/pair_incentive_report_screen.dart';
 import '../superadmin/report/presentation/screens/sale_summary_report_screen.dart';
 
@@ -206,6 +207,11 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       group: 'Attendance',
     ),
     SidebarItem(
+      icon: AppIcons.flagOutlined,
+      label: 'My Target',
+      group: 'Target',
+    ),
+    SidebarItem(
       icon: AppIcons.currencyRupeeOutlined,
       label: 'Pair Incentive',
       shortcut: 'Shift+N',
@@ -271,6 +277,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     BranchGraphReportScreen(report: BranchGraphReport.customers),
     MyAttendanceScreen(),
     StaffAttendanceScreen(),
+    BranchTargetReportScreen(restrictToOwnBranch: true),
     PairIncentiveReportScreen(),
   ];
 

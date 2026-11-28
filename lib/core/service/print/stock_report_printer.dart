@@ -121,7 +121,7 @@ class StockReportPrinter {
           headerStyle: pw.TextStyle(
               font: bold, fontSize: 8, color: PdfColors.white),
           headerDecoration:
-              const pw.BoxDecoration(color: PdfColor.fromInt(0xFF1565C0)),
+              const pw.BoxDecoration(color: PdfColor.fromInt(0xFF061A3D)),
           cellStyle: const pw.TextStyle(fontSize: 8),
           cellPadding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
           oddRowDecoration:

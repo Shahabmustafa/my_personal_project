@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/model/head_office_model.dart';
 
@@ -35,7 +36,7 @@ class HeadOfficeCard extends StatelessWidget {
                 color: const Color(0xFFEAEFFD),
                 borderRadius: BorderRadius.circular(10)),
             child: const AppIcon(AppIcons.businessOutlined,
-                color: Color(0xFF3E63DD), size: 22),
+                color: AppColors.lightPrimary, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -70,7 +71,7 @@ class HeadOfficeCard extends StatelessWidget {
               children: [
                 _ActionBtn(
                     icon: AppIcons.editOutlined,
-                    color: const Color(0xFF3E63DD),
+                    color: AppColors.lightPrimary,
                     onTap: onEdit),
               ],
             ),

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,10 +31,30 @@ class _AdminDashboardChartsState extends ConsumerState<AdminDashboardCharts> {
     _branchId = widget.fixedBranchId;
   }
   int _days = 7; // 7 = Weekly, 30 = Monthly
+  DateTimeRange? _range; // Start/End Date; null = Weekly/Monthly
+
+  /// Abhi jo period dikh raha hai (date fields mein yahi dikhta hai).
+  DateTimeRange get _shownRange {
+    if (_range != null) return _range!;
+    final today = DateUtils.dateOnly(DateTime.now());
+    return DateTimeRange(
+      start: DateTime(today.year, today.month, today.day - (_days - 1)),
+      end: today,
+    );
+  }
+
+  Future<void> _pickDate({required bool isStart}) async {
+    final picked = await pickDashboardRange(
+      context,
+      current: _shownRange,
+      isStart: isStart,
+    );
+    if (picked != null && mounted) setState(() => _range = picked);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final q = (_branchId, _days);
+    final q = (_branchId, _days, _range);
     final async = ref.watch(adminChartsProvider(q));
     // Branch dropdown ke options ek baar mil jayen to unhein hi dikhate rehte
     // hain (filter lagne par bhi list saari branches ki rehti hai).
@@ -48,7 +69,14 @@ class _AdminDashboardChartsState extends ConsumerState<AdminDashboardCharts> {
           branchId: _branchId,
           days: _days,
           onBranch: (v) => setState(() => _branchId = v),
-          onDays: (v) => setState(() => _days = v),
+          range: _shownRange,
+          isCustomRange: _range != null,
+          onDays: (v) => setState(() {
+            _days = v;
+            _range = null;
+          }),
+          onPickStart: () => _pickDate(isStart: true),
+          onPickEnd: () => _pickDate(isStart: false),
           onRefresh: () => ref.invalidate(adminChartsProvider(q)),
         ),
         const SizedBox(height: 16),
@@ -68,7 +96,7 @@ class _AdminDashboardChartsState extends ConsumerState<AdminDashboardCharts> {
           ),
           data: (d) => _Body(
             data: d,
-            days: _days,
+            range: _range,
             branchId: _branchId,
             showBranchWise: widget.fixedBranchId == null,
             showProfit: widget.fixedBranchId == null,
@@ -87,6 +115,10 @@ class _Filters extends StatelessWidget {
   final int days;
   final ValueChanged<String?> onBranch;
   final ValueChanged<int> onDays;
+  final DateTimeRange range;
+  final bool isCustomRange;
+  final VoidCallback onPickStart;
+  final VoidCallback onPickEnd;
   final VoidCallback onRefresh;
 
   const _Filters({
@@ -96,6 +128,10 @@ class _Filters extends StatelessWidget {
     required this.days,
     required this.onBranch,
     required this.onDays,
+    required this.range,
+    required this.isCustomRange,
+    required this.onPickStart,
+    required this.onPickEnd,
     required this.onRefresh,
   });
 
@@ -207,11 +243,27 @@ class _Filters extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Pill('Weekly', days == 7, () => onDays(7)),
-                _Pill('Monthly', days == 30, () => onDays(30)),
+                _Pill('Weekly', !isCustomRange && days == 7, () => onDays(7)),
+                _Pill(
+                  'Monthly',
+                  !isCustomRange && days == 30,
+                  () => onDays(30),
+                ),
               ],
             ),
           ),
+          ),
+          DashboardDateField(
+            label: 'Start Date',
+            value: range.start,
+            highlighted: isCustomRange,
+            onTap: onPickStart,
+          ),
+          DashboardDateField(
+            label: 'End Date',
+            value: range.end,
+            highlighted: isCustomRange,
+            onTap: onPickEnd,
           ),
           Tooltip(
             message: 'Refresh',
@@ -230,6 +282,117 @@ class _Filters extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+String dashboardDate(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}/'
+    '${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+const _maxRangeDays = 366;
+
+/// Start ya End date chunne ka calendar. Nayi range deta hai; cancel par null.
+Future<DateTimeRange?> pickDashboardRange(
+  BuildContext context, {
+  required DateTimeRange current,
+  required bool isStart,
+}) async {
+  final today = DateUtils.dateOnly(DateTime.now());
+  final picked = await showDatePicker(
+    context: context,
+    helpText: isStart ? 'Start Date' : 'End Date',
+    initialDate: isStart ? current.start : current.end,
+    firstDate: DateTime(2020),
+    lastDate: today,
+  );
+  if (picked == null) return null;
+  var start = isStart ? picked : current.start;
+  var end = isStart ? current.end : picked;
+  // Ulti range na bane — dusri date chuni hui date par aa jati hai.
+  if (start.isAfter(end)) {
+    if (isStart) {
+      end = start;
+    } else {
+      start = end;
+    }
+  }
+  // Zyada se zyada ek saal; jo date abhi chuni wo waisi hi rehti hai.
+  if (DateUtils.addDaysToDate(start, _maxRangeDays - 1).isBefore(end)) {
+    if (isStart) {
+      end = DateUtils.addDaysToDate(start, _maxRangeDays - 1);
+    } else {
+      start = DateUtils.addDaysToDate(end, -(_maxRangeDays - 1));
+    }
+  }
+  return DateTimeRange(start: start, end: end);
+}
+
+/// Dashboard ka "Start Date" / "End Date" button.
+class DashboardDateField extends StatelessWidget {
+  final String label;
+  final DateTime value;
+  final bool highlighted;
+  final VoidCallback onTap;
+
+  const DashboardDateField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.highlighted,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: highlighted ? _Filters._primary : _Filters._border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.calendar_today_rounded,
+              size: 16,
+              color: _Filters._primary,
+            ),
+            const SizedBox(width: 8),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    height: 1.2,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+                Text(
+                  dashboardDate(value),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1A1D23),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -277,7 +440,7 @@ class _Pill extends StatelessWidget {
 
 class _Body extends StatelessWidget {
   final AdminCharts data;
-  final int days;
+  final DateTimeRange? range;
   final String? branchId;
   final bool showBranchWise;
   final bool showProfit;
@@ -287,7 +450,7 @@ class _Body extends StatelessWidget {
     required this.showBranchWise,
     required this.showProfit,
     required this.data,
-    required this.days,
+    required this.range,
     required this.branchId,
     required this.onPickBranch,
   });
@@ -298,11 +461,17 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data.daily;
-    final monthly = days > 7;
+    // Custom range mein tareekh (din/mahina); warna weekday ya din.
     final labels = [
-      for (final p in d) monthly ? '${p.day.day}' : _wd[p.day.weekday - 1],
+      for (final p in d)
+        range != null
+            ? '${p.day.day}/${p.day.month}'
+            : d.length > 7
+            ? '${p.day.day}'
+            : _wd[p.day.weekday - 1],
     ];
-    final every = monthly ? 3 : 1;
+    // Screen par taqreeban 10 labels, taake ek doosre par na charhein.
+    final every = d.length <= 7 ? 1 : (d.length / 10).ceil();
     List<double> col(double Function(DailyPoint) f) => [for (final p in d) f(p)];
 
     final net = data.sum((p) => p.netSale);
@@ -312,7 +481,9 @@ class _Body extends StatelessWidget {
     final margin = [
       for (final p in d) p.netSale <= 0 ? 0.0 : p.profit / p.netSale * 100,
     ];
-    final periodLabel = monthly ? 'Pichle 30 din' : 'Pichle 7 din';
+    final periodLabel = range != null
+        ? '${dashboardDate(range!.start)} - ${dashboardDate(range!.end)}'
+        : 'Pichle ${d.length} din';
 
     final cards = <Widget>[
       if (showBranchWise)
@@ -373,7 +544,7 @@ class _Body extends StatelessWidget {
         child: DashBarChart(
           labels: labels,
           values: col((p) => p.pairs),
-          top: const Color(0xFF3E63DD),
+          top: AppColors.lightPrimary,
           bottom: const Color(0xFF9DB4F5),
           labelEvery: every,
         ),
@@ -438,6 +609,8 @@ class _Body extends StatelessWidget {
           ],
         ),
       ),
+      // Brand branch screens par nahi dikhaya jata — sirf head office.
+      if (showBranchWise)
       DashCard(
         title: 'Brand Wise Sale',
         child: DashHBars(
@@ -617,7 +790,7 @@ class _Body extends StatelessWidget {
                 kpi('Net Sale', 'Rs ${fullNum(net)}', const Color(0xFF2E7D32)),
                 if (showProfit)
                   kpi('Profit', 'Rs ${fullNum(profit)}', const Color(0xFF1E88E5)),
-                kpi('Pairs Sold', fullNum(pairs), const Color(0xFF3E63DD)),
+                kpi('Pairs Sold', fullNum(pairs), AppColors.lightPrimary),
                 kpi('Invoices', fullNum(invoices), const Color(0xFFE08A00)),
               ],
             );

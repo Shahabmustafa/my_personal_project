@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -353,7 +354,7 @@ class _BranchGraphReportScreenState
 (List<_Kpi>, List<_Section>) _build(
     BranchGraphReport r, Map<String, ReportPageState> st) {
   const hash = '#';
-  const green = Color(0xFF2E7D32), blue = Color(0xFF3E63DD);
+  const green = Color(0xFF2E7D32), blue = AppColors.lightPrimary;
   const amber = Color(0xFFE08A00), pink = Color(0xFFC2185B);
   const red = Color(0xFFC62828), teal = Color(0xFF00897B);
 

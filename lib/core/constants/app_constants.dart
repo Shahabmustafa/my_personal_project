@@ -1,9 +1,25 @@
+import 'package:flutter/foundation.dart';
+
 class AppConstants {
   AppConstants._();
 
-  // Supabase credentials - replace with your project values
-  static const String supabaseUrl = 'https://jjqhglmaxlcrusmmxwgi.supabase.co';
-  static const String supabaseAnonKey = 'sb_publishable_cS8IX_ntAcRH7YJErWi9YQ_fw8LzqXr';
+  // Supabase projects:
+  //   flutter run (debug)      → Testing (development)
+  //   flutter build (release)  → Safi Shoe (production)
+  // `--dart-define=APP_ENV=prod` ya `APP_ENV=dev` se kisi bhi mode mein
+  // project badla ja sakta hai.
+  static const String _env = String.fromEnvironment(
+    'APP_ENV',
+    defaultValue: kReleaseMode ? 'prod' : 'dev',
+  );
+  static const bool isProduction = _env == 'prod';
+
+  static const String supabaseUrl = isProduction
+      ? 'https://wzxungnehmsawaqfdker.supabase.co'
+      : 'https://jjqhglmaxlcrusmmxwgi.supabase.co';
+  static const String supabaseAnonKey = isProduction
+      ? 'sb_publishable_VUpSb221MLYwTilAi8TODQ_BlJBXpKe'
+      : 'sb_publishable_cS8IX_ntAcRH7YJErWi9YQ_fw8LzqXr';
 
   // SharedPreferences keys
   static const String keyUserId = 'user_id';

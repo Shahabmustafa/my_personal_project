@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -64,7 +65,7 @@ class _BarcodeStickerScreenState extends State<BarcodeStickerScreen> {
   void _update(StickerField field, StickerElement element) => setState(() =>
       _design = _design!.withElement(field, _design!.clamp(element)));
 
-  static const _blue = Color(0xFF3E63DD);
+  static const _blue = AppColors.lightPrimary;
   static const _ink = Color(0xFF1F2333);
   static const _muted = Color(0xFF8A8FA3);
   static const _line = Color(0xFFE6E8F0);

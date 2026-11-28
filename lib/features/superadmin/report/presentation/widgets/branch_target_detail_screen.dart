@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../branch_target/data/branch_target_datasource.dart';
@@ -160,7 +161,7 @@ class _BranchTargetDetailScreenState
                 _card(
                   'Total Target',
                   _amt(totalTarget),
-                  const Color(0xFF3E63DD),
+                  AppColors.lightPrimary,
                 ),
                 _card(
                   'Total Sale (till today)',

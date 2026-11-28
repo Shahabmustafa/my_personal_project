@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/employee_salary_report_row.dart';
@@ -20,7 +21,7 @@ class EmployeeSalaryDetailScreen extends ConsumerWidget {
   const EmployeeSalaryDetailScreen(
       {super.key, required this.row, required this.onBack});
 
-  static const _accent = Color(0xFF3E63DD);
+  static const _accent = AppColors.lightPrimary;
   static const _green = Color(0xFF22A06B);
   static const _orange = Color(0xFFE56A00);
   static const _grey = Color(0xFF8A8FA3);
@@ -190,14 +191,14 @@ class _LiveBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFF3E63DD).withValues(alpha: 0.1),
+        color: AppColors.lightPrimary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Text('In progress',
           style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF3E63DD))),
+              color: AppColors.lightPrimary)),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,7 +127,7 @@ class _HeadOfficeCashCounterScreenState
                                   label: 'Net Amount',
                                   amount: state.totalNetAmount,
                                   icon: AppIcons.monetizationOnOutlined,
-                                  color: const Color(0xFF3E63DD))),
+                                  color: AppColors.lightPrimary)),
                         ]),
                       ],
                     )
@@ -157,7 +158,7 @@ class _HeadOfficeCashCounterScreenState
                               label: 'Net Amount',
                               amount: state.totalNetAmount,
                               icon: AppIcons.monetizationOnOutlined,
-                              color: const Color(0xFF3E63DD))),
+                              color: AppColors.lightPrimary)),
                     ]),
             ),
 
@@ -192,7 +193,7 @@ class _HeadOfficeCashCounterScreenState
         ReportDetailOverlay(
           title: 'Head Office Cash Counter',
           subtitle: _fmtDate(_selected!.counterDate),
-          accent: const Color(0xFF3E63DD),
+          accent: AppColors.lightPrimary,
           onClose: () => setState(() => _selected = null),
           child: CashCounterBarChart(bars: [
             CashCounterBar('Purchase', 'Total Purchase', _selected!.totalPurchase,
@@ -206,7 +207,7 @@ class _HeadOfficeCashCounterScreenState
             CashCounterBar('Branch Pay', 'Branch Payments',
                 _selected!.branchPayments, const Color(0xFF0E9AA7)),
             CashCounterBar('Net', 'Net Amount', _selected!.netAmount,
-                const Color(0xFF3E63DD)),
+                AppColors.lightPrimary),
           ]),
         ),
       ]),
@@ -307,7 +308,7 @@ class _DesktopTable extends StatelessWidget {
             children: [
               Container(
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
+                  color: AppColors.lightPrimary,
                   border:
                       Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
@@ -354,7 +355,7 @@ class _DesktopTable extends StatelessWidget {
                                 style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF3E63DD)),
+                                    color: AppColors.lightPrimary),
                               ),
                             ),
                           ])),
@@ -430,7 +431,7 @@ class _DesktopTable extends StatelessWidget {
                             style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
-                                color: Color(0xFF3E63DD)),
+                                color: AppColors.lightPrimary),
                           )),
                         ),
                       ]),
@@ -487,7 +488,7 @@ class _MobileList extends StatelessWidget {
                   style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Color(0xFF3E63DD)),
+                      color: AppColors.lightPrimary),
                 ),
               ),
               const SizedBox(height: 14),
@@ -540,7 +541,7 @@ class _MobileList extends StatelessWidget {
                 icon: AppIcons.monetizationOnOutlined,
                 label: 'Net Amount',
                 value: 'Rs. ${_fmtAmt(r.netAmount)}',
-                valueColor: const Color(0xFF3E63DD),
+                valueColor: AppColors.lightPrimary,
               ),
             ],
           ),
@@ -608,7 +609,7 @@ class _TH extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF8A8FA3),
+                color: Colors.white,
                 letterSpacing: 0.3)),
       ),
     );
@@ -673,5 +674,5 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
           borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
     );

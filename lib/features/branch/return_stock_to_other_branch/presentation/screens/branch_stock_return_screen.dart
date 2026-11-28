@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:dropdown_search/dropdown_search.dart';
@@ -21,7 +22,7 @@ import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
 
-const _primary = Color(0xFF1565C0);
+const _primary = AppColors.lightPrimary;
 
 String _fmtAmt(double v) =>
     v == v.truncate() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
@@ -477,7 +478,7 @@ class _ReturnTable extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                color: const Color(0xFFF7F8FC),
+                color: AppColors.lightPrimary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 14,
@@ -492,7 +493,7 @@ class _ReturnTable extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF5A5F73),
+                            color: Colors.white,
                             letterSpacing: 0.3,
                           ),
                         ),

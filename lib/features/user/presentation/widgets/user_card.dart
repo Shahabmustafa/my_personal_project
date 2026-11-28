@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../../auth/data/model/user_model.dart';
 
@@ -44,7 +45,7 @@ class UserCard extends StatelessWidget {
                 backgroundColor: const Color(0xFFEAEFFD),
                 child: Text(
                   user.username.isNotEmpty ? user.username[0].toUpperCase() : '?',
-                  style: const TextStyle(color: Color(0xFF3E63DD), fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: AppColors.lightPrimary, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: 12),
@@ -89,7 +90,7 @@ class UserCard extends StatelessWidget {
                 _OutlineBtn(
                   icon: AppIcons.link,
                   label: 'Assign',
-                  color: const Color(0xFF3E63DD),
+                  color: AppColors.lightPrimary,
                   onTap: onAssign,
                 ),
                 const SizedBox(width: 8),
@@ -140,7 +141,7 @@ InputDecoration _inputDecor(String label) => InputDecoration(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF3E63DD))),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.lightPrimary)),
     );
 
 class _StatusBadge extends StatelessWidget {
@@ -172,7 +173,7 @@ class _RoleBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: const Color(0xFFEAEFFD), borderRadius: BorderRadius.circular(20)),
-      child: Text(_displayRole(role), style: const TextStyle(color: Color(0xFF3E63DD), fontSize: 11, fontWeight: FontWeight.w600)),
+      child: Text(_displayRole(role), style: const TextStyle(color: AppColors.lightPrimary, fontSize: 11, fontWeight: FontWeight.w600)),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
@@ -144,7 +145,7 @@ class _BranchWarehouseReturnProductSelectorState
   @override
   Widget build(BuildContext context) {
     final stockAsync = ref.watch(branchStockCacheProvider);
-    const primary = Color(0xFF1565C0);
+    const primary = AppColors.lightPrimary;
 
     return stockAsync.when(
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.

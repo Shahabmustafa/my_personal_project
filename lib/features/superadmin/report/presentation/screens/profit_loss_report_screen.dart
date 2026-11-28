@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
@@ -13,7 +14,7 @@ const _ink = Color(0xFF1A1D23);
 const _muted = Color(0xFF8A8FA3);
 const _green = Color(0xFF22A06B);
 const _red = Color(0xFFE5484D);
-const _blue = Color(0xFF3E63DD);
+const _blue = AppColors.lightPrimary;
 const _mo = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../superadmin/employee_salary/data/models/employee_salary_model.dart';
@@ -11,7 +12,18 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
-const _primary = Color(0xFF3E63DD);
+const _primary = AppColors.lightPrimary;
+
+/// Widths screen ki nahi, sidebar ke baad bachi jagah ki hain.
+const _cardsBelow = 700.0; // is se tang: table ki jagah cards
+const _tableMinWidth = 920.0; // table is se tang nahi hoti (side scroll)
+const _panelWidth = 380.0;
+// Itni jagah ho tab hi detail panel table ke saath, warna us ke upar.
+const _sideBySideFrom = _tableMinWidth + _panelWidth + 48;
+
+// Table columns — header aur rows dono yahi flex use karte hain.
+const _fName = 30, _fRole = 22, _fSalary = 21, _fPct = 14;
+const _fCommission = 22, _fSale = 23, _fNet = 23;
 
 /// Dedicated, read-only employee list for a branch — sourced entirely from
 /// `employee_salary` (name/role via its join, plus salary/commission/sale/
@@ -122,10 +134,44 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
     }
   }
 
+  /// Chune hue employee ki detail ka card (close button ke saath).
+  Widget _panel(EmployeeSalaryModel sel) => Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE7E9F0)),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x1A1B1F3B),
+                blurRadius: 20,
+                offset: Offset(-4, 0)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(children: [
+            SingleChildScrollView(
+                child: _EmployeeDetailPanel(
+                    key: ValueKey('${sel.userId}${_range.start}${_range.end}'),
+                    employee: sel,
+                    from: _range.start,
+                    to: _range.end)),
+            Positioned(
+              top: 6,
+              right: 6,
+              child: IconButton(
+                tooltip: 'Close',
+                icon: const Icon(Icons.close, size: 20),
+                onPressed: () => setState(() => _selected = null),
+              ),
+            ),
+          ]),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final salariesAsync = ref.watch(employeeSalariesForBranchProvider);
-    final isMobile = MediaQuery.of(context).size.width < 768;
     final totalsAsync = _isThisMonth
         ? null
         : ref.watch(employeeRangeTotalsProvider((
@@ -144,7 +190,8 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
             padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
             child: Row(
               children: [
-                Column(
+                Expanded(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('Employees',
@@ -153,8 +200,8 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                         '${salariesAsync.value?.length ?? 0} employee${(salariesAsync.value?.length ?? 0) == 1 ? '' : 's'} in this branch · $_rangeLabel',
                         style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
                   ],
-                ),
-                const Spacer(),
+                )),
+                const SizedBox(width: 12),
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
                   child: Badge(
@@ -240,51 +287,53 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                 }).toList();
 
                 if (filtered.isEmpty) return const _EmptyView();
-                if (isMobile) {
-                  return _MobileList(entries: filtered, onTap: _select);
-                }
-                final sel = _selected;
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _DesktopTable(
-                          entries: filtered,
-                          selectedUserId: sel?.userId,
-                          onTap: _select),
-                    ),
-                    if (sel != null)
-                      Container(
-                        width: 380,
-                        margin: const EdgeInsets.fromLTRB(0, 0, 24, 24),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE7E9F0)),
+                return LayoutBuilder(builder: (context, box) {
+                  if (box.maxWidth < _cardsBelow) {
+                    return _MobileList(entries: filtered, onTap: _select);
+                  }
+                  final sel = _selected;
+                  final table = _DesktopTable(
+                      entries: filtered,
+                      selectedUserId: sel?.userId,
+                      onTap: _select);
+                  if (sel == null) return table;
+                  if (box.maxWidth >= _sideBySideFrom) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: table),
+                        Container(
+                          width: _panelWidth,
+                          margin: const EdgeInsets.fromLTRB(0, 0, 24, 24),
+                          child: _panel(sel),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Stack(children: [
-                            SingleChildScrollView(
-                                child: _EmployeeDetailPanel(
-                                    key: ValueKey('${sel.userId}${_range.start}${_range.end}'),
-                                    employee: sel,
-                                    from: _range.start,
-                                    to: _range.end)),
-                            Positioned(
-                              top: 6,
-                              right: 6,
-                              child: IconButton(
-                                tooltip: 'Close',
-                                icon: const Icon(Icons.close, size: 20),
-                                onPressed: () => setState(() => _selected = null),
-                              ),
-                            ),
-                          ]),
+                      ],
+                    );
+                  }
+                  // Jagah kam: table apni width par rehti hai, panel upar.
+                  return Stack(children: [
+                    Positioned.fill(child: table),
+                    Positioned.fill(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selected = null),
+                        child: Container(
+                          margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                          decoration: BoxDecoration(
+                            color: const Color(0x33101223),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
-                  ],
-                );
+                    ),
+                    Positioned(
+                      top: 0,
+                      bottom: 24,
+                      right: 24,
+                      width: _panelWidth,
+                      child: _panel(sel),
+                    ),
+                  ]);
+                });
               },
             ),
           ),
@@ -296,12 +345,25 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
 
 // ── Desktop Table ─────────────────────────────────────────────────────────
 
-class _DesktopTable extends StatelessWidget {
+class _DesktopTable extends StatefulWidget {
   final List<EmployeeSalaryModel> entries;
   final String? selectedUserId;
   final void Function(EmployeeSalaryModel) onTap;
   const _DesktopTable(
       {required this.entries, required this.onTap, this.selectedUserId});
+
+  @override
+  State<_DesktopTable> createState() => _DesktopTableState();
+}
+
+class _DesktopTableState extends State<_DesktopTable> {
+  final _hScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _hScroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -315,122 +377,125 @@ class _DesktopTable extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Column(
-            children: [
-              Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
-                  border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final overflows = box.maxWidth < _tableMinWidth;
+              return Scrollbar(
+                controller: _hScroll,
+                thumbVisibility: overflows,
+                child: SingleChildScrollView(
+                  controller: _hScroll,
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: overflows ? _tableMinWidth : box.maxWidth,
+                    height: box.maxHeight,
+                    child: _table(),
+                  ),
                 ),
-                child: const Row(children: [
-                  _TH('Name', flex: 3),
-                  _TH('Role', flex: 2),
-                  _TH('Salary', flex: 2, alignEnd: true),
-                  _TH('Comm %', flex: 1, alignEnd: true),
-                  _TH('Commission', flex: 2, alignEnd: true),
-                  _TH('Sale', flex: 2, alignEnd: true),
-                  _TH('Net Salary', flex: 2, alignEnd: true),
-                ]),
-              ),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: entries.length,
-                  separatorBuilder: (_, __) =>
-                      const Divider(height: 1, color: Color(0xFFE7E9F0)),
-                  itemBuilder: (_, i) {
-                    final e = entries[i];
-                    return InkWell(
-                      onTap: () => onTap(e),
-                      child: Container(
-                      color: e.userId == selectedUserId
-                          ? const Color(0xFFEAEFFD)
-                          : i.isEven ? Colors.white : const Color(0xFFFAFAFC),
-                      child: Row(children: [
-                        Expanded(
-                          flex: 3,
-                          child: _TD(
-                            child: Row(children: [
-                              CircleAvatar(
-                                radius: 14,
-                                backgroundColor: const Color(0xFFEAEFFD),
-                                child: Text(
-                                  e.userName.isNotEmpty ? e.userName[0].toUpperCase() : '?',
-                                  style: const TextStyle(
-                                      color: _primary, fontWeight: FontWeight.bold, fontSize: 11),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(e.userName,
-                                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
-                                    overflow: TextOverflow.ellipsis),
-                              ),
-                            ]),
-                          ),
-                        ),
-                        Expanded(flex: 2, child: _TD(child: _RoleBadge(role: _roleLabel(e.userRole)))),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Text('Rs. ${_fmtAmt(e.salary)}',
-                                  style: const TextStyle(fontSize: 13)),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: _TD(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Text('${_fmtAmt(e.commissionPercent)}%',
-                                  style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Text('Rs. ${_fmtAmt(e.commissionAmount)}',
-                                  style: const TextStyle(fontSize: 13)),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Text('Rs. ${_fmtAmt(e.netSale)}',
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Text('Rs. ${_fmtAmt(e.netSalary)}',
-                                  style: const TextStyle(
-                                      fontSize: 13, fontWeight: FontWeight.w700, color: _primary)),
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ));
-                  },
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  Widget _table() {
+    return Column(
+      children: [
+        Container(
+          color: AppColors.lightPrimary,
+          child: const Row(children: [
+            _TH('Name', flex: _fName),
+            _TH('Role', flex: _fRole),
+            _TH('Salary', flex: _fSalary, alignEnd: true),
+            _TH('Comm %', flex: _fPct, alignEnd: true),
+            _TH('Commission', flex: _fCommission, alignEnd: true),
+            _TH('Sale', flex: _fSale, alignEnd: true),
+            _TH('Net Salary', flex: _fNet, alignEnd: true),
+          ]),
+        ),
+        Expanded(
+          child: ListView.separated(
+            itemCount: widget.entries.length,
+            separatorBuilder: (_, __) =>
+                const Divider(height: 1, color: Color(0xFFE7E9F0)),
+            itemBuilder: (_, i) {
+              final e = widget.entries[i];
+              return Material(
+                color: e.userId == widget.selectedUserId
+                    ? const Color(0xFFEAEFFD)
+                    : i.isEven
+                        ? Colors.white
+                        : const Color(0xFFFAFAFC),
+                child: InkWell(
+                  onTap: () => widget.onTap(e),
+                  child: Row(children: [
+                    Expanded(
+                      flex: _fName,
+                      child: _TD(
+                        child: Row(children: [
+                          CircleAvatar(
+                            radius: 15,
+                            backgroundColor: const Color(0xFFE6E9F2),
+                            child: Text(
+                              e.userName.isNotEmpty
+                                  ? e.userName[0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(
+                                  color: _primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(e.userName,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600, fontSize: 13),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                          ),
+                        ]),
+                      ),
+                    ),
+                    Expanded(
+                        flex: _fRole,
+                        child: _TD(
+                            child: _RoleBadge(role: _roleLabel(e.userRole)))),
+                    _amount(_fSalary, _rs(e.salary)),
+                    _amount(_fPct, '${_fmtAmt(e.commissionPercent)}%',
+                        color: const Color(0xFF8A8FA3)),
+                    _amount(_fCommission, _rs(e.commissionAmount)),
+                    _amount(_fSale, _rs(e.netSale), weight: FontWeight.w600),
+                    _amount(_fNet, _rs(e.netSalary),
+                        weight: FontWeight.w700, color: _primary),
+                  ]),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Raqam hamesha ek line mein — jagah kam ho to font chhota ho jata hai.
+  Widget _amount(int flex, String text,
+          {FontWeight weight = FontWeight.w400, Color? color}) =>
+      Expanded(
+        flex: flex,
+        child: _TD(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(text,
+                maxLines: 1,
+                style: TextStyle(
+                    fontSize: 13, fontWeight: weight, color: color)),
+          ),
+        ),
+      );
 }
 
 // ── Mobile List ───────────────────────────────────────────────────────────
@@ -481,25 +546,24 @@ class _MobileList extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Text('Rs. ${_fmtAmt(e.salary)}',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  _statColumn('Salary', _rs(e.salary), const Color(0xFF2D2D3A)),
                 ],
               ),
               const SizedBox(height: 12),
               const Divider(height: 1, color: Color(0xFFE7E9F0)),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 24,
+                runSpacing: 10,
                 children: [
                   _statColumn(
                       'Commission (${_fmtAmt(e.commissionPercent)}%)',
-                      'Rs. ${_fmtAmt(e.commissionAmount)}',
+                      _rs(e.commissionAmount),
                       const Color(0xFF2D2D3A)),
-                  const SizedBox(width: 20),
-                  _statColumn('Sale', 'Rs. ${_fmtAmt(e.netSale)}', const Color(0xFF2D2D3A)),
+                  _statColumn('Sale', _rs(e.netSale), const Color(0xFF2D2D3A)),
+                  _statColumn('Net Salary', _rs(e.netSalary), _primary),
                 ],
               ),
-              const SizedBox(height: 10),
-              _statColumn('Net Salary', 'Rs. ${_fmtAmt(e.netSalary)}', _primary),
             ],
           ),
         ));
@@ -529,13 +593,15 @@ class _TH extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         flex: flex,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           child: Text(text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               textAlign: alignEnd ? TextAlign.right : TextAlign.left,
               style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF8A8FA3),
+                  color: Colors.white,
                   letterSpacing: 0.3)),
         ),
       );
@@ -547,7 +613,7 @@ class _TD extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child);
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14), child: child);
 }
 
 class _RoleBadge extends StatelessWidget {
@@ -567,6 +633,7 @@ class _RoleBadge extends StatelessWidget {
         decoration: BoxDecoration(color: const Color(0xFFEAEFFD), borderRadius: BorderRadius.circular(20)),
         child: Text(role,
             textAlign: TextAlign.center,
+            maxLines: 1,
             style: const TextStyle(color: _primary, fontSize: 11, fontWeight: FontWeight.w600),
             overflow: TextOverflow.ellipsis),
       ),
@@ -615,10 +682,16 @@ String _roleLabel(String role) {
   return map[role] ?? (role.isEmpty ? '—' : role);
 }
 
+/// 1275875 → "1,275,875" (paise hon to do decimal).
 String _fmtAmt(double v) {
-  if (v == v.truncate()) return v.toStringAsFixed(0);
-  return v.toStringAsFixed(2);
+  final text = v.abs().toStringAsFixed(v == v.truncate() ? 0 : 2);
+  final parts = text.split('.');
+  final whole = parts.first.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+$)'), (_) => ',');
+  return '${v < 0 ? '-' : ''}$whole${parts.length > 1 ? '.${parts[1]}' : ''}';
 }
+
+String _rs(double v) => 'Rs. ${_fmtAmt(v)}';
 
 InputDecoration _searchDecor(String hint) => InputDecoration(
       hintText: hint,

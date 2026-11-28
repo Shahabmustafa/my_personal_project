@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/model/user_model.dart';
@@ -96,7 +97,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                     icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
                     label: const Text('Add User'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3E63DD),
+                      backgroundColor: AppColors.lightPrimary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -192,7 +193,7 @@ class _DesktopTable extends StatelessWidget {
               // Header row
               Container(
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF7F8FC),
+                  color: AppColors.lightPrimary,
                   border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
                 child: Row(children: [
@@ -227,7 +228,7 @@ class _DesktopTable extends StatelessWidget {
                               backgroundColor: const Color(0xFFEAEFFD),
                               child: Text(
                                 u.username.isNotEmpty ? u.username[0].toUpperCase() : '?',
-                                style: const TextStyle(color: Color(0xFF3E63DD), fontWeight: FontWeight.bold, fontSize: 11),
+                                style: const TextStyle(color: AppColors.lightPrimary, fontWeight: FontWeight.bold, fontSize: 11),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -261,7 +262,7 @@ class _DesktopTable extends StatelessWidget {
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
                                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFF3E63DD))),
+                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.lightPrimary)),
                               ),
                               items: roles.map((r) => DropdownMenuItem(
                                 value: r,
@@ -297,7 +298,7 @@ class _DesktopTable extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '${u.branchIds.length}',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF3E63DD)),
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.lightPrimary),
                                 ),
                               ),
                             ),
@@ -317,7 +318,7 @@ class _DesktopTable extends StatelessWidget {
                               const SizedBox(width: 8),
                               _IconBtn(
                                 icon: AppIcons.link,
-                                color: const Color(0xFF3E63DD),
+                                color: AppColors.lightPrimary,
                                 tooltip: 'Assign',
                                 onTap: () => onAssign(u),
                               ),
@@ -417,7 +418,7 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
 
     final items = branches.where((b) => ids.contains(b.id)).toList();
 
-    final accentColor = isBranch ? const Color(0xFF3E63DD) : const Color(0xFF2E7D32);
+    final accentColor = isBranch ? AppColors.lightPrimary : const Color(0xFF2E7D32);
     final bgColor = isBranch ? const Color(0xFFEAEFFD) : const Color(0xFFF0FAF0);
 
     return AlertDialog(
@@ -522,7 +523,7 @@ class _TH extends StatelessWidget {
         child: Text(text,
             textAlign: center ? TextAlign.center : TextAlign.start,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600,
-                color: Color(0xFF8A8FA3), letterSpacing: 0.3)),
+                color: Colors.white, letterSpacing: 0.3)),
       ),
     );
   }
@@ -599,7 +600,7 @@ class _RoleBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: const Color(0xFFEAEFFD), borderRadius: BorderRadius.circular(20)),
       child: Text(_roleLabel(role),
-          style: const TextStyle(color: Color(0xFF3E63DD), fontSize: 11, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: AppColors.lightPrimary, fontSize: 11, fontWeight: FontWeight.w600),
           overflow: TextOverflow.ellipsis),
     );
   }
@@ -649,5 +650,5 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
   contentPadding: const EdgeInsets.symmetric(vertical: 12),
   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF3E63DD), width: 1.5)),
+  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
 );

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/model/user_model.dart';
@@ -73,7 +74,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                         title: Text(b.branchName, style: const TextStyle(fontSize: 13)),
                         subtitle: Text(b.city, style: const TextStyle(fontSize: 11)),
                         value: _selectedBranches.contains(b.id),
-                        activeColor: const Color(0xFF3E63DD),
+                        activeColor: AppColors.lightPrimary,
                         onChanged: (v) => setState(() {
                           if (v != true) {
                             _selectedBranches.remove(b.id);
@@ -111,7 +112,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                         subtitle: Text(h.city,
                             style: const TextStyle(fontSize: 11)),
                         value: _selectedHeadOffices.contains(h.id),
-                        activeColor: const Color(0xFF3E63DD),
+                        activeColor: AppColors.lightPrimary,
                         onChanged: (v) => setState(() {
                           if (v == true) {
                             _selectedHeadOffices.add(h.id);
@@ -129,7 +130,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3E63DD),
+            backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),

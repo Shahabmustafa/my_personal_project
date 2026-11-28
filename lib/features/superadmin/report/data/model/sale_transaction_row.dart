@@ -9,7 +9,15 @@ class SaleTransactionRow {
   final String number;
   final String? branchName;
   final String? customerName;
+  final String? salesmanName;
+  final String? managerName;
   final DateTime createdAt;
+
+  /// [subTotal] - [discount] - [pointsDiscount] = [amount]. Return mein
+  /// [subTotal] aur [discount] manfi (negative) hote hain, [amount] ki tarah.
+  final double subTotal;
+  final double discount;
+  final double pointsDiscount;
 
   /// Sale = +total_amount, Return = -total_amount, Exchange = difference
   /// amount (>0 collected from customer, <0 refunded to customer).
@@ -21,8 +29,13 @@ class SaleTransactionRow {
     required this.number,
     this.branchName,
     this.customerName,
+    this.salesmanName,
+    this.managerName,
     required this.createdAt,
     required this.amount,
+    this.subTotal = 0,
+    this.discount = 0,
+    this.pointsDiscount = 0,
   });
 
   String get typeLabel => switch (type) {

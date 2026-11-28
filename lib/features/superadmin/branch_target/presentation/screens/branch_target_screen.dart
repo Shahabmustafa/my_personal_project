@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -370,7 +371,7 @@ class _BranchTargetScreenState extends ConsumerState<BranchTargetScreen> {
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: weekend ? const Color(0xFFE56A00) : const Color(0xFF3E63DD))),
+                  color: weekend ? const Color(0xFFE56A00) : AppColors.lightPrimary)),
         ),
         const SizedBox(width: 12),
         Expanded(
