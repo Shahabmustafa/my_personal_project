@@ -5,6 +5,7 @@ import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
 import '../../data/pair_incentive/pair_incentive.dart';
 import '../providers/pair_incentive_provider.dart';
+import '../widgets/report_side_panel.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 
@@ -21,7 +22,9 @@ import 'package:safishoe_app/core/widget/error_view.dart';
 /// (superadmin) Accept kare. Admin rate badal sakta hai; branch users sirf
 /// apni branch dekhte hain.
 class PairIncentiveReportScreen extends ConsumerStatefulWidget {
-  const PairIncentiveReportScreen({super.key});
+  /// Set ho to yeh side panel wali detail hai — is employee ke saal se shuru.
+  final PairIncentiveRow? employee;
+  const PairIncentiveReportScreen({super.key, this.employee});
 
   @override
   ConsumerState<PairIncentiveReportScreen> createState() =>
@@ -55,7 +58,7 @@ class _PairIncentiveReportScreenState
   DateTime _anchor = DateTime(DateTime.now().year, DateTime.now().month);
 
   // Drill-down: employee → saal → mahina.
-  PairIncentiveRow? _emp;
+  late final PairIncentiveRow? _emp = widget.employee;
   int? _year;
   DateTime? _month;
 
@@ -72,10 +75,11 @@ class _PairIncentiveReportScreenState
       _month = null;
     } else if (_year != null) {
       _year = null;
-    } else {
-      _emp = null;
     }
   });
+
+  /// Saal wale level se back = panel band.
+  void _onBack() => _year == null ? Navigator.pop(context) : _back();
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +120,7 @@ class _PairIncentiveReportScreenState
           IconButton(
             icon: const AppIcon(AppIcons.chevronLeft, size: 20),
             tooltip: 'Back',
-            onPressed: _back,
+            onPressed: _onBack,
           ),
         Expanded(
           child: Text(
@@ -284,11 +288,11 @@ class _PairIncentiveReportScreenState
     bool isAdmin,
   ) {
     return DataRow(
-      onSelectChanged: (_) => setState(() {
-        _emp = r;
-        _year = null;
-        _month = null;
-      }),
+      onSelectChanged: (_) => showReportSidePanel(
+        context,
+        maxWidth: 1000,
+        builder: (_) => PairIncentiveReportScreen(employee: r),
+      ),
       cells: [
         DataCell(Text('$n', style: const TextStyle(color: _grey))),
         DataCell(

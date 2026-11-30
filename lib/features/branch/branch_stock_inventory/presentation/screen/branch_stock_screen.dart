@@ -4,12 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/pagination/pagination.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
-import '../../data/datasource/branch_stock_datasource.dart' show BranchStockView;
+import '../../data/datasource/branch_stock_datasource.dart'
+    show BranchStockDatasource, BranchStockView;
 import '../../data/model/branch_stock_model.dart';
 import '../povider/branch_stock_provider.dart';
 import 'package:safishoe_app/core/service/print/stock_report_printer.dart';
 import 'package:safishoe_app/core/widget/stock_filter_dropdown.dart';
 import '../../../shared/current_branch_provider.dart';
+import '../../../../superadmin/branch/data/model/branch_model.dart';
+import '../../../../superadmin/branch/presentation/providers/branch_provider.dart';
+import 'package:safishoe_app/core/widget/branch_filter_dropdown.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -23,14 +27,32 @@ import 'package:safishoe_app/core/widget/error_view.dart';
 class BranchStockScreen extends ConsumerStatefulWidget {
   /// Poora stock (default), sirf Buy 1 Get 1 stock, ya sirf discount stock.
   final BranchStockView view;
-  const BranchStockScreen({super.key, this.view = BranchStockView.all});
+
+  /// Head office mode: saari branches ka stock, branch dropdown aur column ke
+  /// saath. Sirf [BranchStockView.all] ke liye.
+  final bool allBranches;
+  const BranchStockScreen({
+    super.key,
+    this.view = BranchStockView.all,
+    this.allBranches = false,
+  });
 
   @override
   ConsumerState<BranchStockScreen> createState() => _BranchStockScreenState();
 }
 
 class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
-  late final _provider = branchStockProviderFor(widget.view);
+  late final _provider = widget.allBranches
+      ? allBranchStockProvider
+      : branchStockProviderFor(widget.view);
+
+  String get _title =>
+      widget.allBranches ? 'All Branch Stock' : widget.view.title;
+
+  /// Head office mode mein branch id → naam.
+  Map<String, String> get _branchNames => {
+    for (final b in ref.read(branchProvider).branches) b.id: b.branchName,
+  };
 
   final _searchCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
@@ -39,6 +61,13 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.allBranches) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(branchProvider).branches.isEmpty) {
+          ref.read(branchProvider.notifier).loadAllBranches();
+        }
+      });
+    }
     _scrollCtrl.addListener(() {
       if (!_scrollCtrl.hasClients) return;
       final pos = _scrollCtrl.position;
@@ -58,6 +87,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
   void _refresh() {
     ref.read(_provider.notifier).refresh();
     ref.invalidate(branchStockStatsProvider);
+    ref.invalidate(allBranchStockStatsProvider);
     ref.invalidate(branchViewStatsProvider);
   }
 
@@ -67,9 +97,10 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
   BranchStockModel? _selected;
 
   static String _key(BranchStockModel s) =>
-      '${s.productId}|${s.colorId}|${s.brandId}|${s.categoryId}|${s.typeId}';
+      '${s.branchId}|${s.productId}|${s.colorId}|${s.brandId}|${s.categoryId}|${s.typeId}';
 
   String _subtitle(BranchStockModel s) => [
+    if (widget.allBranches) _branchNames[s.branchId],
     s.colorName,
     s.categoryName,
     s.typeName,
@@ -82,7 +113,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
     key: ValueKey(_key(s)),
     loader: () => ref
         .read(branchStockRepositoryProvider)
-        .fetchVariants(s, branchId: ref.read(currentBranchIdProvider)),
+        .fetchVariants(s, branchId: s.branchId),
     refreshToken: refreshToken,
     sizeOf: (i) => i.sizeName ?? '—',
     barcodeOf: (i) => i.barcode,
@@ -142,7 +173,9 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
       return null;
     }
 
+    final branchNames = _branchNames;
     final labels = <String>[
+      if (branchNames[state.filters['branch_id']] case final v?) 'Branch: $v',
       if (name(options.categories, 'category_id') case final v?) 'Category: $v',
       if (name(options.types, 'type_id') case final v?) 'Type: $v',
       if (name(options.sizes, 'size_id') case final v?) 'Size: $v',
@@ -155,16 +188,19 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
       final rows = await ref
           .read(branchStockRepositoryProvider)
           .fetchAllStock(
-            branchId: ref.read(currentBranchIdProvider),
+            branchId: widget.allBranches
+                ? BranchStockDatasource.allBranchesId
+                : ref.read(currentBranchIdProvider),
             search: state.search,
             filters: state.filters,
             view: widget.view,
           );
       await StockReportPrinter.print(
-        title: widget.view.title,
+        title: _title,
         rows: [
           for (final r in rows)
             StockReportRow(
+              branch: widget.allBranches ? branchNames[r.branchId] : null,
               barcode: r.barcode,
               article: r.productName,
               size: r.sizeName,
@@ -177,6 +213,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
         ],
         filterLabels: labels,
         showBrand: false,
+        showBranch: widget.allBranches,
       );
     } catch (e) {
       if (mounted) {
@@ -263,6 +300,9 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
           final g = rows[i - 1];
           return _StockCard(
             item: g,
+            branchName: widget.allBranches
+                ? _branchNames[g.first.branchId] ?? '—'
+                : null,
             onTap: () => _open(g.first, true, state.rows),
           );
         },
@@ -274,8 +314,14 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(_provider);
     final notifier = ref.read(_provider.notifier);
+    final branches = widget.allBranches
+        ? ref.watch(branchProvider).branches
+        : const <BranchModel>[];
+    final branchNames = {for (final b in branches) b.id: b.branchName};
     final stats =
-        (widget.view == BranchStockView.all
+        (widget.allBranches
+                ? ref.watch(allBranchStockStatsProvider)
+                : widget.view == BranchStockView.all
                 ? ref.watch(branchStockStatsProvider)
                 : ref.watch(branchViewStatsProvider(widget.view)))
             .asData
@@ -286,6 +332,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
         ref.watch(stockFilterOptionsProvider).asData?.value ??
         const StockFilterOptions();
     const filterKeys = [
+      'branch_id',
       'category_id',
       'type_id',
       'brand_id',
@@ -321,7 +368,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.view.title,
+                  _title,
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -459,6 +506,17 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                 ),
               ),
             ),
+            if (widget.allBranches)
+              BranchFilterDropdown(
+                label: 'Branch',
+                allLabel: 'All Branches',
+                options: branchNames,
+                value: state.filters['branch_id'] as String?,
+                onChanged: (v) {
+                  setState(() => _selected = null);
+                  notifier.setFilters({'branch_id': v});
+                },
+              ),
             StockLevelFilter(
               level: state.filters['stock_level'] as String?,
               lowCount: stats.lowCount,
@@ -510,6 +568,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                   _searchCtrl.clear();
                   notifier.setSearch('');
                   notifier.setFilters({
+                    'branch_id': null,
                     'category_id': null,
                     'type_id': null,
                     'brand_id': null,
@@ -582,21 +641,26 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                                     vertical: 13,
                                   ),
                                   color: _primary,
-                                  child: const Row(
+                                  child: Row(
                                     children: [
-                                      Expanded(flex: 1, child: _TH('#')),
-                                      Expanded(flex: 3, child: _TH('Barcode')),
-                                      Expanded(flex: 3, child: _TH('Article')),
-                                      Expanded(flex: 2, child: _TH('Size')),
-                                      Expanded(flex: 2, child: _TH('Color')),
-                                      Expanded(flex: 2, child: _TH('Category')),
-                                      Expanded(flex: 2, child: _TH('Type')),
-                                      Expanded(flex: 2, child: _TH('Stock')),
-                                      Expanded(
+                                      const Expanded(flex: 1, child: _TH('#')),
+                                      if (widget.allBranches)
+                                        const Expanded(
+                                          flex: 3,
+                                          child: _TH('Branch'),
+                                        ),
+                                      const Expanded(flex: 3, child: _TH('Barcode')),
+                                      const Expanded(flex: 3, child: _TH('Article')),
+                                      const Expanded(flex: 2, child: _TH('Size')),
+                                      const Expanded(flex: 2, child: _TH('Color')),
+                                      const Expanded(flex: 2, child: _TH('Category')),
+                                      const Expanded(flex: 2, child: _TH('Type')),
+                                      const Expanded(flex: 2, child: _TH('Stock')),
+                                      const Expanded(
                                         flex: 2,
                                         child: _TH('Sale Price'),
                                       ),
-                                      Expanded(flex: 2, child: _TH('Discount')),
+                                      const Expanded(flex: 2, child: _TH('Discount')),
                                     ],
                                   ),
                                 ),
@@ -616,6 +680,10 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                                     ),
                                     itemBuilder: (_, item, i) => _StockRow(
                                       item: item,
+                                      branchName: widget.allBranches
+                                          ? branchNames[item.first.branchId] ??
+                                                '—'
+                                          : null,
                                       index: i,
                                       onTap: () =>
                                           _open(item.first, false, state.rows),
@@ -649,8 +717,10 @@ class _StockRow extends StatelessWidget {
   final _Grp item;
   final int index;
   final VoidCallback onTap;
+  final String? branchName;
 
   const _StockRow({
+    this.branchName,
     required this.item,
     required this.index,
     required this.onTap,
@@ -677,6 +747,19 @@ class _StockRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (branchName != null)
+              Expanded(
+                flex: 3,
+                child: Text(
+                  branchName!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1A1A2E),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             // Barcode
             Expanded(
               flex: 3,
@@ -796,12 +879,14 @@ class _StockRow extends StatelessWidget {
 class _StockCard extends StatelessWidget {
   final _Grp item;
   final VoidCallback onTap;
-  const _StockCard({required this.item, required this.onTap});
+  final String? branchName;
+  const _StockCard({required this.item, required this.onTap, this.branchName});
 
   @override
   Widget build(BuildContext context) {
     final low = item.qty < 5;
     final detail = [
+      ?branchName,
       item.sizesLabel,
       item.first.colorName,
     ].whereType<String>().join(' · ');

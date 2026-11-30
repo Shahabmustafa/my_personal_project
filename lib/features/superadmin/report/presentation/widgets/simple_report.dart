@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
 import 'report_branch_filter_dropdown.dart';
 import 'report_date_filter_dialog.dart';
+import 'report_side_panel.dart';
 import 'report_summary_card.dart';
 import 'report_table_shell.dart';
 
@@ -400,48 +401,48 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
       label: c.label, value: c.value, icon: c.icon, color: c.color);
 
   Future<void> _openDetail(SimpleReportRow r) async {
-    await showDialog<void>(
-      context: context,
-      builder: (_) => _DetailDialog(load: r.detail!),
+    await showReportSidePanel(
+      context,
+      builder: (_) => _DetailPanel(load: r.detail!),
     );
   }
 }
 
-class _DetailDialog extends StatefulWidget {
+class _DetailPanel extends StatefulWidget {
   final Future<SimpleDetail> Function() load;
-  const _DetailDialog({required this.load});
+  const _DetailPanel({required this.load});
 
   @override
-  State<_DetailDialog> createState() => _DetailDialogState();
+  State<_DetailPanel> createState() => _DetailPanelState();
 }
 
-class _DetailDialogState extends State<_DetailDialog> {
+class _DetailPanelState extends State<_DetailPanel> {
   late final Future<SimpleDetail> _future = widget.load();
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 640),
-        child: FutureBuilder<SimpleDetail>(
+    return FutureBuilder<SimpleDetail>(
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const SizedBox(
-                  height: 160,
-                  child: Center(child: CircularProgressIndicator()));
+              return const Center(child: CircularProgressIndicator());
             }
             if (snap.hasError) {
-              return Padding(
-                padding: const EdgeInsets.all(24),
-                child: ErrorView(error: snap.error),
-              );
+              return Column(children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+                Expanded(child: Center(child: ErrorView(error: snap.error))),
+              ]);
             }
             final d = snap.data!;
             return Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
@@ -504,8 +505,6 @@ class _DetailDialogState extends State<_DetailDialog> {
               ),
             );
           },
-        ),
-      ),
     );
   }
 }

@@ -18,6 +18,10 @@ enum BranchStockView {
 }
 
 class BranchStockDatasource {
+  /// Head office: [fetchPage] mein branchId ki jagah yeh dein to saari
+  /// branches ka stock aata hai (`filters['branch_id']` se ek branch).
+  static const allBranchesId = '*';
+
   final SupabaseClient _client;
 
   BranchStockDatasource(this._client);
@@ -71,10 +75,13 @@ class BranchStockDatasource {
     if (branchId.isEmpty) {
       return const PageResult(rows: [], totalCount: 0);
     }
-    var query = _client
-        .from(view.source)
-        .select()
-        .eq('branch_id', branchId);
+    var query = _client.from(view.source).select();
+    final onlyBranch = branchId == allBranchesId
+        ? request.filters['branch_id']
+        : branchId;
+    if (onlyBranch is String && onlyBranch.isNotEmpty) {
+      query = query.eq('branch_id', onlyBranch);
+    }
     if (view == BranchStockView.discount) query = query.gt('discount', 0);
     if (request.search.isNotEmpty) {
       query = query.ilike('search_text', '%${request.search.toLowerCase()}%');
@@ -101,6 +108,7 @@ class BranchStockDatasource {
           .order('brand_name', ascending: true)
           .order('category_name', ascending: true)
           .order('type_name', ascending: true)
+          .order('branch_id', ascending: true)
           .order('id', ascending: true),
       request: request,
     );

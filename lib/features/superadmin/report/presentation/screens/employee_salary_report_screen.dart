@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
 import '../../data/model/employee_salary_report_row.dart';
 import '../providers/employee_salary_report_provider.dart';
+import '../widgets/report_side_panel.dart';
 import '../widgets/employee_salary_detail_screen.dart';
 import '../widgets/report_branch_filter_dropdown.dart';
 import '../widgets/report_summary_card.dart';
@@ -36,9 +37,6 @@ class _EmployeeSalaryReportScreenState
   static const _orange = Color(0xFFE56A00);
   static const _grey = Color(0xFF8A8FA3);
 
-  /// Set hone par report ki jagah us employee ki detail screen dikhti hai.
-  EmployeeSalaryReportRow? _selected;
-
   late final EmployeeSalaryReportNotifier _notifier;
 
   @override
@@ -62,19 +60,19 @@ class _EmployeeSalaryReportScreenState
 
   static String _amt(double v) => 'Rs. ${v.toStringAsFixed(0)}';
 
-  void _open(EmployeeSalaryReportRow r) => setState(() => _selected = r);
+  /// Employee ki detail right side panel mein.
+  void _open(EmployeeSalaryReportRow r) => showReportSidePanel(
+    context,
+    maxWidth: 1000,
+    builder: (panel) => EmployeeSalaryDetailScreen(
+      key: ValueKey(r.employeeSalaryId),
+      row: r,
+      onBack: () => Navigator.pop(panel),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final selected = _selected;
-    if (selected != null) {
-      return EmployeeSalaryDetailScreen(
-        key: ValueKey(selected.employeeSalaryId),
-        row: selected,
-        onBack: () => setState(() => _selected = null),
-      );
-    }
-
     final state = ref.watch(employeeSalaryReportProvider);
     final notifier = ref.read(employeeSalaryReportProvider.notifier);
     final isMobile = Responsive(context).isMobile;

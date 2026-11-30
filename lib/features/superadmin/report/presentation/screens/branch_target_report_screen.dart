@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/branch_target_row.dart';
 import '../providers/branch_target_report_provider.dart';
+import '../widgets/report_side_panel.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/branch_target_years_screen.dart';
 import '../widgets/report_table_shell.dart';
@@ -44,28 +45,25 @@ class BranchTargetReportScreen extends ConsumerStatefulWidget {
 }
 
 class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScreen> {
-  /// Set hone par report ki jagah us branch ki din-wise detail screen dikhti hai
-  /// (sidebar wahi rehta hai).
-  BranchTargetRow? _selected;
-
   bool get restrictToOwnBranch => widget.restrictToOwnBranch;
 
   static const _accent = BranchTargetReportScreen._accent;
   static const _achievedColor = BranchTargetReportScreen._achievedColor;
   static const _pendingColor = BranchTargetReportScreen._pendingColor;
 
-  void _open(BranchTargetRow r) => setState(() => _selected = r);
+  /// Branch ki detail (saal → mahina → din) right side panel mein.
+  void _open(BranchTargetRow r) => showReportSidePanel(
+    context,
+    maxWidth: 1000,
+    builder: (panel) => BranchTargetYearsScreen(
+      key: ValueKey(r.branchId),
+      row: r,
+      onBack: () => Navigator.pop(panel),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final selected = _selected;
-    if (selected != null) {
-      return BranchTargetYearsScreen(
-        key: ValueKey(selected.branchId),
-        row: selected,
-        onBack: () => setState(() => _selected = null),
-      );
-    }
     final state = ref.watch(branchTargetReportProvider);
     final notifier = ref.read(branchTargetReportProvider.notifier);
     final isMobile = Responsive(context).isMobile;

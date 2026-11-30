@@ -6,11 +6,13 @@ import 'package:printing/printing.dart';
 /// Ek printed stock-report ki line.
 class StockReportRow {
   final String barcode;
+  final String? branch;
   final String? article, brand, size, color, category, type;
   final int quantity;
   final double salePrice;
   const StockReportRow({
     required this.barcode,
+    this.branch,
     this.article,
     this.brand,
     this.size,
@@ -59,7 +61,7 @@ class _PrintGroup {
 List<_PrintGroup> _groupRows(List<StockReportRow> rows) {
   final map = <String, List<StockReportRow>>{};
   for (final r in rows) {
-    final key = [r.article, r.color, r.brand, r.category, r.type].join('|');
+    final key = [r.branch, r.article, r.color, r.brand, r.category, r.type].join('|');
     map.putIfAbsent(key, () => []).add(r);
   }
   return [for (final items in map.values) _PrintGroup(items)];
@@ -74,7 +76,11 @@ class StockReportPrinter {
     String title = 'Stock Inventory',
     required List<String> filterLabels,
     bool showBrand = true,
+    bool showBranch = false,
   }) async {
+    // Sizes wale column se pehle/baad ke optional columns ka hisaab.
+    final lead = showBranch ? 1 : 0;
+    final extra = lead + (showBrand ? 1 : 0);
     final bold = pw.Font.helveticaBold();
     final regular = pw.Font.helvetica();
     final totalQty = rows.fold<int>(0, (a, r) => a + r.quantity);
@@ -127,24 +133,26 @@ class StockReportPrinter {
           oddRowDecoration:
               const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF5F7FC)),
           headers: [
-            '#', 'Barcode', 'Article', if (showBrand) 'Brand', 'Sizes (pairs)',
+            '#', if (showBranch) 'Branch', 'Barcode', 'Article', if (showBrand) 'Brand', 'Sizes (pairs)',
             'Color',
             'Category', 'Type', 'Qty', 'Sale Price'
           ],
           columnWidths: {
             0: const pw.FixedColumnWidth(22),
-            1: const pw.FlexColumnWidth(2),
-            2: const pw.FlexColumnWidth(2),
-            (showBrand ? 4 : 3): const pw.FlexColumnWidth(3.2),
+            if (showBranch) 1: const pw.FlexColumnWidth(2),
+            1 + lead: const pw.FlexColumnWidth(2),
+            2 + lead: const pw.FlexColumnWidth(2),
+            3 + extra: const pw.FlexColumnWidth(3.2),
           },
           cellAlignments: {
-            (showBrand ? 8 : 7): pw.Alignment.centerRight,
-            (showBrand ? 9 : 8): pw.Alignment.centerRight,
+            7 + extra: pw.Alignment.centerRight,
+            8 + extra: pw.Alignment.centerRight,
           },
           data: [
             for (var i = 0; i < groups.length; i++)
               [
                 '${i + 1}',
+                if (showBranch) groups[i].first.branch ?? '-',
                 groups[i].barcode,
                 groups[i].first.article ?? '-',
                 if (showBrand) groups[i].first.brand ?? '-',

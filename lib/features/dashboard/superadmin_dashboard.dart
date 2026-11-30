@@ -43,6 +43,7 @@ import '../catalog/brand/presentation/screens/brands_screen.dart';
 import '../catalog/category/presentation/screens/categorys_screen.dart';
 import '../catalog/type/presentation/screens/types_screen.dart';
 import '../superadmin/head_office_stock/presentation/screens/head_office_stock_screen.dart';
+import '../branch/branch_stock_inventory/presentation/screen/branch_stock_screen.dart';
 import '../superadmin/head_office_assign_stock/presentation/screens/ho_assign_stock_screen.dart';
 import '../superadmin/head_office_assign_stock/presentation/screens/ho_assign_stock_list_screen.dart';
 import '../superadmin/overview/presentation/screens/overview_screen.dart';
@@ -122,6 +123,11 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       icon: AppIcons.warehouseOutlined,
       label: 'Stock Inventory',
       shortcut: 'V',
+    ),
+    SidebarItem(
+      icon: AppIcons.apartmentOutlined,
+      label: 'All Branch Stock',
+      shortcut: 'Shift+V',
     ),
     SidebarItem(
       icon: AppIcons.receiptLongOutlined,
@@ -402,6 +408,8 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     TypesScreen(),
     // Head office ka stock — add ho sakta hai, edit/delete nahi.
     HeadOfficeStockScreen(),
+    // Har branch ka stock — sirf dekhne ke liye.
+    BranchStockScreen(allBranches: true),
     PurchaseInvoiceScreen(),
     PurchaseReturnScreen(),
     // Companies head-office se juri hain (system mein ek hi head office).

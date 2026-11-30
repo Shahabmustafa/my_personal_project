@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../../core/pagination/pagination.dart';
 import '../../../shared/current_branch_provider.dart';
+import '../../../../superadmin/branch/presentation/providers/branch_provider.dart';
 import '../../data/datasource/branch_stock_datasource.dart';
 import '../../data/model/branch_stock_model.dart';
 import '../../data/repository/branch_stock_repository.dart';
@@ -60,6 +61,18 @@ StateNotifierProvider<BranchStockNotifier, PaginatedListState<BranchStockModel>>
           BranchStockView.discount => branchDiscountStockProvider,
         };
 
+// ── Head office: saari branches ka stock ──────────────────────────────────
+final allBranchStockProvider = StateNotifierProvider<BranchStockNotifier,
+    PaginatedListState<BranchStockModel>>((ref) {
+  final notifier = BranchStockNotifier(
+    ref.read(branchStockRepositoryProvider),
+    BranchStockDatasource.allBranchesId,
+  );
+  ref.listen(tableChangesProvider('branch_stock_inventory'),
+      (_, _) => notifier.reloadLoaded());
+  return notifier;
+});
+
 // ── Aggregate stats (server-side RPC) ─────────────────────────────────────
 class BranchStockStats {
   final int totalProducts;
@@ -87,6 +100,35 @@ final branchStockStatsProvider =
   // Low / Out of Stock button aur dropdown filters lagein to cards bhi unhi
   // filters ke totals.
   final f = ref.watch(branchStockProvider.select((s) => s.filters));
+  return _branchStats(bid, f);
+});
+
+/// Head office cards — chuni hui branch, warna saari branches ka jor.
+final allBranchStockStatsProvider =
+    FutureProvider.autoDispose<BranchStockStats>((ref) async {
+  ref.watch(tableChangesProvider('branch_stock_inventory'));
+  final f = ref.watch(allBranchStockProvider.select((s) => s.filters));
+  final selected = f['branch_id'] as String?;
+  final ids = selected != null
+      ? [selected]
+      : [for (final b in ref.watch(branchProvider).branches) b.id];
+  final all = await Future.wait([for (final id in ids) _branchStats(id, f)]);
+  int sum(int Function(BranchStockStats) of) =>
+      all.fold(0, (a, s) => a + of(s));
+  return BranchStockStats(
+    totalProducts: sum((s) => s.totalProducts),
+    totalQuantity: sum((s) => s.totalQuantity),
+    totalSalePrice: all.fold(0.0, (a, s) => a + s.totalSalePrice),
+    lowStockCount: sum((s) => s.lowStockCount),
+    lowCount: sum((s) => s.lowCount),
+    outCount: sum((s) => s.outCount),
+  );
+});
+
+Future<BranchStockStats> _branchStats(
+  String bid,
+  Map<String, Object?> f,
+) async {
   final res = await Supabase.instance.client.rpc('branch_stock_stats', params: {
     'p_branch_id': bid,
     'p_level': f['stock_level'],
@@ -104,7 +146,7 @@ final branchStockStatsProvider =
     lowCount: (j['low_count'] as num?)?.toInt() ?? 0,
     outCount: (j['out_count'] as num?)?.toInt() ?? 0,
   );
-});
+}
 
 /// Buy 1 Get 1 / Discount screen ke cards — us view ke saare stock ka total.
 final branchViewStatsProvider = FutureProvider.autoDispose
