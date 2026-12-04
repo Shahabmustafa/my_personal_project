@@ -5,6 +5,7 @@ import '../../../../../core/widget/app_dropdown.dart';
 import '../../data/datasource/b1g1_offer_datasource.dart';
 import '../../data/model/b1g1_offer_model.dart';
 import '../providers/b1g1_offer_provider.dart';
+import '../widgets/b1g1_article_picker.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -204,18 +205,7 @@ class _OfferCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE6F4EC),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            alignment: Alignment.center,
-            child: const Text('1+1',
-                style: TextStyle(
-                    fontWeight: FontWeight.w800, color: Color(0xFF2E7D32))),
-          ),
+          const _OfferBadge(),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -379,15 +369,45 @@ class _OfferFormDialogState extends ConsumerState<_OfferFormDialog> {
     );
   }
 
-  Widget _dateBtn(String label, DateTime? value, bool isStart) {
+  Widget _dateField(String label, DateTime? value, bool isStart) {
     return Expanded(
-      child: OutlinedButton(
-        onPressed: () => _pickDate(isStart),
-        onLongPress: () => setState(() => isStart ? _start = null : _end = null),
-        child: Text(value == null ? label : '$label: ${_fmtDate(value)}'),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _pickDate(isStart),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: const TextFieldIcon(AppIcons.calendarTodayOutlined,
+                size: 18),
+            suffixIcon: value == null
+                ? null
+                : TextFieldIcon(AppIcons.close,
+                    size: 14,
+                    onPressed: () => setState(
+                        () => isStart ? _start = null : _end = null)),
+          ),
+          child: Text(
+            value == null ? 'Not set' : _fmtDate(value),
+            style: TextStyle(
+                fontSize: 14,
+                color: value == null ? const Color(0xFF8A8FA3) : null),
+          ),
+        ),
       ),
     );
   }
+
+  Widget _section(String title) => Padding(
+        padding: const EdgeInsets.only(top: 20, bottom: 10),
+        child: Text(title,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+      );
+
+  Widget _hint(String text) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(text,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3))),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -398,271 +418,138 @@ class _OfferFormDialogState extends ConsumerState<_OfferFormDialog> {
     final variants = variantsAsync.value ?? const [];
     final branches = ref.watch(b1g1BranchesProvider).value ?? const [];
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(widget.offer == null ? 'Add B1G1 Offer' : 'Edit B1G1 Offer'),
-      content: SizedBox(
-        width: 520,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(cursorHeight: 16, 
-                controller: _nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Offer Name (e.g. Eid Sale)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _multi('Branches (empty = all branches)', branches, _branchIds,
-                  (v) => _branchIds = v),
-              const SizedBox(height: 14),
-              _VariantField(
-                all: variants,
-                known: known,
-                selected: _variantKeys,
-                onChanged: (v) => setState(() => _variantKeys = v),
-              ),
-              // Purane offers jin mein poora article (har size/color) chuna tha.
-              if (_productIds.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _multi('Articles (all sizes/colors)', products, _productIds,
-                    (v) => _productIds = v),
-              ],
-              const SizedBox(height: 4),
-              const Text(
-                'Of the two items, the one with the lower price is free.',
-                style: TextStyle(fontSize: 11, color: Color(0xFF2E7D32)),
-              ),
-              const SizedBox(height: 14),
-              Row(children: [
-                _dateBtn('Start', _start, true),
-                const SizedBox(width: 10),
-                _dateBtn('End', _end, false),
-              ]),
-              const SizedBox(height: 4),
-              const Text(
-                'Leave the dates empty and the offer runs indefinitely (while it is On). To clear a date, press and hold its button.',
-                style: TextStyle(fontSize: 11, color: Color(0xFF8A8FA3)),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 10),
-                Text(_error!, style: const TextStyle(color: Colors.red)),
-              ],
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-            onPressed: _saving ? null : () => Navigator.pop(context),
-            child: const Text('Cancel')),
-        ElevatedButton(
-          onPressed: _saving ? null : _save,
-          child: _saving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save'),
-        ),
-      ],
-    );
-  }
-}
-
-/// "Articles" field — Sale Invoice ke Article dropdown jaisa: har stock
-/// variant apne color / size / brand / category / type aur qeemat ke sath.
-class _VariantField extends StatelessWidget {
-  final List<B1g1Variant> all;
-  final List<B1g1Variant> known;
-  final Set<String> selected;
-  final ValueChanged<Set<String>> onChanged;
-
-  const _VariantField({
-    required this.all,
-    this.known = const [],
-    required this.selected,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final byKey = {for (final v in [...known, ...all]) v.key: v};
-    return GestureDetector(
-      onTap: () async {
-        final res = await showDialog<Set<String>>(
-          context: context,
-          builder: (_) => _VariantPickerDialog(all: all, selected: selected),
-        );
-        if (res != null) onChanged(res);
-      },
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: 'Articles',
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: Colors.grey.shade300),
-          ),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          suffixIcon: const TextFieldIcon(AppIcons.arrowDropDown, size: 24),
-        ),
-        child: selected.isEmpty
-            ? Text('Select Articles',
-                style: TextStyle(color: Theme.of(context).hintColor))
-            : Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final k in selected)
-                    Chip(
-                      label: Text(byKey[k]?.label ?? '…',
-                          style: const TextStyle(fontSize: 12)),
-                      deleteIcon: const AppIcon(AppIcons.close, size: 14),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                      onDeleted: () => onChanged({...selected}..remove(k)),
-                    ),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _VariantPickerDialog extends StatefulWidget {
-  final List<B1g1Variant> all;
-  final Set<String> selected;
-  const _VariantPickerDialog({required this.all, required this.selected});
-
-  @override
-  State<_VariantPickerDialog> createState() => _VariantPickerDialogState();
-}
-
-class _VariantPickerDialogState extends State<_VariantPickerDialog> {
-  late final Set<String> _selected = {...widget.selected};
-  String _search = '';
-
-  /// Article, color, size, brand, category, type ya barcode — kisi se bhi.
-  List<B1g1Variant> get _filtered {
-    final q = _search.trim().toLowerCase();
-    if (q.isEmpty) return widget.all;
-    return widget.all
-        .where((v) => '${v.label} ${v.barcode}'.toLowerCase().contains(q))
-        .toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final filtered = _filtered;
-    final allShownSelected =
-        filtered.isNotEmpty && filtered.every((v) => _selected.contains(v.key));
-
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      title: Row(children: [
-        const Expanded(child: Text('Select Articles')),
-        if (_selected.isNotEmpty)
-          TextButton(
-            onPressed: () => setState(_selected.clear),
-            child: const Text('Clear'),
-          ),
-      ]),
-      contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
-      content: SizedBox(
-        width: 520,
+    return Dialog(
+      insetPadding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(cursorHeight: 16, 
-                autofocus: true,
-                onChanged: (v) => setState(() => _search = v),
-                decoration: InputDecoration(
-                  hintText: 'Search article, color, size, brand, category...',
-                  prefixIcon: const TextFieldIcon(AppIcons.search, size: 18),
-                  isDense: true,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8)),
+              padding: const EdgeInsets.fromLTRB(20, 16, 10, 14),
+              child: Row(children: [
+                const _OfferBadge(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          widget.offer == null
+                              ? 'Add B1G1 Offer'
+                              : 'Edit B1G1 Offer',
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w700)),
+                      const Text(
+                          'Of every two items, the lower priced one is free.',
+                          style: TextStyle(
+                              fontSize: 12, color: Color(0xFF2E7D32))),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  icon: const AppIcon(AppIcons.close, size: 16),
+                  onPressed: _saving ? null : () => Navigator.pop(context),
+                ),
+              ]),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _section('Offer details'),
+                    TextField(
+                      cursorHeight: 16,
+                      controller: _nameCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Offer Name',
+                        hintText: 'e.g. Eid Sale',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _multi('Branches', branches, _branchIds,
+                        (v) => _branchIds = v),
+                    _hint('Leave empty to apply the offer to all branches.'),
+                    _section(_variantKeys.isEmpty
+                        ? 'Articles'
+                        : 'Articles (${_variantKeys.length} sizes selected)'),
+                    B1g1ArticleField(
+                      all: variants,
+                      known: known,
+                      selected: _variantKeys,
+                      loading: variantsAsync.isLoading,
+                      onChanged: (v) => setState(() => _variantKeys = v),
+                    ),
+                    // Purane offers jin mein poora article (har size/color) chuna tha.
+                    if (_productIds.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _multi('Articles (all sizes/colors)', products,
+                          _productIds, (v) => _productIds = v),
+                    ],
+                    _section('Offer period (optional)'),
+                    Row(children: [
+                      _dateField('Start date', _start, true),
+                      const SizedBox(width: 12),
+                      _dateField('End date', _end, false),
+                    ]),
+                    _hint(
+                        'Without dates, the offer runs for as long as it is On.'),
+                  ],
                 ),
               ),
             ),
-            CheckboxListTile(
-              dense: true,
-              value: allShownSelected,
-              activeColor: primary,
-              title: Text('Select all (${filtered.length})',
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600)),
-              onChanged: filtered.isEmpty
-                  ? null
-                  : (v) => setState(() {
-                        for (final f in filtered) {
-                          v == true
-                              ? _selected.add(f.key)
-                              : _selected.remove(f.key);
-                        }
-                      }),
-            ),
             const Divider(height: 1),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 360),
-              child: filtered.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No results',
-                          style: TextStyle(color: Colors.grey)),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: filtered.length,
-                      itemBuilder: (_, i) {
-                        final v = filtered[i];
-                        return CheckboxListTile(
-                          dense: true,
-                          value: _selected.contains(v.key),
-                          activeColor: primary,
-                          title: Text(v.productName,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w600, fontSize: 13)),
-                          subtitle: Text(
-                            [
-                              if (v.details.isNotEmpty) v.details,
-                              if (v.barcode.isNotEmpty) 'Barcode: ${v.barcode}',
-                            ].join('  •  '),
-                            style: TextStyle(
-                                fontSize: 11, color: Colors.grey.shade600),
-                          ),
-                          secondary: Text(
-                            'Rs ${v.salePrice.toStringAsFixed(0)}',
-                            style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                          onChanged: (c) => setState(() => c == true
-                              ? _selected.add(v.key)
-                              : _selected.remove(v.key)),
-                        );
-                      },
-                    ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(children: [
+                Expanded(
+                  child: Text(_error ?? '',
+                      style: const TextStyle(color: Colors.red, fontSize: 12)),
+                ),
+                TextButton(
+                    onPressed: _saving ? null : () => Navigator.pop(context),
+                    child: const Text('Cancel')),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _saving ? null : _save,
+                  child: _saving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Save Offer'),
+                ),
+              ]),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel')),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _selected),
-          child: Text('Done (${_selected.length})'),
-        ),
-      ],
+    );
+  }
+}
+
+class _OfferBadge extends StatelessWidget {
+  const _OfferBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F4EC),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Text('1+1',
+          style: TextStyle(
+              fontWeight: FontWeight.w800, color: Color(0xFF2E7D32))),
     );
   }
 }
