@@ -7,6 +7,7 @@ import '../providers/employee_salary_providers.dart';
 import '../widgets/employee_salary_card.dart';
 import '../widgets/employee_salary_form_dialog.dart';
 import '../widgets/employee_salary_history_dialog.dart';
+import '../widgets/employee_salary_edit_dialog.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -111,11 +112,13 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
                             salaries: filtered,
                             onDelete: (s) => _confirmDelete(context, s),
                             onHistory: (s) => _showHistory(context, s),
+                            onEdit: (s) => _showEdit(context, s),
                           )
                         : _DesktopTable(
                             salaries: filtered,
                             onDelete: (s) => _confirmDelete(context, s),
                             onHistory: (s) => _showHistory(context, s),
+                            onEdit: (s) => _showEdit(context, s),
                           ),
               ),
             ],
@@ -207,6 +210,34 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
     );
   }
 
+  // ── Edit Dialog (salary + commission) ─────────────────────────────────────
+
+  void _showEdit(BuildContext context, EmployeeSalaryModel salary) {
+    showDialog(
+      context: context,
+      builder: (_) => EmployeeSalaryEditDialog(
+        salary: salary,
+        onSave: ({required double salary_, required double commissionPercent}) async {
+          try {
+            await ref.read(employeeSalaryRepositoryProvider).updateEmployeeSalary(
+                  id: salary.id,
+                  salary: salary_,
+                  commissionPercent: commissionPercent,
+                );
+            ref.invalidate(employeeSalariesProvider);
+            if (context.mounted) {
+              _snack(context, 'Salary updated successfully!', Colors.green);
+            }
+          } catch (e) {
+            if (context.mounted) {
+              _snack(context, friendlyError(e, prefix: 'Error: '), Colors.red);
+            }
+          }
+        },
+      ),
+    );
+  }
+
   // ── History Dialog ─────────────────────────────────────────────────────────
 
   void _showHistory(BuildContext context, EmployeeSalaryModel salary) {
@@ -229,9 +260,13 @@ class _DesktopTable extends StatelessWidget {
   final List<EmployeeSalaryModel> salaries;
   final Function(EmployeeSalaryModel) onDelete;
   final Function(EmployeeSalaryModel) onHistory;
+  final Function(EmployeeSalaryModel) onEdit;
 
   const _DesktopTable(
-      {required this.salaries, required this.onDelete, required this.onHistory});
+      {required this.salaries,
+      required this.onDelete,
+      required this.onHistory,
+      required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +298,7 @@ class _DesktopTable extends StatelessWidget {
                   _TH('Total Sale',   flex: 2),
                   _TH('Net Salary',   flex: 2),
                   _TH('Date',         flex: 2),
-                  _TH('Action',       flex: 2),
+                  _TH('Action',       flex: 3),
                 ]),
               ),
               Expanded(
@@ -382,11 +417,18 @@ class _DesktopTable extends StatelessWidget {
                           ),
                         ),
                         Expanded(
-                          flex: 2,
+                          flex: 3,
                           child: _TD(
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                _IconBtn(
+                                  icon: AppIcons.editOutlined,
+                                  color: AppColors.lightPrimary,
+                                  tooltip: 'Edit salary & commission',
+                                  onTap: () => onEdit(s),
+                                ),
+                                const SizedBox(width: 6),
                                 _IconBtn(
                                   icon: AppIcons.history,
                                   color: AppColors.lightPrimary,
@@ -425,9 +467,13 @@ class _MobileList extends StatelessWidget {
   final List<EmployeeSalaryModel> salaries;
   final Function(EmployeeSalaryModel) onDelete;
   final Function(EmployeeSalaryModel) onHistory;
+  final Function(EmployeeSalaryModel) onEdit;
 
   const _MobileList(
-      {required this.salaries, required this.onDelete, required this.onHistory});
+      {required this.salaries,
+      required this.onDelete,
+      required this.onHistory,
+      required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -438,6 +484,7 @@ class _MobileList extends StatelessWidget {
         salary: salaries[i],
         onDelete: () => onDelete(salaries[i]),
         onHistory: () => onHistory(salaries[i]),
+        onEdit: () => onEdit(salaries[i]),
       ),
     );
   }

@@ -43,11 +43,29 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
   }
 
   Future<void> _edit({BranchCounter? counter}) async {
-    final managers =
-        ref.read(branchManagersProvider(widget.branchId)).value ?? const [];
+    // Har baar taaza list — abhi abhi assign kiya hua manager bhi dikhe.
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    List<CounterManagerOption> managers;
+    List<BranchCounter> current;
+    try {
+      managers = await ref.refresh(branchManagersProvider(widget.branchId).future);
+      current = await ref.refresh(branchCountersProvider(widget.branchId).future);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = friendlyError(e);
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
     final taken = {
-      for (final c in ref.read(branchCountersProvider(widget.branchId)).value ??
-          const <BranchCounter>[])
+      for (final c in current)
         if (c.managerId != null && c.id != counter?.id) c.managerId!,
     };
     final free = [for (final m in managers) if (!taken.contains(m.id)) m];

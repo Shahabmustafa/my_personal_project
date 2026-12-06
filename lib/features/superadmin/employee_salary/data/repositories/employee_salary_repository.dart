@@ -32,6 +32,17 @@ class EmployeeSalaryRepository {
         totalSalesReturn:  totalSalesReturn,
       );
 
+  Future<void> updateEmployeeSalary({
+    required String id,
+    required double salary,
+    required double commissionPercent,
+  }) =>
+      _datasource.updateEmployeeSalary(
+        id: id,
+        salary: salary,
+        commissionPercent: commissionPercent,
+      );
+
   Future<void> removeEmployeeSalary(String id) =>
       _datasource.deleteEmployeeSalary(id);
 

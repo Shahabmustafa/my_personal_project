@@ -7,12 +7,14 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 class EmployeeSalaryCard extends StatelessWidget {
   final EmployeeSalaryModel salary;
   final VoidCallback onDelete;
+  final VoidCallback? onEdit;
   final VoidCallback onHistory;
 
   const EmployeeSalaryCard(
       {super.key,
       required this.salary,
       required this.onDelete,
+      this.onEdit,
       required this.onHistory});
 
   @override
@@ -65,6 +67,13 @@ class EmployeeSalaryCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onEdit != null)
+                IconButton(
+                  icon: const AppIcon(AppIcons.editOutlined,
+                      size: 20, color: AppColors.lightPrimary),
+                  onPressed: onEdit,
+                  tooltip: 'Edit salary & commission',
+                ),
               IconButton(
                 icon: const AppIcon(AppIcons.history,
                     size: 20, color: AppColors.lightPrimary),

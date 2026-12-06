@@ -65,9 +65,12 @@ final salesmenProvider = FutureProvider<List<EmployeeLookupItem>>((ref) {
 final branchManagerProvider = FutureProvider<EmployeeLookupItem?>((ref) {
   // Realtime — manager ki salary add hote hi banner khud hat jaye.
   ref.watch(tableChangesProvider('employee_salary'));
-  return ref
-      .read(saleInvoiceRepositoryProvider)
-      .getBranchManager(ref.watch(currentBranchIdProvider));
+  // Manager khud login ho to sale usi ke counter/commission par jati hai.
+  final user = ref.watch(authProvider).user;
+  return ref.read(saleInvoiceRepositoryProvider).getBranchManager(
+        ref.watch(currentBranchIdProvider),
+        preferUserId: (user?.isManager ?? false) ? user!.id : null,
+      );
 });
 
 /// Users screen se is branch ko assign hua manager (naam) — salary set na ho

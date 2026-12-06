@@ -64,6 +64,18 @@ class EmployeeSalaryDatasource {
     });
   }
 
+  /// Sirf salary aur commission % badalta hai (pair_rate wagaira nahi chheda jata).
+  Future<void> updateEmployeeSalary({
+    required String id,
+    required double salary,
+    required double commissionPercent,
+  }) async {
+    await _client.from('employee_salary').update({
+      'salary': salary,
+      'commission_percent': commissionPercent,
+    }).eq('id', id);
+  }
+
   Future<void> deleteEmployeeSalary(String id) async {
     await _client.from('employee_salary').update(softDeleted()).eq('id', id);
   }

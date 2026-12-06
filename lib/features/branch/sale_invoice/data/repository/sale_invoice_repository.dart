@@ -10,8 +10,9 @@ class SaleInvoiceRepository {
   Future<List<EmployeeLookupItem>> getSalesmen(String branchId) =>
       _datasource.fetchEmployees(branchId, 'salesman');
 
-  Future<EmployeeLookupItem?> getBranchManager(String branchId) =>
-      _datasource.fetchBranchManager(branchId);
+  Future<EmployeeLookupItem?> getBranchManager(String branchId,
+          {String? preferUserId}) =>
+      _datasource.fetchBranchManager(branchId, preferUserId: preferUserId);
 
   Future<String?> getAssignedManagerName(String branchId) =>
       _datasource.fetchAssignedManagerName(branchId);

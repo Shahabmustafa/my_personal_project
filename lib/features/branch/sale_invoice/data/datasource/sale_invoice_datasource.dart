@@ -66,10 +66,19 @@ class SaleInvoiceDatasource {
     }).toList();
   }
 
-  /// Branch ka (ek hi) manager — role='manager', employee_salary se resolve.
-  Future<EmployeeLookupItem?> fetchBranchManager(String branchId) async {
+  /// Branch ka manager — role='manager', employee_salary se resolve.
+  /// Branch ke 2 managers (har ka apna counter) ho sakte hain: [preferUserId]
+  /// (login manager) ho to wahi, warna pehla manager.
+  Future<EmployeeLookupItem?> fetchBranchManager(String branchId,
+      {String? preferUserId}) async {
     final list = await fetchEmployees(branchId, 'manager');
-    return list.isNotEmpty ? list.first : null;
+    if (list.isEmpty) return null;
+    if (preferUserId != null) {
+      for (final m in list) {
+        if (m.userId == preferUserId) return m;
+      }
+    }
+    return list.first;
   }
 
   /// Branch ko Users screen se jo manager assign hai uska naam (salary set ho
