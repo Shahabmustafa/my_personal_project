@@ -122,6 +122,8 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
     required String expenseHeadId,
     required double amount,
     String? note,
+    bool paidByHeadOffice = false,
+    String? counterId,
   }) async {
     state = state.copyWith(isSaving: true, clearError: true);
     try {
@@ -136,17 +138,19 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
         state = state.copyWith(isSaving: false);
         return null;
       }
-      final counterId = await _repo.getTodaysCashCounterId(_branchId);
-      if (counterId == null) {
+      final cashRowId =
+          await _repo.getTodaysCashCounterId(_branchId, counterId: counterId);
+      if (cashRowId == null) {
         state = state.copyWith(isSaving: false);
         return "Today's cash counter not found for this branch yet.";
       }
       await _repo.addEntry(
         branchId: _branchId,
-        branchCashCounterId: counterId,
+        branchCashCounterId: cashRowId,
         expenseHeadId: expenseHeadId,
         amount: amount,
         note: note,
+        paidByHeadOffice: paidByHeadOffice,
       );
       await load();
       state = state.copyWith(isSaving: false);

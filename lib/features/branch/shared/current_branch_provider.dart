@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../../auth/presentation/providers/workspace_selection_provider.dart';
+import '../../superadmin/branch/presentation/providers/branch_provider.dart';
 
 /// Logged-in user ke sath jo branch assign hai uska id.
 /// Agar user ko multiple branches assign hain to jo branch usne
@@ -15,4 +16,13 @@ final currentBranchIdProvider = Provider<String>((ref) {
     return selected;
   }
   return user.branchIds.isNotEmpty ? user.branchIds.first : '';
+});
+
+/// Current branch ka naam (sidebar header mein dikhane ke liye).
+/// Load hone tak ya error par null.
+final currentBranchNameProvider = FutureProvider<String?>((ref) async {
+  final id = ref.watch(currentBranchIdProvider);
+  if (id.isEmpty) return null;
+  final branch = await ref.read(branchRepositoryProvider).getBranchById(id);
+  return branch.branchName;
 });

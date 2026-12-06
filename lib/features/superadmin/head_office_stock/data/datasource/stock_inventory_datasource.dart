@@ -84,7 +84,10 @@ class StockInventoryDatasource {
   ''';
 
   Future<List<StockInventoryModel>> fetchAll() async {
-    final response = await _client.from(_table).select(_joins).isFilter('deleted_at', null);
+    final response = await _client
+        .from(_table)
+        .select(_joins)
+        .isFilter('deleted_at', null);
     final list = (response as List)
         .map((e) => StockInventoryModel.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -167,6 +170,31 @@ class StockInventoryDatasource {
         .select(_joins)
         .single();
     return StockInventoryModel.fromJson(response);
+  }
+
+  /// Size/color/brand/category/type/company badalta hai — DB function usi
+  /// stock ke branch stock, assignments aur returns mein bhi laga deta hai.
+  Future<void> updateAttributes({
+    required String stockId,
+    required String sizeId,
+    required String colorId,
+    required String brandId,
+    required String categoryId,
+    required String typeId,
+    String? companyId,
+  }) async {
+    await _client.rpc(
+      'update_stock_attributes',
+      params: {
+        'p_stock_id': stockId,
+        'p_size_id': sizeId,
+        'p_color_id': colorId,
+        'p_brand_id': brandId,
+        'p_category_id': categoryId,
+        'p_type_id': typeId,
+        'p_company_id': companyId,
+      },
+    );
   }
 
   Future<void> deleteStock(String stockId) async {

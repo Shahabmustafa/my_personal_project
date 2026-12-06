@@ -14,6 +14,9 @@ import '../../../../superadmin/report/presentation/widgets/report_summary_card.d
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
+import '../../../../auth/presentation/providers/auth_provider.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart';
+import '../../../branch_counters/data/branch_counter_model.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
 const _primary = Color(0xFFE56A00);
 
@@ -274,6 +277,8 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
   ExpenseBranchOption? _selectedBranch;
   String? _branchError;
   String? _headError;
+  String? _counterId;
+  String? _counterError;
   bool _submitting = false;
 
   bool get _isEdit => widget.entry != null;
@@ -281,12 +286,21 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
   /// Branch dropdown sirf naye expense pe; edit wali entry ki branch fixed.
   bool get _showBranch => !_isEdit && widget.branchOptions != null;
 
+  /// Branch user ke 2+ counters hon (aur woh khud kisi counter ka manager na
+  /// ho) to expense kis counter se cutega — chunna padta hai.
+  bool get _needsCounter =>
+      !_isEdit &&
+      !_showBranch &&
+      ref.read(myCounterIdProvider) == null &&
+      ref.read(currentBranchCountersProvider).length > 1;
+
   @override
   void initState() {
     super.initState();
     for (final b in widget.branchOptions ?? const <ExpenseBranchOption>[]) {
       if (b.id == widget.scope.id) _selectedBranch = b;
     }
+    _counterId = ref.read(effectiveCounterIdProvider);
     final e = widget.entry;
     if (e != null) {
       _amountCtrl.text = _fmtAmt(e.amount);
@@ -305,6 +319,11 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
   @override
   Widget build(BuildContext context) {
     final heads = ref.watch(expenseProvider(widget.scope)).heads;
+    final counters = ref.watch(currentBranchCountersProvider);
+    BranchCounter? selectedCounter;
+    for (final c in counters) {
+      if (c.id == _counterId) selectedCounter = c;
+    }
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -333,6 +352,22 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
                   onChanged: (b) => setState(() {
                     _selectedBranch = b;
                     _branchError = null;
+                  }),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_needsCounter) ...[
+                AppSearchDropdown<BranchCounter>(
+                  label: 'Pay from Counter',
+                  items: counters,
+                  selectedItem: selectedCounter,
+                  itemLabel: (c) => c.label,
+                  errorText: _counterError,
+                  isRequired: true,
+                  showSearchBox: false,
+                  onChanged: (c) => setState(() {
+                    _counterId = c?.id;
+                    _counterError = null;
                   }),
                 ),
                 const SizedBox(height: 12),
@@ -422,6 +457,10 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
       _branchError =
           _showBranch && _selectedBranch == null ? 'Select a branch' : null;
     });
+    if (_needsCounter && _counterId == null) {
+      setState(() => _counterError = 'Select a counter');
+      return;
+    }
     if (!formValid || _selectedHead == null || _branchError != null) return;
     setState(() => _submitting = true);
     final target = _showBranch
@@ -441,6 +480,9 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
             expenseHeadId: _selectedHead!.id,
             amount: amount,
             note: note,
+            // Head office (branch picker wali screen) se add ho to HO pay karta hai.
+            paidByHeadOffice: _showBranch,
+            counterId: _showBranch ? null : (ref.read(myCounterIdProvider) ?? _counterId),
           );
     if (!mounted) return;
     setState(() => _submitting = false);
@@ -584,6 +626,7 @@ class _DesktopTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isSuper = ref.watch(authProvider).user?.isSuperAdmin ?? false;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
       child: Container(
@@ -671,11 +714,22 @@ class _DesktopTable extends ConsumerWidget {
                                   ),
                                   const SizedBox(width: 10),
                                   Flexible(
-                                    child: Text(e.expenseHeadName,
-                                        style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600),
-                                        overflow: TextOverflow.ellipsis),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(e.expenseHeadName,
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600),
+                                            overflow: TextOverflow.ellipsis),
+                                        if (e.paidByHeadOffice) ...[
+                                          const SizedBox(height: 3),
+                                          const _PaidByHeadOfficeBadge(),
+                                        ],
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -710,7 +764,9 @@ class _DesktopTable extends ConsumerWidget {
                           Expanded(
                             flex: 2,
                             child: _TD(
-                              child: Row(
+                              child: (e.paidByHeadOffice && !isSuper)
+                                  ? const SizedBox.shrink()
+                                  : Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   _IconBtn(
@@ -743,6 +799,24 @@ class _DesktopTable extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _PaidByHeadOfficeBadge extends StatelessWidget {
+  const _PaidByHeadOfficeBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE8F0FF),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: const Text('Paid by Head Office',
+            style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1F4FBF))),
+      );
 }
 
 // ── Table helpers ──────────────────────────────────────────────────────────
@@ -818,6 +892,7 @@ class _MobileList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isSuper = ref.watch(authProvider).user?.isSuperAdmin ?? false;
     return LoadMoreListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       itemCount: entries.length,
@@ -840,6 +915,10 @@ class _MobileList extends ConsumerWidget {
                     Text(e.expenseHeadName,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 14)),
+                    if (e.paidByHeadOffice) ...[
+                      const SizedBox(height: 4),
+                      const _PaidByHeadOfficeBadge(),
+                    ],
                     const SizedBox(height: 4),
                     Text(
                         scope.isAllBranches && e.branchName != null
@@ -861,16 +940,18 @@ class _MobileList extends ConsumerWidget {
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       color: _primary)),
-              IconButton(
-                icon: const AppIcon(AppIcons.editOutlined,
-                    size: 18, color: _primary),
-                onPressed: () => _openEditDialog(context, scope, e),
-              ),
-              IconButton(
-                icon: AppIcon(AppIcons.deleteOutline,
-                    size: 18, color: Colors.red.shade400),
-                onPressed: () => _confirmDelete(context, ref, scope, e),
-              ),
+              if (!e.paidByHeadOffice || isSuper) ...[
+                IconButton(
+                  icon: const AppIcon(AppIcons.editOutlined,
+                      size: 18, color: _primary),
+                  onPressed: () => _openEditDialog(context, scope, e),
+                ),
+                IconButton(
+                  icon: AppIcon(AppIcons.deleteOutline,
+                      size: 18, color: Colors.red.shade400),
+                  onPressed: () => _confirmDelete(context, ref, scope, e),
+                ),
+              ],
             ],
           ),
         );

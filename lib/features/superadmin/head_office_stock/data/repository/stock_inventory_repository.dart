@@ -69,4 +69,22 @@ class StockInventoryRepository {
       _datasource.updateDiscount(stockId, discount);
 
   Future<void> deleteStock(String stockId) => _datasource.deleteStock(stockId);
+
+  Future<void> updateAttributes({
+    required String stockId,
+    required String sizeId,
+    required String colorId,
+    required String brandId,
+    required String categoryId,
+    required String typeId,
+    String? companyId,
+  }) => _datasource.updateAttributes(
+    stockId: stockId,
+    sizeId: sizeId,
+    colorId: colorId,
+    brandId: brandId,
+    categoryId: categoryId,
+    typeId: typeId,
+    companyId: companyId,
+  );
 }

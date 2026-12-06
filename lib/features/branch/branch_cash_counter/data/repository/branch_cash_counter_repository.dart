@@ -9,9 +9,12 @@ class BranchCashCounterRepository {
   Future<PageResult<BranchCashCounterModel>> fetchPage(
     PageRequest request, {
     required String branchId,
+    String? counterId,
   }) =>
-      remoteDatasource.fetchPage(request, branchId: branchId);
+      remoteDatasource.fetchPage(request,
+          branchId: branchId, counterId: counterId);
 
-  Future<BranchCashCounterStats> getStats(String branchId, {String search = ''}) =>
-      remoteDatasource.fetchStats(branchId, search: search);
+  Future<BranchCashCounterStats> getStats(String branchId,
+          {String search = '', String? counterId}) =>
+      remoteDatasource.fetchStats(branchId, search: search, counterId: counterId);
 }

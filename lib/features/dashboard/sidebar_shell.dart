@@ -109,6 +109,9 @@ class SidebarShell extends StatefulWidget {
   final int selectedIndex;
   final String userName;
   final String userRole;
+
+  /// Header ke neeche wala text. Null ho to "Admin Panel".
+  final String? headerSubtitle;
   final ValueChanged<int> onSelect;
   final VoidCallback onLogout;
 
@@ -119,6 +122,7 @@ class SidebarShell extends StatefulWidget {
     required this.selectedIndex,
     required this.userName,
     required this.userRole,
+    this.headerSubtitle,
     required this.onSelect,
     required this.onLogout,
   });
@@ -200,16 +204,16 @@ class _SidebarShellState extends State<SidebarShell> {
       );
     }
 
+    final railWidth = _collapsed ? _collapsedWidth : _expandedWidth;
     return Scaffold(
-      body: Row(
+      body: Stack(
         children: [
-          Stack(
-            clipBehavior: Clip.none,
+          Row(
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
-                width: _collapsed ? _collapsedWidth : _expandedWidth,
+                width: railWidth,
                 decoration: const BoxDecoration(
                   color: _bg,
                   border: Border(right: BorderSide(color: _line)),
@@ -230,48 +234,46 @@ class _SidebarShellState extends State<SidebarShell> {
                   },
                 ),
               ),
+              // Page
+              Expanded(child: widget.pages[safeIndex]),
+            ],
+          ),
 
-              // Collapse/expand toggle — floats on the sidebar's edge.
-              Positioned(
-                top: 28,
-                right: -12,
-                child: Tooltip(
-                  message: _collapsed ? 'Expand' : 'Collapse',
-                  child: InkWell(
-                    onTap: () => setState(() => _collapsed = !_collapsed),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: _accent,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _line),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x14000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      alignment: Alignment.center,
+          // Collapse/expand toggle — sidebar ke edge par, page ke upar
+          // (Stack ka last child) taake collapsed mode mein bhi dikhe/click ho.
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            top: 24,
+            left: railWidth - 14,
+            child: Tooltip(
+              message: _collapsed ? 'Expand' : 'Collapse',
+              child: Material(
+                color: _accent,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Colors.white, width: 2),
+                ),
+                elevation: 3,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => setState(() => _collapsed = !_collapsed),
+                  child: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: Center(
                       child: AppIcon(
                         _collapsed
                             ? AppIcons.chevronRight
                             : AppIcons.chevronLeft,
-                        size: 14,
+                        size: 16,
                         color: Colors.white,
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-
-          // Page
-          Expanded(child: widget.pages[safeIndex]),
         ],
       ),
     );
@@ -327,11 +329,11 @@ class _SidebarShellState extends State<SidebarShell> {
               ),
               if (!collapsed) ...[
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Safi Shoes',
                         style: TextStyle(
                           color: _textDark,
@@ -340,8 +342,10 @@ class _SidebarShellState extends State<SidebarShell> {
                         ),
                       ),
                       Text(
-                        'Admin Panel',
-                        style: TextStyle(color: _textDim, fontSize: 11),
+                        widget.headerSubtitle ?? 'Admin Panel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: _textDim, fontSize: 11),
                       ),
                     ],
                   ),

@@ -7,6 +7,7 @@ import '../providers/branch_provider.dart';
 import '../providers/branch_state.dart';
 import '../widgets/branch_card.dart';
 import '../widgets/branch_form_dialog.dart';
+import '../../../../branch/branch_counters/presentation/branch_counters_dialog.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -147,6 +148,14 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
   }
 }
 
+void _openCounters(BuildContext context, BranchModel b) {
+  showDialog(
+    context: context,
+    builder: (_) =>
+        BranchCountersDialog(branchId: b.id, branchName: b.branchName),
+  );
+}
+
 // ── Desktop Table ─────────────────────────────────────────────────────────────
 
 class _DesktopTable extends StatelessWidget {
@@ -261,6 +270,13 @@ class _DesktopTable extends StatelessWidget {
                                 tooltip: 'Edit',
                                 onTap: () => onEdit(b),
                               ),
+                              const SizedBox(width: 6),
+                              _IconBtn(
+                                icon: AppIcons.pointOfSaleOutlined,
+                                color: AppColors.lightPrimary,
+                                tooltip: 'Counters',
+                                onTap: () => _openCounters(context, b),
+                              ),
                             ])),
                           ),
                       ]),
@@ -297,6 +313,7 @@ class _MobileList extends StatelessWidget {
         branch: branches[i],
         canEdit: canEdit,
         onEdit: () => onEdit(branches[i]),
+        onCounters: () => _openCounters(context, branches[i]),
       ),
     );
   }

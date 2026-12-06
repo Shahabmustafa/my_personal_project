@@ -20,8 +20,9 @@ class ExpenseRepository {
   Future<List<ExpenseEntryModel>> getAllBranchEntries() =>
       _datasource.getAllBranchEntries();
 
-  Future<String?> getTodaysCashCounterId(String branchId) =>
-      _datasource.getTodaysCashCounterId(branchId);
+  Future<String?> getTodaysCashCounterId(String branchId,
+          {String? counterId}) =>
+      _datasource.getTodaysCashCounterId(branchId, counterId: counterId);
 
   Future<void> addEntry({
     required String branchId,
@@ -29,6 +30,7 @@ class ExpenseRepository {
     required String expenseHeadId,
     required double amount,
     String? note,
+    bool paidByHeadOffice = false,
   }) =>
       _datasource.addEntry(
         branchId: branchId,
@@ -36,6 +38,7 @@ class ExpenseRepository {
         expenseHeadId: expenseHeadId,
         amount: amount,
         note: note,
+        paidByHeadOffice: paidByHeadOffice,
       );
 
   Future<void> updateEntry({

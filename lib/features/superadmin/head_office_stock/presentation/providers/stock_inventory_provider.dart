@@ -41,12 +41,14 @@ class HeadOfficeStockNotifier
   Future<void> reloadCurrentPage() async {
     if (state.isFirstLoad) return;
     try {
-      final result =
-          await fetchPage(state.requestFor(state.page, withCount: true));
+      final result = await fetchPage(
+        state.requestFor(state.page, withCount: true),
+      );
       state = state.copyWith(
         rows: result.rows,
-        totalCount:
-            result.totalCount < 0 ? state.totalCount : result.totalCount,
+        totalCount: result.totalCount < 0
+            ? state.totalCount
+            : result.totalCount,
       );
     } catch (_) {
       // Agli change ya manual Refresh par phir try hoga.
@@ -59,36 +61,42 @@ class HeadOfficeStockNotifier
     if (target == state.page && !state.isFirstLoad) return;
     state = state.copyWith(isFirstLoad: true, clearError: true);
     try {
-      final result =
-          await fetchPage(state.requestFor(target, withCount: false));
+      final result = await fetchPage(
+        state.requestFor(target, withCount: false),
+      );
       state = state.copyWith(
-          rows: result.rows, page: target, isFirstLoad: false);
+        rows: result.rows,
+        page: target,
+        isFirstLoad: false,
+      );
     } catch (e) {
-      state = state.copyWith(
-          isFirstLoad: false,
-          error: friendlyError(e));
+      state = state.copyWith(isFirstLoad: false, error: friendlyError(e));
     }
   }
 }
 
-final headOfficeStockProvider = StateNotifierProvider<HeadOfficeStockNotifier,
-    PaginatedListState<StockInventoryModel>>(
-  (ref) {
-    final notifier =
-        HeadOfficeStockNotifier(ref.read(stockInventoryRepositoryProvider));
-    // Realtime — assign stock / purchase / return se quantity badalte hi
-    // list update. Ek assignment kai rows badalta hai, is liye thoda ruk kar
-    // ek hi baar reload.
-    Timer? debounce;
-    ref.listen(tableChangesProvider('stock_inventory'), (_, _) {
-      debounce?.cancel();
-      debounce = Timer(
-          const Duration(milliseconds: 400), notifier.reloadCurrentPage);
+final headOfficeStockProvider =
+    StateNotifierProvider<
+      HeadOfficeStockNotifier,
+      PaginatedListState<StockInventoryModel>
+    >((ref) {
+      final notifier = HeadOfficeStockNotifier(
+        ref.read(stockInventoryRepositoryProvider),
+      );
+      // Realtime — assign stock / purchase / return se quantity badalte hi
+      // list update. Ek assignment kai rows badalta hai, is liye thoda ruk kar
+      // ek hi baar reload.
+      Timer? debounce;
+      ref.listen(tableChangesProvider('stock_inventory'), (_, _) {
+        debounce?.cancel();
+        debounce = Timer(
+          const Duration(milliseconds: 400),
+          notifier.reloadCurrentPage,
+        );
+      });
+      ref.onDispose(() => debounce?.cancel());
+      return notifier;
     });
-    ref.onDispose(() => debounce?.cancel());
-    return notifier;
-  },
-);
 
 class HeadOfficeStockStats {
   final int totalSkus;
@@ -107,45 +115,48 @@ class HeadOfficeStockStats {
   /// Poore stock mein 1–4 pairs / 0 pairs wale SKUs (filter se aazad).
   final int lowCount;
   final int outCount;
-  const HeadOfficeStockStats(
-      {this.totalSkus = 0,
-      this.totalArticles = 0,
-      this.totalQty = 0,
-      this.totalValue = 0,
-      this.totalPurchaseValue = 0,
-      this.lowStockCount = 0,
-      this.lowCount = 0,
-      this.outCount = 0});
+  const HeadOfficeStockStats({
+    this.totalSkus = 0,
+    this.totalArticles = 0,
+    this.totalQty = 0,
+    this.totalValue = 0,
+    this.totalPurchaseValue = 0,
+    this.lowStockCount = 0,
+    this.lowCount = 0,
+    this.outCount = 0,
+  });
 }
 
 final headOfficeStockStatsProvider =
     FutureProvider.autoDispose<HeadOfficeStockStats>((ref) async {
-  // Realtime — stock badalte hi cards ke totals bhi dobara.
-  ref.watch(tableChangesProvider('stock_inventory'));
-  // Low / Out of Stock button aur dropdown filters lagein to cards bhi unhi
-  // filters ke totals.
-  final f = ref.watch(headOfficeStockProvider.select((s) => s.filters));
-  final res =
-      await Supabase.instance.client.rpc('head_office_stock_stats', params: {
-    'p_level': f['stock_level'],
-    'p_category_id': f['category_id'],
-    'p_type_id': f['type_id'],
-    'p_brand_id': f['brand_id'],
-    'p_size_id': f['size_id'],
-  });
-  final j = (res as Map).cast<String, dynamic>();
-  return HeadOfficeStockStats(
-    totalSkus: (j['total_skus'] as num?)?.toInt() ?? 0,
-    totalArticles: (j['total_articles'] as num?)?.toInt() ?? 0,
-    totalQty: (j['total_qty'] as num?)?.toInt() ?? 0,
-    totalValue: (j['total_value'] as num?)?.toDouble() ?? 0,
-    totalPurchaseValue:
-        (j['total_purchase_value'] as num?)?.toDouble() ?? 0,
-    lowStockCount: (j['low_stock_count'] as num?)?.toInt() ?? 0,
-    lowCount: (j['low_count'] as num?)?.toInt() ?? 0,
-    outCount: (j['out_count'] as num?)?.toInt() ?? 0,
-  );
-});
+      // Realtime — stock badalte hi cards ke totals bhi dobara.
+      ref.watch(tableChangesProvider('stock_inventory'));
+      // Low / Out of Stock button aur dropdown filters lagein to cards bhi unhi
+      // filters ke totals.
+      final f = ref.watch(headOfficeStockProvider.select((s) => s.filters));
+      final res = await Supabase.instance.client.rpc(
+        'head_office_stock_stats',
+        params: {
+          'p_level': f['stock_level'],
+          'p_category_id': f['category_id'],
+          'p_type_id': f['type_id'],
+          'p_brand_id': f['brand_id'],
+          'p_size_id': f['size_id'],
+        },
+      );
+      final j = (res as Map).cast<String, dynamic>();
+      return HeadOfficeStockStats(
+        totalSkus: (j['total_skus'] as num?)?.toInt() ?? 0,
+        totalArticles: (j['total_articles'] as num?)?.toInt() ?? 0,
+        totalQty: (j['total_qty'] as num?)?.toInt() ?? 0,
+        totalValue: (j['total_value'] as num?)?.toDouble() ?? 0,
+        totalPurchaseValue:
+            (j['total_purchase_value'] as num?)?.toDouble() ?? 0,
+        lowStockCount: (j['low_stock_count'] as num?)?.toInt() ?? 0,
+        lowCount: (j['low_count'] as num?)?.toInt() ?? 0,
+        outCount: (j['out_count'] as num?)?.toInt() ?? 0,
+      );
+    });
 
 // ── Add action helper ────────────────────────────────────────────────────
 final headOfficeStockActionsProvider = Provider<HeadOfficeStockActions>(
@@ -157,8 +168,10 @@ class HeadOfficeStockActions {
   HeadOfficeStockActions(this._repo);
 
   /// Returns (error message or null, skipped duplicate labels, rows added).
-  Future<({String? error, List<String> skipped, List<StockInventoryModel> added})>
-      addBatchStock(List<StockInventoryModel> stocks) async {
+  Future<
+    ({String? error, List<String> skipped, List<StockInventoryModel> added})
+  >
+  addBatchStock(List<StockInventoryModel> stocks) async {
     try {
       final toInsert = <StockInventoryModel>[];
       final skipped = <String>[];
@@ -193,7 +206,7 @@ class HeadOfficeStockActions {
       return (
         error: friendlyError(e),
         skipped: <String>[],
-        added: <StockInventoryModel>[]
+        added: <StockInventoryModel>[],
       );
     }
   }
@@ -210,6 +223,31 @@ class HeadOfficeStockActions {
   Future<String?> updateDiscount(String stockId, double discount) async {
     try {
       await _repo.updateDiscount(stockId, discount);
+      return null;
+    } catch (e) {
+      return friendlyError(e);
+    }
+  }
+
+  Future<String?> updateAttributes({
+    required String stockId,
+    required String sizeId,
+    required String colorId,
+    required String brandId,
+    required String categoryId,
+    required String typeId,
+    String? companyId,
+  }) async {
+    try {
+      await _repo.updateAttributes(
+        stockId: stockId,
+        sizeId: sizeId,
+        colorId: colorId,
+        brandId: brandId,
+        categoryId: categoryId,
+        typeId: typeId,
+        companyId: companyId,
+      );
       return null;
     } catch (e) {
       return friendlyError(e);

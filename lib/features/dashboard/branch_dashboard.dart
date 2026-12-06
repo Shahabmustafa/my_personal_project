@@ -25,6 +25,7 @@ import '../branch/return_stock_to_other_branch/presentation/providers/branch_sto
     show incomingStockReturnNotifyProvider, incomingStockReturnsProvider;
 import 'package:safishoe_app/core/widget/stock_notification.dart';
 import '../branch/return_stock_to_warehouse/presentation/screens/branch_warehouse_return_screen.dart';
+import '../branch/shared/current_branch_provider.dart';
 import '../branch/sale_claim/presentation/screens/sale_claims_screen.dart';
 import '../branch/sale_exchange/presentation/screens/sale_exchange_invoice_picker_screen.dart';
 import '../branch/sale_invoice/presentation/screens/sale_invoice_screen.dart';
@@ -369,6 +370,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       selectedIndex: _index,
       userName: user?.username ?? '',
       userRole: user?.roleDisplayName ?? '',
+      headerSubtitle: ref.watch(currentBranchNameProvider).asData?.value,
       onSelect: (i) => setState(() => _index = i),
       onLogout: () async {
         await ref.read(authProvider.notifier).logout();

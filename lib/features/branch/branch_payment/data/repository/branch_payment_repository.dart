@@ -9,7 +9,13 @@ class BranchPaymentRepository {
     required String branchId,
     required double amount,
     String? notes,
-  }) => _datasource.createPayment(branchId: branchId, amount: amount, notes: notes);
+    String? counterId,
+  }) => _datasource.createPayment(
+        branchId: branchId,
+        amount: amount,
+        notes: notes,
+        counterId: counterId,
+      );
 
   Future<List<BranchPaymentModel>> getIncomingPayments(String headOfficeId) =>
       _datasource.fetchIncomingPayments(headOfficeId);

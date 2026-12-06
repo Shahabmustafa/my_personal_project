@@ -57,16 +57,18 @@ class ExpenseDatasource {
 
   /// Aaj ke din ka branch_cash_counter row (nightly cron se banta hai) —
   /// expense entry usi se link hoti hai.
-  Future<String?> getTodaysCashCounterId(String branchId) async {
+  /// [counterId] null ho to branch ka default (pehla) counter.
+  Future<String?> getTodaysCashCounterId(String branchId,
+      {String? counterId}) async {
     if (branchId.isEmpty) return null;
-    final data = await _client
-        .from('branch_cash_counter')
-        .select('id')
-        .eq('branch_id', branchId)
-        .order('created_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
-    return data?['id']?.toString();
+    var c = counterId;
+    c ??= (await _client
+            .rpc('default_counter_id', params: {'p_branch': branchId}))
+        ?.toString();
+    if (c == null) return null;
+    final id =
+        await _client.rpc('get_or_create_counter_row', params: {'p_counter': c});
+    return id?.toString();
   }
 
   Future<void> addEntry({
@@ -75,6 +77,7 @@ class ExpenseDatasource {
     required String expenseHeadId,
     required double amount,
     String? note,
+    bool paidByHeadOffice = false,
   }) async {
     await _client.from('expense_entries').insert({
       'branch_id': branchId,
@@ -82,6 +85,7 @@ class ExpenseDatasource {
       'expense_head_id': expenseHeadId,
       'amount': amount,
       'note': note,
+      if (paidByHeadOffice) 'paid_by_head_office': true,
     });
   }
 

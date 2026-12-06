@@ -52,9 +52,8 @@ class BranchOverviewDatasource {
           .from('branch_cash_counter')
           .select('total_sale, expense')
           .eq('branch_id', branchId)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle(),
+          .gte('created_at', todayUtc)
+          .lt('created_at', tomorrowUtc),
       _client
           .from('sale_returns')
           .select('total_amount')
@@ -69,8 +68,11 @@ class BranchOverviewDatasource {
           .lt('created_at', tomorrowUtc),
     ]);
 
-    final res = results[0] as Map<String, dynamic>?;
-    if (res == null) return (todaySale: 0.0, todayExpense: 0.0);
+    // Aaj ki saari counter rows (branch ke har counter ki ek) ka total.
+    final counterRows = results[0] as List<dynamic>;
+    if (counterRows.isEmpty) return (todaySale: 0.0, todayExpense: 0.0);
+    double sumOf(String k) => counterRows.fold<double>(
+        0, (s, r) => s + _toDouble((r as Map)[k]));
 
     // Net sale = sale − returns + exchange ka farq (admin dashboard jaisa).
     final returns = (results[1] as List<dynamic>)
@@ -79,8 +81,8 @@ class BranchOverviewDatasource {
         0, (s, r) => s + _toDouble((r as Map)['difference_amount']));
 
     return (
-      todaySale: _toDouble(res['total_sale']) - returns + exchangeDiff,
-      todayExpense: _toDouble(res['expense']),
+      todaySale: sumOf('total_sale') - returns + exchangeDiff,
+      todayExpense: sumOf('expense'),
     );
   }
 

@@ -10,10 +10,16 @@ class BranchPaymentDatasource {
     required String branchId,
     required double amount,
     String? notes,
+    String? counterId,
   }) async {
     await _client.rpc(
       'create_branch_payment',
-      params: {'p_branch_id': branchId, 'p_amount': amount, 'p_notes': notes},
+      params: {
+        'p_branch_id': branchId,
+        'p_amount': amount,
+        'p_notes': notes,
+        'p_counter_id': counterId,
+      },
     );
   }
 

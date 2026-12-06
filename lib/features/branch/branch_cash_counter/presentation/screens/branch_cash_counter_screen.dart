@@ -7,6 +7,9 @@ import '../../../shared/current_branch_provider.dart';
 import '../../../../../core/pagination/pagination.dart';
 import '../../data/model/branch_cash_counter_model.dart';
 import '../providers/branch_cash_counter_provider.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart';
+import '../../../branch_counters/data/branch_counter_model.dart';
+import 'package:safishoe_app/core/widget/app_dropdown.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -30,10 +33,11 @@ class _BranchCashCounterScreenState
 
   /// [available] is today's running balance — the most recent record is
   /// today's counter (rows are loaded newest first).
-  Future<void> _onPay(double available) async {
+  Future<void> _onPay(double available, String counterId) async {
     final paid = await showDialog<bool>(
       context: context,
-      builder: (_) => _PayToHeadOfficeDialog(available: available),
+      builder: (_) => _PayToHeadOfficeDialog(
+          available: available, counterId: counterId),
     );
     if (paid != true || !mounted) return;
     ref.read(branchCashCounterProvider.notifier).refresh();
@@ -49,6 +53,15 @@ class _BranchCashCounterScreenState
     final stats = ref.watch(branchCashCounterStatsProvider);
     final notifier = ref.read(branchCashCounterProvider.notifier);
     final isMobile = MediaQuery.of(context).size.width < 768;
+    final counters = ref.watch(currentBranchCountersProvider);
+    final myCounter = ref.watch(myCounterIdProvider);
+    final counterId = ref.watch(effectiveCounterIdProvider);
+    // Manager ko sirf apna counter; baqi ko (2+ counters hon to) chunne ka option.
+    final showCounterPicker = myCounter == null && counters.length > 1;
+    BranchCounter? selectedCounter;
+    for (final c in counters) {
+      if (c.id == counterId) selectedCounter = c;
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
@@ -69,21 +82,40 @@ class _BranchCashCounterScreenState
                           style: TextStyle(
                               fontSize: 22, fontWeight: FontWeight.bold)),
                       Text(
-                          '${state.isFirstLoad ? '…' : groupThousands(state.totalCount)} record${state.totalCount == 1 ? '' : 's'} — read only',
+                          '${selectedCounter != null && counters.length > 1 ? '${selectedCounter.label} · ' : ''}${state.isFirstLoad ? '…' : groupThousands(state.totalCount)} record${state.totalCount == 1 ? '' : 's'} — read only',
                           style: const TextStyle(
                               fontSize: 13, color: Color(0xFF8A8FA3))),
                     ],
                   ),
                 ),
+                if (showCounterPicker) ...[
+                  SizedBox(
+                    width: 200,
+                    child: AppSearchDropdown<BranchCounter?>(
+                      label: 'Counter',
+                      items: [null, ...counters],
+                      selectedItem: selectedCounter,
+                      itemLabel: (c) => c == null ? 'All Counters' : c.label,
+                      showSearchBox: false,
+                      onChanged: (c) => ref
+                          .read(selectedCounterIdProvider.notifier)
+                          .state = c?.id,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 RefreshIconButton(
                     onRefresh: () => ref.read(branchCashCounterProvider.notifier).refresh()),
                 const SizedBox(width: 8),
                 FilledButton.icon(
                   // Aaj ka balance sab se naya record hai — search lagi ho to
                   // rows filtered hoti hain, is liye tab Pay band rehta hai.
-                  onPressed: state.rows.isEmpty || state.search.isNotEmpty
+                  // Payment kisi ek counter se hoti hai, is liye counter chuna ho.
+                  onPressed: state.rows.isEmpty ||
+                          state.search.isNotEmpty ||
+                          counterId == null
                       ? null
-                      : () => _onPay(state.rows.first.totalAmount),
+                      : () => _onPay(state.rows.first.totalAmount, counterId),
                   icon: const AppIcon(AppIcons.sendOutlined,
                       size: 16, color: Colors.white),
                   label: Text(isMobile ? 'Pay' : 'Pay to Head Office'),
@@ -658,7 +690,9 @@ InputDecoration _searchDecor(String hint) => InputDecoration(
 
 class _PayToHeadOfficeDialog extends ConsumerStatefulWidget {
   final double available;
-  const _PayToHeadOfficeDialog({required this.available});
+  final String counterId;
+  const _PayToHeadOfficeDialog(
+      {required this.available, required this.counterId});
 
   @override
   ConsumerState<_PayToHeadOfficeDialog> createState() =>
@@ -691,6 +725,7 @@ class _PayToHeadOfficeDialogState
             branchId: ref.read(currentBranchIdProvider),
             amount: double.parse(_amountCtrl.text),
             notes: _notesCtrl.text,
+            counterId: widget.counterId,
           );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {

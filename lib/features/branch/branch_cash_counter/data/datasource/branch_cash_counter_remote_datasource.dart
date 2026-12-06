@@ -84,6 +84,7 @@ class BranchCashCounterRemoteDatasource {
   Future<PageResult<BranchCashCounterModel>> fetchPage(
     PageRequest request, {
     required String branchId,
+    String? counterId,
   }) async {
     final search = CashCounterSearch.parse(request.search);
     if (branchId.isEmpty || search.matchesNothing) {
@@ -94,6 +95,7 @@ class BranchCashCounterRemoteDatasource {
         .from('branch_cash_counter')
         .select()
         .eq('branch_id', branchId);
+    if (counterId != null) query = query.eq('counter_id', counterId);
     if (search.from != null) query = query.gte('created_at', search.from!.toIso8601String());
     if (search.to != null) query = query.lt('created_at', search.to!.toIso8601String());
     if (search.totalSale != null) query = query.eq('total_sale', search.totalSale!);
@@ -109,6 +111,7 @@ class BranchCashCounterRemoteDatasource {
   Future<BranchCashCounterStats> fetchStats(
     String branchId, {
     String search = '',
+    String? counterId,
   }) async {
     final parsed = CashCounterSearch.parse(search);
     if (branchId.isEmpty || parsed.matchesNothing) {
@@ -119,6 +122,7 @@ class BranchCashCounterRemoteDatasource {
       'p_from': parsed.from?.toIso8601String(),
       'p_to': parsed.to?.toIso8601String(),
       'p_total_sale': parsed.totalSale,
+      'p_counter_id': counterId,
     });
     return BranchCashCounterStats.fromJson((res as Map).cast<String, dynamic>());
   }

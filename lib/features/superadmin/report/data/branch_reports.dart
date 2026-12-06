@@ -63,6 +63,11 @@ Future<Map<String, String>> _branchNames() async {
   return {for (final r in rows) r['id'].toString(): r['branch_name'] as String};
 }
 
+Future<Map<String, String>> _counterNames() async {
+  final rows = await _c.from('branch_counters').select('id, name');
+  return {for (final r in rows) r['id'].toString(): r['name'] as String};
+}
+
 String _pairsOf(List<Map<String, dynamic>> items) =>
     '${items.fold<int>(0, (s, r) => s + _i(r['quantity']))}';
 
@@ -80,6 +85,7 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
   });
   final showBranch = q.branchId == null;
   final bn = showBranch ? await _branchNames() : const <String, String>{};
+  final cn = await _counterNames();
 
   double sum(String k) => rows.fold(0.0, (s, r) => s + _n(r[k]));
   double net(Map<String, dynamic> r) =>
@@ -103,6 +109,7 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
     columns: [
       'Date',
       if (showBranch) 'Branch',
+      'Counter',
       'Cash Sale',
       'Card Sale',
       'Total Sale',
@@ -113,13 +120,14 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
       'Paid',
       'Total Amount',
     ],
-    numericColumns: {for (var i = showBranch ? 2 : 1; i < (showBranch ? 11 : 10); i++) i},
+    numericColumns: {for (var i = showBranch ? 3 : 2; i < (showBranch ? 12 : 11); i++) i},
     rows: [
       for (final r in rows)
         SimpleReportRow(
           [
             fmtDate(_t(r['created_at'])),
             if (showBranch) bn[r['branch_id'].toString()] ?? '—',
+            cn[r['counter_id']?.toString()] ?? '—',
             rs(_n(r['cash_sale'])),
             rs(_n(r['card_sale'])),
             rs(_n(r['total_sale'])),
@@ -143,6 +151,7 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
               title: 'Cash Counter — ${fmtDate(_t(r['created_at']))}',
               fields: [
                 if (showBranch) ('Branch', bn[r['branch_id'].toString()] ?? '—'),
+                ('Counter', cn[r['counter_id']?.toString()] ?? '—'),
                 ('Cash Sale', rs(_n(r['cash_sale']))),
                 ('Card Sale', rs(_n(r['card_sale']))),
                 ('Total Sale', rs(_n(r['total_sale']))),

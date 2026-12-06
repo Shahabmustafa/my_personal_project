@@ -9,6 +9,9 @@ class ExpenseEntryModel {
   final String? note;
   final DateTime createdAt;
 
+  /// Head office ne pay kiya (HO cash counter se kata) — branch ko dikhane ke liye.
+  final bool paidByHeadOffice;
+
   const ExpenseEntryModel({
     required this.id,
     required this.branchId,
@@ -19,6 +22,7 @@ class ExpenseEntryModel {
     required this.amount,
     this.note,
     required this.createdAt,
+    this.paidByHeadOffice = false,
   });
 
   static double _toDouble(dynamic v) {
@@ -43,6 +47,7 @@ class ExpenseEntryModel {
       expenseHeadName: head?['name']?.toString() ?? '—',
       amount: _toDouble(json['amount']),
       note: json['note']?.toString(),
+      paidByHeadOffice: json['paid_by_head_office'] == true,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
           : DateTime.now(),

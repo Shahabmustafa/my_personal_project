@@ -19,6 +19,8 @@ import 'package:safishoe_app/core/widget/stock_filter_dropdown.dart';
 import 'package:safishoe_app/core/service/print/stock_report_printer.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/app_dropdown.dart';
+import 'package:safishoe_app/features/catalog/stock_lookup/stock_lookup_provider.dart';
 
 /// Superadmin stock view — head office ka stock (`stock_inventory` table).
 /// Warehouse se koi taalluq nahi. Add / Edit / Delete + barcode print/copy.
@@ -136,9 +138,9 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))),
+        );
       }
     } finally {
       if (mounted) setState(() => _printing = false);
@@ -231,7 +233,8 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
             SizedBox(
               // Chhota rakha taake Print button Type ke sath usi line mein aaye.
               width: isMobile ? double.infinity : 250,
-              child: TextField(cursorHeight: 16, 
+              child: TextField(
+                cursorHeight: 16,
                 controller: _searchCtrl,
                 onChanged: notifier.setSearch,
                 decoration: InputDecoration(
@@ -345,7 +348,6 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
         ),
       ),
     ];
-
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
@@ -463,7 +465,8 @@ void _copyBarcode(BuildContext context, String barcode) {
       content: Text('Barcode copied: $barcode'),
       duration: const Duration(seconds: 2),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    ),
   );
 }
 
@@ -493,8 +496,7 @@ void _confirmDelete(
             await _refresh(ref);
             if (err != null && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(friendlyError(err, prefix: 'Error: ')),),
+                SnackBar(content: Text(friendlyError(err, prefix: 'Error: '))),
               );
             }
           },
@@ -516,6 +518,20 @@ void _showEditDialog(
   );
   final formKey = GlobalKey<FormState>();
   bool saving = false;
+  String sizeId = s.sizeId;
+  String colorId = s.colorId;
+  String brandId = s.brandId;
+  String categoryId = s.categoryId;
+  String typeId = s.typeId;
+  String? companyId = s.companyId;
+  String? attrError;
+
+  StockLookupItem? pick(List<StockLookupItem> l, String? id) {
+    for (final i in l) {
+      if (i.id == id) return i;
+    }
+    return null;
+  }
 
   showDialog(
     context: context,
@@ -527,77 +543,209 @@ void _showEditDialog(
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         content: SizedBox(
-          width: 360,
+          width: 440,
           child: Form(
             key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  s.productName ?? s.barcode,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(cursorHeight: 16, 
-                  controller: qtyCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    labelText: 'Quantity *',
-                    prefixIcon: const TextFieldIcon(
-                      AppIcons.numbersOutlined,
-                      size: 24,
-                    ),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    s.productName ?? s.barcode,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey,
                     ),
                   ),
-                  validator: (v) {
-                    final n = int.tryParse((v ?? '').trim());
-                    if (n == null || n < 0) return 'Enter a valid quantity';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(cursorHeight: 16, 
-                  controller: discountCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  const SizedBox(height: 16),
+                  Consumer(
+                    builder: (_, cref, __) {
+                      final sizes =
+                          cref.watch(stockSizesProvider).value ??
+                          const <StockLookupItem>[];
+                      final colors =
+                          cref.watch(stockColorsProvider).value ??
+                          const <StockLookupItem>[];
+                      final brands =
+                          cref.watch(stockBrandsProvider).value ??
+                          const <StockLookupItem>[];
+                      final cats =
+                          cref.watch(stockCategoriesProvider).value ??
+                          const <StockLookupItem>[];
+                      final types =
+                          cref.watch(stockTypesProvider).value ??
+                          const <StockLookupItem>[];
+                      final comps =
+                          cref.watch(stockCompaniesProvider).value ??
+                          const <StockLookupItem>[];
+                      Widget dd(
+                        String label,
+                        List<StockLookupItem> items,
+                        String? cur,
+                        void Function(StockLookupItem?) on,
+                      ) {
+                        return AppSearchDropdown<StockLookupItem>(
+                          label: label,
+                          items: items,
+                          selectedItem: pick(items, cur),
+                          itemLabel: (i) => i.label,
+                          onChanged: (v) => setDialogState(() {
+                            attrError = null;
+                            on(v);
+                          }),
+                        );
+                      }
+
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: dd(
+                                  'Color',
+                                  colors,
+                                  colorId,
+                                  (v) => colorId = v?.id ?? colorId,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: dd(
+                                  'Size',
+                                  sizes,
+                                  sizeId,
+                                  (v) => sizeId = v?.id ?? sizeId,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: dd(
+                                  'Brand',
+                                  brands,
+                                  brandId,
+                                  (v) => brandId = v?.id ?? brandId,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: dd(
+                                  'Category',
+                                  cats,
+                                  categoryId,
+                                  (v) => categoryId = v?.id ?? categoryId,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: dd(
+                                  'Type',
+                                  types,
+                                  typeId,
+                                  (v) => typeId = v?.id ?? typeId,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: dd(
+                                  'Company',
+                                  comps,
+                                  companyId,
+                                  (v) => companyId = v?.id,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Changes apply to this article everywhere: branch stock, assigned stock, returns, purchase and sale records.',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          if (attrError != null) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              attrError!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                        ],
+                      );
+                    },
                   ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: 'Discount %',
-                    prefixIcon: const TextFieldIcon(
-                      AppIcons.percentOutlined,
-                      size: 24,
+                  TextFormField(
+                    cursorHeight: 16,
+                    controller: qtyCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(
+                      labelText: 'Quantity *',
+                      prefixIcon: const TextFieldIcon(
+                        AppIcons.numbersOutlined,
+                        size: 24,
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    validator: (v) {
+                      final n = int.tryParse((v ?? '').trim());
+                      if (n == null || n < 0) return 'Enter a valid quantity';
+                      return null;
+                    },
                   ),
-                  validator: (v) {
-                    final n = double.tryParse((v ?? '').trim());
-                    if (n == null || n < 0) return 'Enter a valid discount';
-                    return null;
-                  },
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    cursorHeight: 16,
+                    controller: discountCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+                    ],
+                    decoration: InputDecoration(
+                      labelText: 'Discount %',
+                      prefixIcon: const TextFieldIcon(
+                        AppIcons.percentOutlined,
+                        size: 24,
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    validator: (v) {
+                      final n = double.tryParse((v ?? '').trim());
+                      if (n == null || n < 0) return 'Enter a valid discount';
+                      return null;
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -621,6 +769,31 @@ void _showEditDialog(
                     if (!formKey.currentState!.validate()) return;
                     setDialogState(() => saving = true);
                     final actions = ref.read(headOfficeStockActionsProvider);
+                    final changed =
+                        sizeId != s.sizeId ||
+                        colorId != s.colorId ||
+                        brandId != s.brandId ||
+                        categoryId != s.categoryId ||
+                        typeId != s.typeId ||
+                        companyId != s.companyId;
+                    if (changed) {
+                      final aErr = await actions.updateAttributes(
+                        stockId: s.id,
+                        sizeId: sizeId,
+                        colorId: colorId,
+                        brandId: brandId,
+                        categoryId: categoryId,
+                        typeId: typeId,
+                        companyId: companyId,
+                      );
+                      if (aErr != null) {
+                        setDialogState(() {
+                          saving = false;
+                          attrError = aErr;
+                        });
+                        return;
+                      }
+                    }
                     final qtyErr = await actions.updateQuantity(
                       s.id,
                       int.parse(qtyCtrl.text.trim()),
@@ -639,7 +812,8 @@ void _showEditDialog(
                             err == null
                                 ? 'Stock updated successfully!'
                                 : friendlyError(err, prefix: 'Error: '),
-                          ),),
+                          ),
+                        ),
                       );
                     }
                   },
@@ -1010,34 +1184,34 @@ class _MobileBody extends StatelessWidget {
           return false;
         },
         child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          ...top,
-          if (status != null)
-            status
-          else
-            for (var index = 0; index < rows.length; index++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _MobileCard(
-                  g: rows[index],
-                  serial: index + 1,
-                  onTap: () => onOpen(rows[index].first),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            ...top,
+            if (status != null)
+              status
+            else
+              for (var index = 0; index < rows.length; index++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _MobileCard(
+                    g: rows[index],
+                    serial: index + 1,
+                    onTap: () => onOpen(rows[index].first),
+                  ),
+                ),
+            if (state.isLoadingMore)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
               ),
-          if (state.isLoadingMore)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 14),
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            ),
-        ],
+          ],
         ),
       ),
     );

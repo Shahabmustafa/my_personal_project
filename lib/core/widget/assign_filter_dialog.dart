@@ -158,6 +158,7 @@ Future<AssignFilterResult?> showAssignFilterDialog(
                   options: branches,
                   value: branch,
                   onChanged: (v) => setLocal(() => branch = v),
+                  expand: true,
                 ),
               if (branches2 != null) ...[
                 const SizedBox(height: 16),
@@ -167,6 +168,7 @@ Future<AssignFilterResult?> showAssignFilterDialog(
                   options: branches2,
                   value: branch2,
                   onChanged: (v) => setLocal(() => branch2 = v),
+                  expand: true,
                 ),
               ],
               if (showBranch || branches2 != null) const SizedBox(height: 16),
