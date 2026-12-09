@@ -144,7 +144,6 @@ class B1g1OffersScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Offer?'),
         content: Text('Delete the offer "${o.name}"?'),
         actions: [

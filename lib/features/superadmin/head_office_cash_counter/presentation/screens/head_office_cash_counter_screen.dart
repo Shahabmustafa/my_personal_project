@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
@@ -46,11 +47,7 @@ class _HeadOfficeCashCounterScreenState
         (_, next) {
       if (next.status == HeadOfficeCashCounterStatus.error &&
           next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.errorMessage!),
-            behavior: SnackBarBehavior.floating,),
-        );
+        AppToast.error(next.errorMessage!);
       }
     });
 

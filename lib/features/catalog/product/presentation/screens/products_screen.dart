@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +34,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Product'),
         content: Text('Delete "${product.articleName}"?'),
         actions: [
@@ -53,9 +53,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   .read(productProvider.notifier)
                   .delete(product.id, product.imageUrl);
               if (error != null && mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(error),
-                  behavior: SnackBarBehavior.floating,));
+                AppToast.error(error);
               }
             },
             child: const Text('Delete'),

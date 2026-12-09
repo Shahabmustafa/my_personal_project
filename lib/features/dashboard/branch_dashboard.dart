@@ -1,3 +1,4 @@
+import 'package:safishoe_app/features/branch/branch_stock_inventory/presentation/povider/discount_notification_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/features/dashboard/shortcuts_screen.dart';
@@ -299,6 +300,24 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       final number = next.value;
       if (number == null) return;
       _showAssignmentNotification(context, number, assignIndex);
+    });
+
+    // Realtime — head office ne kisi article par discount lagaya / hataya.
+    final discountIndex = visible.indexWhere(
+      (i) => _navItems[i].label == 'Discount Stock',
+    );
+    ref.listen(discountNotificationProvider, (_, next) {
+      final message = next.value?.message;
+      if (message == null || message.isEmpty) return;
+      showStockNotification(
+        context,
+        title: 'Discount updated',
+        subtitle: message,
+        icon: Icons.local_offer_outlined,
+        onView: discountIndex < 0
+            ? null
+            : () => setState(() => _index = discountIndex),
+      );
     });
 
     // Accept/reject ka intezar karne wale assignments — sidebar badge.

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 
@@ -47,6 +48,8 @@ class AppSearchDropdown<T> extends StatelessWidget {
     final hasError = errorText != null;
 
     return DropdownSearch<T>(
+      clickProps: appDropdownClickProps,
+      suffixProps: appDropdownSuffixProps,
       items: (filter, _) => items
           .where((item) =>
           itemLabel(item).toLowerCase().contains(filter.toLowerCase()))
@@ -95,12 +98,7 @@ class AppSearchDropdown<T> extends StatelessWidget {
             isDense: true,
           ),
         ),
-        menuProps: MenuProps(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          elevation: 4,
-        ),
+        menuProps: appDropdownMenuProps,
         constraints: const BoxConstraints(maxHeight: 280),
         itemBuilder: (ctx, item, isSelected, _) => ListTile(
           dense: true,
@@ -185,7 +183,7 @@ class AppMultiSelectDropdown<T> extends StatelessWidget {
           const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           filled: true,
           fillColor: Colors.white,
-          suffixIcon: const TextFieldIcon(AppIcons.arrowDropDown, size: 24),
+          suffixIcon: const TextFieldIcon(AppIcons.arrowDropDown, size: 16),
         ),
         child: selectedItems.isEmpty
             ? Text(
@@ -258,15 +256,12 @@ class _MultiSelectDialogState<T> extends State<_MultiSelectDialog<T>> {
         .toList();
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       titlePadding: EdgeInsets.zero,
       title: Container(
         padding:
         const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: theme.colorScheme.primary,
-          borderRadius:
-          const BorderRadius.vertical(top: Radius.circular(12)),
         ),
         child: Row(
           children: [

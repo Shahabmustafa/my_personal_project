@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:dropdown_search/dropdown_search.dart';
@@ -116,6 +118,7 @@ class PurchaseReturnScreen extends ConsumerWidget {
                 ),
                 error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(returnInvoiceNumbersProvider)),
                 data: (invoices) => DropdownSearch<Map<String, String>>(
+                  clickProps: appDropdownClickProps,
                   items: (f, _) => invoices
                       .where(
                         (inv) => (inv['label'] ?? '').toLowerCase().contains(
@@ -134,6 +137,7 @@ class PurchaseReturnScreen extends ConsumerWidget {
                   // The decoration's suffixIcon is overridden by DropdownSearch;
                   // its own clear button calls onSelected(null) -> No Reference.
                   suffixProps: const DropdownSuffixProps(
+                    dropdownButtonProps: appDropdownButtonProps,
                     clearButtonProps: ClearButtonProps(
                       isVisible: true,
                       icon: AppIcon(AppIcons.clear, size: 18),
@@ -158,6 +162,7 @@ class PurchaseReturnScreen extends ConsumerWidget {
                     ),
                   ),
                   popupProps: const PopupProps.menu(
+                    menuProps: appDropdownMenuProps,
                     fit: FlexFit.loose,
                     showSearchBox: true,
                     constraints: BoxConstraints(maxHeight: 260),
@@ -376,18 +381,13 @@ class _ReturnFooter extends ConsumerWidget {
   Future<void> _onSaveReturn(BuildContext context, WidgetRef ref) async {
     final state = ref.read(purchaseReturnProvider);
     if (state.selectedCompany == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select a company first — a return needs a company'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.warning('Select a company first — a return needs a company');
       return;
     }
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             AppIcon(
@@ -520,10 +520,7 @@ class _ReturnFooter extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(err, prefix: 'Error: ')),),
-      );
+      AppToast.error(friendlyError(err, prefix: 'Error: '));
       return;
     }
 

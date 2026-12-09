@@ -5,6 +5,7 @@ import 'package:safishoe_app/core/constants/app_constants.dart';
 import 'package:safishoe_app/core/storage/tab_scoped_supabase_storage.dart';
 import 'package:safishoe_app/core/theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:toastification/toastification.dart';
 import 'features/auth/presentation/screens/app_gate.dart';
 import 'features/website/website_app.dart';
 
@@ -44,7 +45,8 @@ void main()async{
       pkceAsyncStorage: TabScopedGotrueAsyncStorage(),
     ),
   );
-  runApp(ProviderScope(child: const MyApp()));
+  // Toast messages (AppToast) ke liye wrapper.
+  runApp(const ProviderScope(child: ToastificationWrapper(child: MyApp())));
 }
 
 class MyApp extends StatelessWidget {
@@ -56,34 +58,6 @@ class MyApp extends StatelessWidget {
       title: 'Safi Shoes',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      // Har notification (SnackBar) top-right par, black background mein.
-      builder: (context, child) {
-        final size = MediaQuery.of(context).size;
-        final narrow = size.width < 600;
-        const boxWidth = 400.0;
-        final theme = Theme.of(context);
-        return Theme(
-          data: theme.copyWith(
-            snackBarTheme: SnackBarThemeData(
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: Colors.black,
-              contentTextStyle: const TextStyle(
-                  color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
-              actionTextColor: const Color(0xFF8ED4AA),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-              insetPadding: EdgeInsets.fromLTRB(
-                narrow ? 12 : size.width - boxWidth - 24,
-                0,
-                narrow ? 12 : 24,
-                // Bottom inset bada rakh kar snackbar ko upar le jate hain.
-                (size.height - 120).clamp(0, double.infinity),
-              ),
-            ),
-          ),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
       home: const AppGate(),
     );
   }

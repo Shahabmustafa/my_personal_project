@@ -78,7 +78,6 @@ class _EmployeeSalaryFormDialogState
         .toList();
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('Add Employee Salary',
           style: TextStyle(fontWeight: FontWeight.w600)),
       content: SizedBox(

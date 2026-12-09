@@ -21,7 +21,6 @@ class EmployeeSalaryHistoryDialog extends ConsumerWidget {
     final historyAsync = ref.watch(employeeSalaryHistoryProvider(salary.id));
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text('${salary.userName} — Salary History',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
       content: SizedBox(

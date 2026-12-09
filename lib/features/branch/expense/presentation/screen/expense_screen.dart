@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -326,7 +327,6 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
     }
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(children: [
         const AppIcon(AppIcons.receiptLongOutlined, color: _primary, size: 22),
         const SizedBox(width: 8),
@@ -490,12 +490,9 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
       Navigator.pop(context, _showBranch ? target.id : null);
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(error == null
-          ? (_isEdit ? 'Expense updated.' : 'Expense added.')
-          : friendlyError(error, prefix: 'Error: ')),
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),));
+    error == null
+        ? AppToast.success((_isEdit ? 'Expense updated.' : 'Expense added.'))
+        : AppToast.error(friendlyError(error, prefix: 'Error: '));
   }
 
   void _openAddHeadDialog(BuildContext context) {
@@ -553,7 +550,6 @@ class _AddHeadDialogState extends ConsumerState<_AddHeadDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('New Expense Head',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
       content: SizedBox(
@@ -975,7 +971,6 @@ Future<void> _confirmDelete(BuildContext context, WidgetRef ref,
   final confirm = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('Delete Expense?'),
       content: const Text(
           'This will remove the expense and reverse it from the cash counter.'),
@@ -995,9 +990,9 @@ Future<void> _confirmDelete(BuildContext context, WidgetRef ref,
   final error =
       await ref.read(expenseProvider(scope).notifier).deleteExpense(entry);
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(error == null ? 'Expense deleted.' : friendlyError(error, prefix: 'Error: ')),
-    behavior: SnackBarBehavior.floating,));
+  error == null
+      ? AppToast.success('Expense deleted.')
+      : AppToast.error(friendlyError(error, prefix: 'Error: '));
 }
 
 String _fmtDate(DateTime d) => dfmt.fmtDateTime(d);

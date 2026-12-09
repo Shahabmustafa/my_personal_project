@@ -115,7 +115,6 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
     final async = ref.watch(branchCountersProvider(widget.branchId));
     final counters = async.value ?? const <BranchCounter>[];
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text('Counters — ${widget.branchName}'),
       content: SizedBox(
         width: 460,
@@ -220,7 +219,6 @@ class _CounterFormState extends State<_CounterForm> {
       if (m.id == _managerId) selected = m;
     }
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(widget.counter == null ? 'Add Counter' : 'Edit Counter'),
       content: SizedBox(
         width: 380,

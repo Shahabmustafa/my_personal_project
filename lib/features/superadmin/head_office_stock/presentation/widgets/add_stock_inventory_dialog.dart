@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +26,6 @@ import 'package:safishoe_app/features/superadmin/head_office_assign_stock/presen
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
-import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/features/catalog/size/data/model/size_group_model.dart';
 import 'package:safishoe_app/features/catalog/size/presentation/providers/size_group_provider.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
@@ -70,6 +71,9 @@ class _AddStockInventoryDialogState
   bool _previewed = false;
   bool _saving = false;
 
+  final _scrollCtrl = ScrollController();
+  final _previewKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +98,7 @@ class _AddStockInventoryDialogState
     }
     _fillAllCtrl.dispose();
     _discountCtrl.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -190,6 +195,8 @@ class _AddStockInventoryDialogState
 
   void _generatePreview() {
     if (!_validate()) {
+      // Error wala field nazar aaye — details sab se upar hain.
+      if (_scrollCtrl.hasClients) _scrollCtrl.jumpTo(0);
       return;
     }
     final discount = double.tryParse(_discountCtrl.text.trim()) ?? 0;
@@ -219,6 +226,15 @@ class _AddStockInventoryDialogState
     setState(() {
       _previewRows = rows;
       _previewed = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final preview = _previewKey.currentContext;
+      if (preview != null) {
+        Scrollable.ensureVisible(
+          preview,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
     });
   }
 
@@ -329,10 +345,59 @@ class _AddStockInventoryDialogState
   }
 
   void _showSnack(String msg, Color color) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(msg)));
+    color == Colors.red ? AppToast.error(msg) : AppToast.success(msg);
   }
+
+  InputDecoration _decoration(String label, {String? hint}) {
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: color),
+    );
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      border: border(Colors.grey.shade300),
+      enabledBorder: border(Colors.grey.shade300),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      filled: true,
+      fillColor: Colors.white,
+    );
+  }
+
+  Widget _lookup(
+    String label,
+    List<StockLookupItem>? items,
+    StockLookupItem? selected,
+    ValueChanged<StockLookupItem?> set, {
+    String? error,
+    bool isRequired = true,
+  }) => AppSearchDropdown<StockLookupItem>(
+    label: label,
+    items: items ?? [],
+    selectedItem: selected,
+    itemLabel: (i) => i.label,
+    errorText: error,
+    isRequired: isRequired,
+    onChanged: (v) => setState(() {
+      set(v);
+      _previewed = false;
+    }),
+  );
+
+  /// Chori screen par 3 column, darmiyani par 2, phone par 1.
+  Widget _fieldGrid(List<Widget> fields) => LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 12.0;
+      final w = constraints.maxWidth;
+      final columns = w >= 600 ? 3 : (w >= 400 ? 2 : 1);
+      final width = (w - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: 14,
+        children: [for (final f in fields) SizedBox(width: width, child: f)],
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -348,6 +413,7 @@ class _AddStockInventoryDialogState
     final groups = groupsAsync.value ?? const <SizeGroupModel>[];
     final gridSizes = _gridSizes(sizesAsync.value ?? const [], groups);
     final totalPairs = gridSizes.fold<int>(0, (sum, s) => sum + _qtyOf(s.id));
+    final filledSizes = gridSizes.where((s) => _hasQty(s.id)).length;
 
     final isLoading = [
       productsAsync,
@@ -371,9 +437,7 @@ class _AddStockInventoryDialogState
           children: [
             _DialogHeader(
               title: 'Add Stock Entry',
-              subtitle: _previewed
-                  ? '${_previewRows.length} entries ready to save'
-                  : 'Fill details then preview',
+              subtitle: 'Choose the article, then enter quantity per size',
               onClose: () => Navigator.pop(context),
             ),
             if (isLoading)
@@ -381,187 +445,99 @@ class _AddStockInventoryDialogState
             else
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
+                  controller: _scrollCtrl,
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _SectionCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _SectionLabel(
-                              icon: AppIcons.inventory2Outlined,
-                              label: 'Product & Brand',
+                        step: 1,
+                        title: 'Article Details',
+                        child: _fieldGrid([
+                          _lookup(
+                            'Product (Article)',
+                            productsAsync.value,
+                            _product,
+                            (v) => _product = v,
+                            error: _productError,
+                          ),
+                          _lookup(
+                            'Brand',
+                            brandsAsync.value,
+                            _brand,
+                            (v) => _brand = v,
+                            error: _brandError,
+                          ),
+                          _lookup(
+                            'Color',
+                            colorsAsync.value,
+                            _color,
+                            (v) => _color = v,
+                            error: _colorsError,
+                          ),
+                          _lookup(
+                            'Category',
+                            categoriesAsync.value,
+                            _category,
+                            (v) => _category = v,
+                            error: _categoriesError,
+                          ),
+                          _lookup(
+                            'Type',
+                            typesAsync.value,
+                            _type,
+                            (v) => _type = v,
+                            error: _typesError,
+                          ),
+                          _lookup(
+                            'Company (optional)',
+                            companiesAsync.value,
+                            _company,
+                            (v) => _company = v,
+                            isRequired: false,
+                          ),
+                          TextFormField(
+                            cursorHeight: 16,
+                            controller: _discountCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
                             ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: AppSearchDropdown<StockLookupItem>(
-                                    label: 'Product (Article)',
-                                    items: productsAsync.value ?? [],
-                                    selectedItem: _product,
-                                    itemLabel: (p) => p.label,
-                                    errorText: _productError,
-                                    isRequired: true,
-                                    prefixIcon: const TextFieldIcon(
-                                      AppIcons.inventory2Outlined,
-                                      size: 24,
-                                    ),
-                                    onChanged: (p) => setState(() {
-                                      _product = p;
-                                      _previewed = false;
-                                    }),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: AppSearchDropdown<StockLookupItem>(
-                                    label: 'Brand',
-                                    items: brandsAsync.value ?? [],
-                                    selectedItem: _brand,
-                                    itemLabel: (b) => b.label,
-                                    errorText: _brandError,
-                                    isRequired: true,
-                                    prefixIcon: const TextFieldIcon(
-                                      AppIcons.brandingWatermarkOutlined,
-                                      size: 24,
-                                    ),
-                                    onChanged: (b) => setState(() {
-                                      _brand = b;
-                                      _previewed = false;
-                                    }),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 2,
-                                  child: AppSearchDropdown<StockLookupItem>(
-                                    label: 'Company (optional)',
-                                    items: companiesAsync.value ?? [],
-                                    selectedItem: _company,
-                                    itemLabel: (c) => c.label,
-                                    prefixIcon: const TextFieldIcon(
-                                      AppIcons.businessOutlined,
-                                      size: 24,
-                                    ),
-                                    onChanged: (c) => setState(() {
-                                      _company = c;
-                                      _previewed = false;
-                                    }),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  flex: 1,
-                                  child: TextFormField(
-                                    cursorHeight: 16,
-                                    controller: _discountCtrl,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'^\d*\.?\d*$'),
-                                      ),
-                                    ],
-                                    decoration: InputDecoration(
-                                      labelText: 'Discount %',
-                                      prefixIcon: const TextFieldIcon(
-                                        AppIcons.percentOutlined,
-                                        size: 24,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide(
-                                          color: Colors.grey.shade300,
-                                        ),
-                                      ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 14,
-                                          ),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                    ),
-                                    onChanged: (_) =>
-                                        setState(() => _previewed = false),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d*$'),
+                              ),
+                            ],
+                            decoration: _decoration('Discount %'),
+                            onChanged: (_) =>
+                                setState(() => _previewed = false),
+                          ),
+                        ]),
                       ),
                       const SizedBox(height: 14),
                       _SectionCard(
+                        step: 2,
+                        title: 'Sizes & Quantities',
+                        hint: 'Blank sizes are skipped',
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Expanded(
-                                  child: _SectionLabel(
-                                    icon: AppIcons.formatSizeOutlined,
-                                    label:
-                                        'Sizes & Quantities  —  blank size is skipped',
-                                  ),
-                                ),
-                                if (totalPairs > 0)
-                                  Text(
-                                    '$totalPairs pairs',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  flex: 3,
+                                SizedBox(
+                                  width: 220,
                                   child: DropdownButtonFormField<String?>(
+                                    icon: appDropdownIcon,
+                                    borderRadius: BorderRadius.circular(10),
+                                    focusColor: Colors.transparent,
                                     initialValue:
                                         groups.any((g) => g.id == _groupId)
                                         ? _groupId
                                         : null,
                                     isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: 'Size Group',
-                                      prefixIcon: const TextFieldIcon(
-                                        AppIcons.formatSizeOutlined,
-                                        size: 24,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide(
-                                          color: Colors.grey.shade300,
-                                        ),
-                                      ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 14,
-                                          ),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                    ),
+                                    decoration: _decoration('Size Group'),
                                     items: [
                                       const DropdownMenuItem<String?>(
                                         value: null,
@@ -580,9 +556,8 @@ class _AddStockInventoryDialogState
                                     }),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  flex: 2,
+                                SizedBox(
+                                  width: 180,
                                   child: TextField(
                                     cursorHeight: 16,
                                     controller: _fillAllCtrl,
@@ -590,34 +565,17 @@ class _AddStockInventoryDialogState
                                     inputFormatters: [
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
-                                    decoration: InputDecoration(
-                                      labelText: 'Same qty in all',
-                                      hintText: 'e.g. 12',
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide(
-                                          color: Colors.grey.shade300,
-                                        ),
-                                      ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 14,
-                                          ),
-                                      filled: true,
-                                      fillColor: Colors.white,
+                                    decoration: _decoration(
+                                      'Same qty in all',
+                                      hint: 'e.g. 12',
                                     ),
                                     onSubmitted: (_) => _fillAll(),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                FilledButton(
+                                FilledButton.tonal(
                                   onPressed: _fillAll,
                                   style: FilledButton.styleFrom(
-                                    minimumSize: const Size(64, 48),
+                                    minimumSize: const Size(72, 46),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
@@ -631,7 +589,7 @@ class _AddStockInventoryDialogState
                               ],
                             ),
                             if (_sizesError != null) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               Text(
                                 _sizesError!,
                                 style: TextStyle(
@@ -640,7 +598,7 @@ class _AddStockInventoryDialogState
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
                             if (gridSizes.isEmpty)
                               Text(
                                 'No sizes in this group',
@@ -651,8 +609,8 @@ class _AddStockInventoryDialogState
                               )
                             else
                               Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
+                                spacing: 10,
+                                runSpacing: 10,
                                 children: gridSizes
                                     .map(
                                       (s) => _SizeQtyCell(
@@ -669,140 +627,39 @@ class _AddStockInventoryDialogState
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      _SectionCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _SectionLabel(
-                              icon: AppIcons.tuneOutlined,
-                              label: 'Variations  —  same for every size above',
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: AppSearchDropdown<StockLookupItem>(
-                                    label: 'Color',
-                                    items: colorsAsync.value ?? [],
-                                    selectedItem: _color,
-                                    itemLabel: (c) => c.label,
-                                    errorText: _colorsError,
-                                    isRequired: true,
-                                    prefixIcon: const TextFieldIcon(
-                                      AppIcons.colorLensOutlined,
-                                      size: 24,
-                                    ),
-                                    onChanged: (c) => setState(() {
-                                      _color = c;
-                                      _previewed = false;
-                                    }),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: AppSearchDropdown<StockLookupItem>(
-                                    label: 'Category',
-                                    items: categoriesAsync.value ?? [],
-                                    selectedItem: _category,
-                                    itemLabel: (c) => c.label,
-                                    errorText: _categoriesError,
-                                    isRequired: true,
-                                    prefixIcon: const TextFieldIcon(
-                                      AppIcons.categoryOutlined,
-                                      size: 24,
-                                    ),
-                                    onChanged: (c) => setState(() {
-                                      _category = c;
-                                      _previewed = false;
-                                    }),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            AppSearchDropdown<StockLookupItem>(
-                              label: 'Type',
-                              items: typesAsync.value ?? [],
-                              selectedItem: _type,
-                              itemLabel: (t) => t.label,
-                              errorText: _typesError,
-                              isRequired: true,
-                              prefixIcon: const TextFieldIcon(
-                                AppIcons.styleOutlined,
-                                size: 24,
-                              ),
-                              onChanged: (t) => setState(() {
-                                _type = t;
-                                _previewed = false;
-                              }),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 46,
-                        child: OutlinedButton.icon(
-                          icon: const AppIcon(AppIcons.visibilityOutlined),
-                          label: const Text('Preview Stock Entries'),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: theme.colorScheme.primary.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onPressed: _generatePreview,
-                        ),
-                      ),
                       if (_previewed && _previewRows.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(
-                                  alpha: 0.1,
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${_previewRows.length} entries will be created',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: 14),
+                        _SectionCard(
+                          key: _previewKey,
+                          step: 3,
+                          title: 'Preview',
+                          hint:
+                              '${_previewRows.length} entries will be created',
+                          child: _PreviewTable(rows: _previewRows),
                         ),
-                        const SizedBox(height: 10),
-                        _PreviewTable(rows: _previewRows),
                       ],
-                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
               ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border(top: BorderSide(color: Colors.grey.shade200)),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  Expanded(
+                    child: Text(
+                      '$filledSizes sizes · $totalPairs pairs',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                  ),
                   TextButton(
                     onPressed: _saving ? null : () => Navigator.pop(context),
                     child: const Text('Cancel'),
@@ -822,11 +679,13 @@ class _AddStockInventoryDialogState
                             _previewed
                                 ? AppIcons.saveOutlined
                                 : AppIcons.visibilityOutlined,
+                            size: 18,
+                            color: theme.colorScheme.onPrimary,
                           ),
                     label: Text(
                       _previewed
                           ? 'Save ${_previewRows.length} Entries'
-                          : 'Preview First',
+                          : 'Preview',
                     ),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
@@ -837,7 +696,7 @@ class _AddStockInventoryDialogState
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    onPressed: _saving
+                    onPressed: _saving || isLoading
                         ? null
                         : (_previewed ? _save : _generatePreview),
                   ),
@@ -911,8 +770,11 @@ class _SizeQtyCell extends StatelessWidget {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             decoration: const InputDecoration(
-              hintText: '0',
+              hintText: '–',
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
               isDense: true,
               contentPadding: EdgeInsets.symmetric(vertical: 10),
             ),
@@ -939,32 +801,32 @@ class _DialogHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 20, 16, 20),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary),
+      padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+      ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
+              color: primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: const AppIcon(
-              AppIcons.addBoxOutlined,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: AppIcon(AppIcons.addBoxOutlined, color: primary, size: 20),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: primary,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -972,8 +834,8 @@ class _DialogHeader extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
+                  style: const TextStyle(
+                    color: Color(0xFF6B7280),
                     fontSize: 12,
                   ),
                 ),
@@ -981,7 +843,12 @@ class _DialogHeader extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const AppIcon(AppIcons.close, color: Colors.white),
+            tooltip: 'Close',
+            icon: const AppIcon(
+              AppIcons.close,
+              size: 20,
+              color: Color(0xFF6B7280),
+            ),
             onPressed: onClose,
           ),
         ],
@@ -990,13 +857,24 @@ class _DialogHeader extends StatelessWidget {
   }
 }
 
-/// White rounded card that groups one section of the form.
+/// White rounded card that groups one numbered step of the form.
 class _SectionCard extends StatelessWidget {
+  final int step;
+  final String title;
+  final String? hint;
   final Widget child;
-  const _SectionCard({required this.child});
+
+  const _SectionCard({
+    super.key,
+    required this.step,
+    required this.title,
+    this.hint,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -1005,33 +883,49 @@ class _SectionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: child,
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String icon;
-  final String label;
-
-  const _SectionLabel({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        AppIcon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.primary,
-            letterSpacing: 0.3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 11,
+                backgroundColor: theme.colorScheme.primary,
+                child: Text(
+                  '$step',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  hint ?? '',
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
     );
   }
 }

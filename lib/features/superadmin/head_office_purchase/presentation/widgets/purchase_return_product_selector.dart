@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/qty_stepper.dart';
@@ -120,6 +121,8 @@ class _PurchaseReturnProductSelectorState
               height: 48, child: Center(child: LinearProgressIndicator())),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(returnCompaniesProvider)),
           data: (companies) => DropdownSearch<StockLookupItem>(
+            clickProps: appDropdownClickProps,
+            suffixProps: appDropdownSuffixProps,
             items: (filter, _) => companies
                 .where((c) =>
                     c.label.toLowerCase().contains(filter.toLowerCase()))
@@ -133,6 +136,7 @@ class _PurchaseReturnProductSelectorState
               decoration: _dropDecor('Company *'),
             ),
             popupProps: PopupProps.menu(
+              menuProps: appDropdownMenuProps,
               fit: FlexFit.loose,
               showSearchBox: true,
               constraints: const BoxConstraints(maxHeight: 260),
@@ -168,6 +172,8 @@ class _PurchaseReturnProductSelectorState
         );
 
         final articleDropdown = DropdownSearch<WarehouseStockModel>(
+          clickProps: appDropdownClickProps,
+          suffixProps: appDropdownSuffixProps,
           items: (f, _) =>
               ref.read(purchaseReturnRepositoryProvider).getWarehouseStock(search: f),
           selectedItem: _selectedStock,
@@ -189,6 +195,7 @@ class _PurchaseReturnProductSelectorState
           }),
           decoratorProps: DropDownDecoratorProps(decoration: _dropDecor('Article')),
           popupProps: PopupProps.menu(
+            menuProps: appDropdownMenuProps,
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: const BoxConstraints(maxHeight: 320),

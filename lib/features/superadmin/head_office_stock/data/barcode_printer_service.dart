@@ -16,8 +16,6 @@ class BarcodePrintService {
     required String barcode,
     String? sizeName,
     String? colorName,
-    String? categoryName,
-    String? typeName,
     String? productName,
     double salePrice = 0,
     double discount = 0,
@@ -34,8 +32,6 @@ class BarcodePrintService {
         article: productName ?? '',
         size: sizeName ?? '',
         color: colorName ?? '',
-        category: categoryName ?? '',
-        type: typeName ?? '',
         salePrice: salePrice,
       ),
     );
@@ -43,7 +39,9 @@ class BarcodePrintService {
 
   /// Diye gaye design se print (designer ka "Test Print" bhi yahi use karta hai).
   static Future<void> printDesign(
-      StickerDesign design, StickerValues values) async {
+    StickerDesign design,
+    StickerValues values,
+  ) async {
     await printDirectly(
       jobName: 'Barcode_${values.barcode}',
       format: _format(design),
@@ -52,16 +50,21 @@ class BarcodePrintService {
   }
 
   static PdfPageFormat _format(StickerDesign d) => PdfPageFormat(
-      d.widthMm * PdfPageFormat.mm, d.heightMm * PdfPageFormat.mm);
+    d.widthMm * PdfPageFormat.mm,
+    d.heightMm * PdfPageFormat.mm,
+  );
 
   @visibleForTesting
   static Future<Uint8List> buildPdfForTest(
-          StickerDesign design, StickerValues values) =>
-      _buildPdf(design, values);
+    StickerDesign design,
+    StickerValues values,
+  ) => _buildPdf(design, values);
 
   // ── PDF builder ──────────────────────────────────────────────────────
   static Future<Uint8List> _buildPdf(
-      StickerDesign design, StickerValues values) async {
+    StickerDesign design,
+    StickerValues values,
+  ) async {
     final doc = pw.Document();
 
     // Use built-in fonts — no network call, works on web + mobile + desktop
@@ -107,7 +110,9 @@ class BarcodePrintService {
           children: [
             // Stack ko poore sticker ka size dene ke liye.
             pw.SizedBox(
-                width: design.widthMm * mm, height: design.heightMm * mm),
+              width: design.widthMm * mm,
+              height: design.heightMm * mm,
+            ),
             for (final field in StickerField.values)
               if (design.element(field).visible &&
                   design.textFor(field, values).isNotEmpty)

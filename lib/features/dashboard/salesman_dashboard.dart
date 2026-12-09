@@ -1,24 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safishoe_app/features/dashboard/sidebar_shell.dart';
-import '../auth/presentation/providers/auth_provider.dart';
-import '../auth/presentation/screens/login_screen.dart';
-import '../branch/attendance/presentation/screens/my_attendance_screen.dart';
-import '../branch/sale_exchange/presentation/screens/sale_exchange_invoice_picker_screen.dart';
-import '../branch/sale_invoice/presentation/screens/sale_invoice_screen.dart';
-import '../branch/sale_return/presentation/screens/sale_return_screen.dart';
+import 'package:safishoe_app/core/widget/app_toast.dart';
+
+import '../branch/branch_stock_inventory/presentation/povider/discount_notification_provider.dart';
+
 import '../salesman/dashboard/presentation/screens/salesman_overview_screen.dart';
-import '../salesman/my_activity/presentation/screens/my_exchanges_screen.dart';
-import '../salesman/my_activity/presentation/screens/my_returns_screen.dart';
-import '../salesman/my_activity/presentation/screens/my_sales_screen.dart';
+import '../salesman/my_activity/presentation/screens/my_activity_screen.dart';
 import '../salesman/profile/presentation/screens/salesman_profile_screen.dart';
 
-import 'package:safishoe_app/core/constants/app_icons.dart';
-
-/// Salesman ka apna, restricted dashboard — branch-admin screens (Employees,
-/// Customers, Stock, Cash Counter, Expense, Reports) yahan nahi hain, sirf
-/// apni sale/return/exchange banane aur apni history + profile dekhne ka
-/// access hai.
+/// Salesman ka dashboard — sirf dekhne ke liye. Teen tabs: Home, Sale (apni
+/// sale / return / exchange history) aur Profile. Nayi invoice, return ya
+/// exchange yahan se nahi banti.
 class SalesmanDashboard extends ConsumerStatefulWidget {
   const SalesmanDashboard({super.key});
 
@@ -29,74 +21,51 @@ class SalesmanDashboard extends ConsumerStatefulWidget {
 class _SalesmanDashboardState extends ConsumerState<SalesmanDashboard> {
   int _index = 0;
 
-  static const _navItems = [
-    SidebarItem(icon: AppIcons.dashboardOutlined, label: 'Dashboard'),
-    SidebarItem(
-      icon: AppIcons.shoppingCartCheckoutOutlined,
-      label: 'New Sale',
-      shortcut: 'S',
-      group: 'Sales',
-    ),
-    SidebarItem(
-      icon: AppIcons.assignmentReturnOutlined,
-      label: 'Sale Return',
-      group: 'Sales',
-    ),
-    SidebarItem(
-      icon: AppIcons.swapHorizOutlined,
-      label: 'Sale Exchange',
-      group: 'Sales',
-    ),
-    SidebarItem(
-      icon: AppIcons.receiptLongOutlined,
-      label: 'My Sales',
-      group: 'My Activity',
-    ),
-    SidebarItem(
-      icon: AppIcons.assignmentReturnOutlined,
-      label: 'My Returns',
-      group: 'My Activity',
-    ),
-    SidebarItem(
-      icon: AppIcons.swapHorizOutlined,
-      label: 'My Exchanges',
-      group: 'My Activity',
-    ),
-    SidebarItem(icon: AppIcons.accessTimeOutlined, label: 'My Attendance'),
-    SidebarItem(icon: AppIcons.personOutline, label: 'My Profile'),
-  ];
-
   static const _pages = [
     SalesmanOverviewScreen(),
-    SaleInvoiceScreen(),
-    SaleReturnScreen(),
-    SaleExchangeInvoicePickerScreen(),
-    MySalesScreen(),
-    MyReturnsScreen(),
-    MyExchangesScreen(),
-    MyAttendanceScreen(),
+    MyActivityScreen(),
     SalesmanProfileScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider).user;
-    return SidebarShell(
-      navItems: _navItems,
-      pages: _pages,
-      selectedIndex: _index,
-      userName: user?.username ?? '',
-      userRole: user?.roleDisplayName ?? '',
-      onSelect: (i) => setState(() => _index = i),
-      onLogout: () async {
-        await ref.read(authProvider.notifier).logout();
-        if (context.mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginScreen()),
-          );
-        }
-      },
+    // Head office ne kisi article par discount lagaya / hataya.
+    ref.listen(discountNotificationProvider, (_, next) {
+      final message = next.value?.message;
+      if (message == null) return;
+      AppToast.info(
+        message,
+        title: 'Discount updated',
+        icon: Icons.local_offer_outlined,
+        seconds: 8,
+      );
+    });
+    return Scaffold(
+      body: SafeArea(child: _pages[_index]),
+      bottomNavigationBar: NavigationBar(
+        height: 64,
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFE1E5EE),
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.point_of_sale_outlined),
+            selectedIcon: Icon(Icons.point_of_sale),
+            label: 'Sale',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
     );
   }
 }

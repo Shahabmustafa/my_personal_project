@@ -51,12 +51,12 @@ class StockInventoryModel {
 
   /// "White • Size 47 • Bata • Male • Sports" — article ke neeche dikhane ko.
   String get variantLine => [
-        if ((colorName ?? '').isNotEmpty) colorName!,
-        if ((sizeName ?? '').isNotEmpty) 'Size ${sizeName!}',
-        if ((brandName ?? '').isNotEmpty) brandName!,
-        if ((categoryName ?? '').isNotEmpty) categoryName!,
-        if ((typeName ?? '').isNotEmpty) typeName!,
-      ].join(' • ');
+    if ((colorName ?? '').isNotEmpty) colorName!,
+    if ((sizeName ?? '').isNotEmpty) 'Size ${sizeName!}',
+    if ((brandName ?? '').isNotEmpty) brandName!,
+    if ((categoryName ?? '').isNotEmpty) categoryName!,
+    if ((typeName ?? '').isNotEmpty) typeName!,
+  ].join(' • ');
 
   static double _toDouble(dynamic v) {
     if (v == null) return 0.0;
@@ -81,7 +81,8 @@ class StockInventoryModel {
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       productName:
-          (json['products'] as Map<String, dynamic>?)?['article_name'] as String?,
+          (json['products'] as Map<String, dynamic>?)?['article_name']
+              as String?,
       sizeName: (json['sizes'] as Map<String, dynamic>?)?['number'] as String?,
       brandName: (json['brands'] as Map<String, dynamic>?)?['name'] as String?,
       companyName:
@@ -90,10 +91,14 @@ class StockInventoryModel {
       categoryName:
           (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
       typeName: (json['types'] as Map<String, dynamic>?)?['name'] as String?,
-      salePrice: _toDouble(json['sale_price'] ??
-          (json['products'] as Map<String, dynamic>?)?['sale_price']),
-      purchasePrice: _toDouble(json['purchase_price'] ??
-          (json['products'] as Map<String, dynamic>?)?['purchase_price']),
+      salePrice: _toDouble(
+        json['sale_price'] ??
+            (json['products'] as Map<String, dynamic>?)?['sale_price'],
+      ),
+      purchasePrice: _toDouble(
+        json['purchase_price'] ??
+            (json['products'] as Map<String, dynamic>?)?['purchase_price'],
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,10 +42,7 @@ class _BranchCashCounterScreenState
     );
     if (paid != true || !mounted) return;
     ref.read(branchCashCounterProvider.notifier).refresh();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Payment sent — waiting for Head Office to accept'),),
-    );
+    AppToast.success('Payment sent — waiting for Head Office to accept');
   }
 
   @override
@@ -741,7 +739,6 @@ class _PayToHeadOfficeDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: const Row(
         children: [
           AppIcon(AppIcons.sendOutlined, color: AppColors.lightPrimary, size: 22),

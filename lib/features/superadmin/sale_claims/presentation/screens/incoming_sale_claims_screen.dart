@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
@@ -345,7 +346,6 @@ class _IncomingSaleClaimsScreenState
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
             AppIcon(
@@ -416,9 +416,7 @@ class _IncomingSaleClaimsScreenState
       ref.invalidate(incomingSaleClaimsProvider);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     } finally {
       if (mounted) setState(() => _busyId = null);
     }

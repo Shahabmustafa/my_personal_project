@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -94,9 +95,7 @@ class _PurchaseSummaryReportScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingId = null);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(friendlyError(e, prefix: 'Failed to load detail: '))));
+      AppToast.error(friendlyError(e, prefix: 'Failed to load detail: '));
     }
   }
 
@@ -410,6 +409,8 @@ class _CompanyFilterDropdown extends ConsumerWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(
+          borderRadius: BorderRadius.circular(10),
+          focusColor: Colors.transparent,
           value: value,
           hint: const Text('All Companies', style: TextStyle(fontSize: 13)),
           icon: const AppIcon(AppIcons.arrowDropDown, size: 18),

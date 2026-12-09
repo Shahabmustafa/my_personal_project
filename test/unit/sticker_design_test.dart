@@ -20,6 +20,17 @@ void main() {
     expect(e.y, 0);
   });
 
+  test('resizing the sticker scales every item with it', () {
+    final d = const StickerDesign().resized(widthMm: 50).resized(heightMm: 25);
+    final shop = d.element(StickerField.shopName);
+    expect(shop.x, 3.5);
+    expect(shop.y, 1.75);
+    expect(shop.width, 43);
+    expect(shop.fontSize, 6.5);
+    final number = d.element(StickerField.barcodeNumber);
+    expect(number.y + number.height, lessThanOrEqualTo(25));
+  });
+
   test('pdf builds with every item visible', () async {
     var d = const StickerDesign();
     for (final f in StickerField.values) {

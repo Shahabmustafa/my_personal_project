@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/pagination/client_pager.dart';
@@ -104,10 +106,7 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Print failed: '));
     }
   }
 
@@ -131,11 +130,7 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       _loadingDetail = false;
     });
     if (d == null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load items. Please try again.'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error('Could not load items. Please try again.');
     }
   }
 
@@ -531,6 +526,8 @@ class _NewTransferForm extends ConsumerWidget {
       ),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(otherBranchesProvider)),
       data: (branches) => DropdownSearch<BranchModel>(
+        clickProps: appDropdownClickProps,
+        suffixProps: appDropdownSuffixProps,
         items: (filter, _) => branches
             .where((b) => b.label.toLowerCase().contains(filter.toLowerCase()))
             .toList(),
@@ -555,6 +552,7 @@ class _NewTransferForm extends ConsumerWidget {
           ),
         ),
         popupProps: PopupProps.menu(
+          menuProps: appDropdownMenuProps,
           fit: FlexFit.loose,
           showSearchBox: true,
           constraints: const BoxConstraints(maxHeight: 260),
@@ -817,10 +815,7 @@ class _TransferFooter extends ConsumerWidget {
     final state = ref.read(branchTransferProvider);
 
     if (state.destinationBranch == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a destination branch first'),),
-      );
+      AppToast.warning('Please select a destination branch first');
       return;
     }
 
@@ -853,20 +848,7 @@ class _TransferFooter extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const AppIcon(
-                AppIcons.checkCircleOutline,
-                color: Colors.white,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text('Stock sent to $branchName successfully'),
-            ],
-          ),),
-      );
+      AppToast.success('Stock sent to $branchName successfully');
       final transferNumber = ref.read(branchTransferProvider).transferNumber;
       ref.read(branchTransferProvider.notifier).clearCart();
       ref.invalidate(sentTransfersProvider);
@@ -893,16 +875,11 @@ class _TransferFooter extends ConsumerWidget {
         );
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(friendlyError(e, prefix: 'Print failed: ')),),
-          );
+          AppToast.error(friendlyError(e, prefix: 'Print failed: '));
         }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
     }
   }
 }
@@ -932,7 +909,6 @@ class _ConfirmSendDialogState extends State<_ConfirmSendDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
           AppIcon(AppIcons.compareArrowsOutlined, color: _primary, size: 22),

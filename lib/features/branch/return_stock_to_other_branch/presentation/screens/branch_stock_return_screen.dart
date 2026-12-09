@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -74,11 +76,7 @@ class _BranchStockReturnScreenState
       _loadingDetail = false;
     });
     if (d == null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load items. Please try again.'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error('Could not load items. Please try again.');
     }
   }
 
@@ -788,6 +786,8 @@ class _NewReturnForm extends ConsumerWidget {
                       ),
                       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(otherBranchesForReturnProvider)),
                       data: (branches) => DropdownSearch<BranchModel>(
+                        clickProps: appDropdownClickProps,
+                        suffixProps: appDropdownSuffixProps,
                         items: (filter, _) => branches
                             .where(
                               (b) => b.label.toLowerCase().contains(
@@ -820,6 +820,7 @@ class _NewReturnForm extends ConsumerWidget {
                           ),
                         ),
                         popupProps: PopupProps.menu(
+                          menuProps: appDropdownMenuProps,
                           fit: FlexFit.loose,
                           showSearchBox: true,
                           constraints: const BoxConstraints(maxHeight: 260),
@@ -920,6 +921,8 @@ class _NewReturnForm extends ConsumerWidget {
                         ),
                         error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(otherBranchesForReturnProvider)),
                         data: (branches) => DropdownSearch<BranchModel>(
+                          clickProps: appDropdownClickProps,
+                          suffixProps: appDropdownSuffixProps,
                           items: (filter, _) => branches
                               .where(
                                 (b) => b.label.toLowerCase().contains(
@@ -952,6 +955,7 @@ class _NewReturnForm extends ConsumerWidget {
                             ),
                           ),
                           popupProps: PopupProps.menu(
+                            menuProps: appDropdownMenuProps,
                             fit: FlexFit.loose,
                             showSearchBox: true,
                             constraints: const BoxConstraints(maxHeight: 260),
@@ -1201,10 +1205,7 @@ class _ReturnFooter extends ConsumerWidget {
     final state = ref.read(branchStockReturnProvider);
 
     if (state.destinationBranch == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a destination branch first'),),
-      );
+      AppToast.warning('Please select a destination branch first');
       return;
     }
 
@@ -1226,26 +1227,11 @@ class _ReturnFooter extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const AppIcon(
-                AppIcons.checkCircleOutline,
-                color: Colors.white,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text('Stock returned to $branchName successfully'),
-            ],
-          ),),
-      );
+      AppToast.success('Stock returned to $branchName successfully');
       ref.read(branchStockReturnProvider.notifier).clearCart();
       ref.invalidate(sentStockReturnsProvider);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
     }
   }
 }
@@ -1266,7 +1252,6 @@ class _ConfirmSendDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
           AppIcon(AppIcons.assignmentReturnOutlined, color: _primary, size: 22),

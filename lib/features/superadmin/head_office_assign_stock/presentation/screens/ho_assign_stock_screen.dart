@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
@@ -289,10 +290,7 @@ class _AssignFooter extends ConsumerWidget {
     final state = ref.read(hoAssignStockProvider);
 
     if (state.selectedBranch == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a branch first'),),
-      );
+      AppToast.warning('Please select a branch first');
       return;
     }
 
@@ -318,17 +316,7 @@ class _AssignFooter extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const AppIcon(AppIcons.checkCircleOutline,
-                  color: Colors.white, size: 18),
-              const SizedBox(width: 8),
-              Text('Stock assigned to $branchName successfully'),
-            ],
-          ),),
-      );
+      AppToast.success('Stock assigned to $branchName successfully');
       final assignmentNumber =
           ref.read(hoAssignStockProvider).assignmentNumber;
       ref.read(hoAssignStockProvider.notifier).clearCart();
@@ -349,17 +337,11 @@ class _AssignFooter extends ConsumerWidget {
         );
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(friendlyError(e, prefix: 'Print failed: ')),),
-          );
+          AppToast.error(friendlyError(e, prefix: 'Print failed: '));
         }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(error, prefix: 'Error: ')),),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/pagination/client_pager.dart';
@@ -108,11 +109,7 @@ class _BranchAssignListScreenState
       _loadingDetail = false;
     });
     if (d == null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load items. Please try again.'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error('Could not load items. Please try again.');
     }
   }
 
@@ -154,10 +151,7 @@ class _BranchAssignListScreenState
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Print failed: '));
     }
   }
 
@@ -796,7 +790,6 @@ Future<void> _confirmAccept(
   final confirm = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
           AppIcon(AppIcons.checkCircleOutline, color: Colors.green, size: 22),
@@ -853,15 +846,9 @@ Future<void> _confirmAccept(
   // Panel pehle band (callback ka apna mounted check hai).
   if (error == null) onDone?.call();
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        error == null
-            ? 'Stock accepted and added to branch inventory!'
-            : friendlyError(error, prefix: 'Error: '),
-      ),
-      behavior: SnackBarBehavior.floating,),
-  );
+  error == null
+      ? AppToast.success('Stock accepted and added to branch inventory!')
+      : AppToast.error(friendlyError(error, prefix: 'Error: '));
 }
 
 Future<void> _confirmReject(
@@ -873,7 +860,6 @@ Future<void> _confirmReject(
   final confirm = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
           AppIcon(AppIcons.cancelOutlined, color: Colors.red, size: 22),
@@ -930,15 +916,9 @@ Future<void> _confirmReject(
   // Panel pehle band (callback ka apna mounted check hai).
   if (error == null) onDone?.call();
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        error == null
-            ? 'Assignment rejected. Stock returned to sender.'
-            : friendlyError(error, prefix: 'Error: '),
-      ),
-      behavior: SnackBarBehavior.floating,),
-  );
+  error == null
+      ? AppToast.success('Assignment rejected. Stock returned to sender.')
+      : AppToast.error(friendlyError(error, prefix: 'Error: '));
 }
 
 // ── Status chip ───────────────────────────────────────────────────────────

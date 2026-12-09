@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/model/user_model.dart';
@@ -41,8 +42,7 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
     if (!mounted) return;
     if (err == null) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Password changed for ${widget.user.username}')));
+      AppToast.success('Password changed for ${widget.user.username}');
     } else {
       setState(() {
         _saving = false;

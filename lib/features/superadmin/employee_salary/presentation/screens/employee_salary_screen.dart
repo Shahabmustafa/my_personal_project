@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
@@ -171,8 +172,6 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Salary Record?'),
         content: Text(
             'Delete the salary record of "${salary.userName}" – ${salary.branchName}?'),
@@ -248,9 +247,7 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
   }
 
   void _snack(BuildContext ctx, String msg, Color color) {
-    ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    color == Colors.red ? AppToast.error(msg) : AppToast.success(msg);
   }
 }
 

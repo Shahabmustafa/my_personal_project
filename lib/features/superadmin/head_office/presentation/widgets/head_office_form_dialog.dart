@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/model/head_office_model.dart';
@@ -44,7 +45,6 @@ class _HeadOfficeFormDialogState extends State<HeadOfficeFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.headOffice != null;
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(isEdit ? 'Edit Head Office' : 'Add Head Office',
           style: const TextStyle(fontWeight: FontWeight.w600)),
       content: SizedBox(
@@ -66,6 +66,9 @@ class _HeadOfficeFormDialogState extends State<HeadOfficeFormDialog> {
                   keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                icon: appDropdownIcon,
+                borderRadius: BorderRadius.circular(10),
+                focusColor: Colors.transparent,
                 initialValue: _status,
                 decoration: _decor('Status'),
                 items: const [

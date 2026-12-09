@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,8 +60,7 @@ class _PaySalaryScreenState extends ConsumerState<PaySalaryScreen> {
 
   void _snack(String msg, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(msg)));
+    error ? AppToast.error(msg) : AppToast.success(msg);
   }
 
   Future<void> _pay(SalaryPayRow r, double cash) async {
@@ -638,7 +638,6 @@ class _ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text('Pay salary to ${row.username}?'),
       content: SizedBox(
         width: 340,

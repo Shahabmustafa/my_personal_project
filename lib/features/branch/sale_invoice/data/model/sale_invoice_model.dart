@@ -358,7 +358,7 @@ class SaleCartItem {
   double get netPrice => salePrice - discountAmount;
 
   /// Free units ki qeemat (poori sale price).
-  double get b1g1Discount => b1g1FreeQty * salePrice;
+  double get b1g1Discount => b1g1FreeQty * netPrice;
   double get lineTotal => roundMoney(netPrice * quantity - b1g1Discount);
 
   SaleCartItem copyWith({

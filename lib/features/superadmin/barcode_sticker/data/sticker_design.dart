@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Sticker par aa sakne wali cheezein.
@@ -6,12 +8,9 @@ enum StickerField {
   article('Article'),
   size('Size'),
   color('Color'),
-  category('Category'),
-  type('Type'),
   price('Sale Price'),
   barcode('Barcode Bars'),
-  barcodeNumber('Barcode Number'),
-  customText('Custom Text');
+  barcodeNumber('Barcode Number');
 
   final String label;
   const StickerField(this.label);
@@ -87,7 +86,7 @@ class StickerElement {
 
 /// Print / preview ke liye ek article ki values.
 class StickerValues {
-  final String barcode, article, size, color, category, type;
+  final String barcode, article, size, color;
   final double salePrice;
 
   const StickerValues({
@@ -95,8 +94,6 @@ class StickerValues {
     this.article = '',
     this.size = '',
     this.color = '',
-    this.category = '',
-    this.type = '',
     this.salePrice = 0,
   });
 
@@ -105,22 +102,19 @@ class StickerValues {
     article: 'SF-1024',
     size: '42',
     color: 'Black',
-    category: 'Gents',
-    type: 'Formal',
     salePrice: 2500,
   );
 }
 
 class StickerDesign {
   final double widthMm, heightMm;
-  final String shopName, customText;
+  final String shopName;
   final Map<StickerField, StickerElement> elements;
 
   const StickerDesign({
     this.widthMm = 100,
     this.heightMm = 50,
     this.shopName = 'Safi Shoe',
-    this.customText = 'Thank you',
     this.elements = _defaults,
   });
 
@@ -140,14 +134,8 @@ class StickerDesign {
         StickerElement(x: 7, y: 16, width: 86, height: 13),
     StickerField.barcodeNumber:
         StickerElement(x: 7, y: 30, width: 86, height: 4.5, fontSize: 9),
-    StickerField.category: StickerElement(
-        visible: false, x: 7, y: 36, width: 28, height: 4.5, fontSize: 9),
-    StickerField.type: StickerElement(
-        visible: false, x: 36, y: 36, width: 28, height: 4.5, fontSize: 9),
     StickerField.price: StickerElement(
         visible: false, x: 65, y: 36, width: 28, height: 5, fontSize: 12),
-    StickerField.customText: StickerElement(
-        visible: false, x: 7, y: 43, width: 86, height: 4.5, fontSize: 9),
   };
 
   StickerElement element(StickerField f) => elements[f] ?? _defaults[f]!;
@@ -158,31 +146,47 @@ class StickerDesign {
         StickerField.article => v.article,
         StickerField.size => v.size,
         StickerField.color => v.color,
-        StickerField.category => v.category,
-        StickerField.type => v.type,
         StickerField.price =>
           v.salePrice > 0 ? 'Rs. ${v.salePrice.toStringAsFixed(0)}' : '',
         StickerField.barcode || StickerField.barcodeNumber => v.barcode,
-        StickerField.customText => customText,
       };
 
   StickerDesign copyWith({
     double? widthMm,
     double? heightMm,
     String? shopName,
-    String? customText,
     Map<StickerField, StickerElement>? elements,
   }) =>
       StickerDesign(
         widthMm: widthMm ?? this.widthMm,
         heightMm: heightMm ?? this.heightMm,
         shopName: shopName ?? this.shopName,
-        customText: customText ?? this.customText,
         elements: elements ?? this.elements,
       );
 
   StickerDesign withElement(StickerField f, StickerElement e) =>
       copyWith(elements: {...elements, f: e});
+
+  /// Naya sticker size — har cheez usi hisab se chhoti / bari hoti hai,
+  /// taake label se bahar na katay.
+  StickerDesign resized({double? widthMm, double? heightMm}) {
+    final w = widthMm ?? this.widthMm;
+    final h = heightMm ?? this.heightMm;
+    final sx = w / this.widthMm, sy = h / this.heightMm;
+    // Font 2:1 sticker ke hisab se — pehle width badlo ya height, natija same.
+    final font = min(w, h * 2) / min(this.widthMm, this.heightMm * 2);
+    final next = copyWith(widthMm: w, heightMm: h);
+    return next.copyWith(elements: {
+      for (final f in StickerField.values)
+        f: next.clamp(element(f).copyWith(
+          x: element(f).x * sx,
+          y: element(f).y * sy,
+          width: element(f).width * sx,
+          height: element(f).height * sy,
+          fontSize: element(f).fontSize * font,
+        )),
+    });
+  }
 
   /// Element ko sticker ke andar rakhta hai.
   StickerElement clamp(StickerElement e) {
@@ -200,7 +204,6 @@ class StickerDesign {
         'width_mm': widthMm,
         'height_mm': heightMm,
         'shop_name': shopName,
-        'custom_text': customText,
         'elements': {
           for (final f in StickerField.values) f.name: element(f).toJson(),
         },
@@ -213,7 +216,6 @@ class StickerDesign {
       widthMm: (j['width_mm'] as num?)?.toDouble() ?? d.widthMm,
       heightMm: (j['height_mm'] as num?)?.toDouble() ?? d.heightMm,
       shopName: j['shop_name'] as String? ?? d.shopName,
-      customText: j['custom_text'] as String? ?? d.customText,
       elements: {
         for (final f in StickerField.values)
           f: saved[f.name] is Map<String, dynamic>

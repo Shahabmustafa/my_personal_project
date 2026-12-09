@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../data/model/branch_model.dart';
@@ -48,7 +49,6 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
     final dialogWidth = isMobile ? screenWidth - 48 : 400.0;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       insetPadding: isMobile
           ? const EdgeInsets.symmetric(horizontal: 24, vertical: 24)
           : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
@@ -71,6 +71,9 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
               _field(controller: _phone, label: 'Phone Number', keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                icon: appDropdownIcon,
+                borderRadius: BorderRadius.circular(10),
+                focusColor: Colors.transparent,
                 initialValue: _status,
                 decoration: _decor('Status'),
                 items: const [

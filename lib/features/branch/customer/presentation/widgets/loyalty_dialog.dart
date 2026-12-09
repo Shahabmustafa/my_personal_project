@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -48,22 +49,14 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
       }
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(_isAdd
+        AppToast.success(_isAdd
                 ? '$points points added successfully'
-                : '$points points redeemed successfully'),
-            behavior: SnackBarBehavior.floating,),
-        );
+                : '$points points redeemed successfully');
       }
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyError(e)),
-            behavior: SnackBarBehavior.floating,),
-        );
+        AppToast.error(friendlyError(e));
       }
     }
   }
@@ -71,7 +64,6 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
           const AppIcon(AppIcons.starOutline, color: Color(0xFFD4A017), size: 22),

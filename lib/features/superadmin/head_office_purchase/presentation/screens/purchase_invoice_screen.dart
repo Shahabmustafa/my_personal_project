@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -270,22 +271,7 @@ class _InvoiceFooter extends ConsumerWidget {
     final state = ref.read(purchaseInvoiceProvider);
 
     if (state.selectedCompany == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Row(
-            children: [
-              AppIcon(
-                AppIcons.warningAmberRounded,
-                color: Colors.white,
-                size: 18,
-              ),
-              SizedBox(width: 10),
-              Text('Please select a company first'),
-            ],
-          ),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
-      );
+      AppToast.warning('Please select a company first');
       return;
     }
 
@@ -315,10 +301,7 @@ class _InvoiceFooter extends ConsumerWidget {
 
           if (!context.mounted) return;
           if (err != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(friendlyError(err, prefix: 'Error: ')),),
-            );
+            AppToast.error(friendlyError(err, prefix: 'Error: '));
             return;
           }
 
@@ -418,7 +401,6 @@ class _PaymentDialogState extends ConsumerState<_PaymentDialog> {
     final primary = Theme.of(context).colorScheme.primary;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
       contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       title: Row(

@@ -135,7 +135,7 @@ class _Filters extends StatelessWidget {
     required this.onRefresh,
   });
 
-  static const _primary = Color(0xFF6C47E8);
+  static const _primary = Color(0xFF061A3D);
   static const _border = Color(0xFFE3E6F0);
 
   @override
@@ -145,15 +145,8 @@ class _Filters extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: _border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Wrap(
         spacing: 14,
@@ -163,21 +156,11 @@ class _Filters extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: _primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.insights_rounded, color: _primary, size: 20),
-              ),
-              const SizedBox(width: 10),
               const Text(
                 'Analytics',
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
                   color: Color(0xFF1A1D23),
                 ),
               ),
@@ -188,11 +171,11 @@ class _Filters extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 260),
               child: Container(
-                height: 42,
+                height: 36,
                 padding: const EdgeInsets.only(left: 12, right: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F8FC),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: _border),
                 ),
                 child: Row(
@@ -202,9 +185,10 @@ class _Filters extends StatelessWidget {
                     Expanded(
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String?>(
+                          focusColor: Colors.transparent,
                           isExpanded: true,
                           value: sorted.any((b) => b.id == branchId) ? branchId : null,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(6),
                           icon: const Icon(Icons.keyboard_arrow_down_rounded),
                           style: const TextStyle(
                             fontSize: 14,
@@ -234,11 +218,11 @@ class _Filters extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Container(
-            height: 42,
+            height: 36,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: const Color(0xFFF1F2F8),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -269,12 +253,12 @@ class _Filters extends StatelessWidget {
             message: 'Refresh',
             child: InkWell(
               onTap: onRefresh,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(6),
               child: Container(
-                width: 42,
-                height: 42,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: _border),
                 ),
                 child: const Icon(Icons.refresh_rounded, size: 20, color: _primary),
@@ -348,50 +332,32 @@ class DashboardDateField extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
-        height: 42,
+        height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: highlighted ? _Filters._primary : _Filters._border,
           ),
         ),
-        child: Row(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.calendar_today_rounded,
-              size: 16,
-              color: _Filters._primary,
+            Text(
+              '$label  ',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
             ),
-            const SizedBox(width: 8),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    height: 1.2,
-                    color: Color(0xFF6B7280),
-                  ),
-                ),
-                Text(
-                  dashboardDate(value),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A1D23),
-                  ),
-                ),
-              ],
+            Text(
+              dashboardDate(value),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF1A1D23)),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -414,22 +380,13 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           color: selected ? _Filters._primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: _Filters._primary.withValues(alpha: 0.35),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           text,
           style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
             color: selected ? Colors.white : const Color(0xFF6B7280),
           ),
         ),
@@ -770,7 +727,7 @@ class _Body extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border(left: BorderSide(color: col, width: 4)),
                 ),
                 child: Column(

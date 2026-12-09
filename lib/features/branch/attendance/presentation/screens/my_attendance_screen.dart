@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
 
@@ -79,9 +80,7 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
 
   void _snack(String text, Color color) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(text),
-      behavior: SnackBarBehavior.floating,));
+    color == _red ? AppToast.error(text) : AppToast.success(text);
   }
 
   static String _message(Object e) => e is PostgrestException

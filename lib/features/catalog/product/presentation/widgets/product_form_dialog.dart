@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -101,9 +102,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
       if (isDuplicate) {
         _formKey.currentState?.validate();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(error),
-          behavior: SnackBarBehavior.floating,));
+        AppToast.error(error);
       }
       return;
     }
@@ -115,8 +114,6 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.product != null;
     return AlertDialog(
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
           const AppIcon(AppIcons.inventory2Outlined,

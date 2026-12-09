@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/widget/qty_stepper.dart';
@@ -148,9 +149,7 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
     final requested = int.tryParse(_qtyCtrl.text) ?? 1;
 
     if (stock.quantity <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${stock.productName ?? 'Item'} is out of stock'),
-        behavior: SnackBarBehavior.floating,));
+      AppToast.warning('${stock.productName ?? 'Item'} is out of stock');
       return;
     }
 
@@ -160,11 +159,9 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
         : ref.read(saleInvoiceProvider.notifier).addCartItem(stock, quantity: qty);
 
     if (added < requested) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(added <= 0
+      AppToast.warning(added <= 0
             ? 'Only ${stock.quantity} in stock — already in cart'
-            : 'Only ${stock.quantity} in stock — added $added instead of $requested'),
-        behavior: SnackBarBehavior.floating,));
+            : 'Only ${stock.quantity} in stock — added $added instead of $requested');
     }
 
     _barcodeCtrl.clear();

@@ -139,6 +139,25 @@ class BranchStockDatasource {
     }
   }
 
+  /// Head office correction of one size in one branch. Quantity wahi honi
+  /// chahiye jo user ne dekhi thi — beech mein sale ho jaye to overwrite nahi.
+  Future<void> updateStock(
+    BranchStockModel item, {
+    required int quantity,
+  }) async {
+    final rows = await _client
+        .from('branch_stock_inventory')
+        .update({'quantity': quantity})
+        .eq('id', item.id)
+        .eq('quantity', item.quantity)
+        .select('id');
+    if (rows.isEmpty) {
+      throw Exception(
+        'Stock was not saved. It may have just changed — close and try again.',
+      );
+    }
+  }
+
   /// Every size of one article in this branch's stock (for the sizes panel).
   Future<List<BranchStockModel>> fetchVariants({
     required String branchId,

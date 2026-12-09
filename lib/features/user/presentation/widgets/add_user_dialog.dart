@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,23 +91,13 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
 
     if (success) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            branchIds.isNotEmpty
+      AppToast.success(branchIds.isNotEmpty
                 ? 'User created and assigned to ${branchIds.length} branch(es)'
-                : 'User created successfully',
-          ),
-          behavior: SnackBarBehavior.floating,),
-      );
+                : 'User created successfully');
     } else {
       final error =
           ref.read(userProvider).errorMessage ?? 'Failed to create user';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error(error);
     }
   }
 
@@ -116,7 +108,6 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
     final isSuper = currentUser?.isSuperAdmin == true;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
           AppIcon(AppIcons.personAddOutlined, color: AppColors.lightPrimary, size: 22),
@@ -203,6 +194,9 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
 
                 // Role
                 DropdownButtonFormField<String>(
+                  icon: appDropdownIcon,
+                  borderRadius: BorderRadius.circular(10),
+                  focusColor: Colors.transparent,
                   initialValue: _role,
                   decoration: _decor('Role *', AppIcons.badgeOutlined),
                   isExpanded: true,

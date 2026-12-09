@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -93,19 +95,7 @@ class _HoAssignProductSelectorState
         .addCartItem(stock, quantity: safeQty);
 
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const AppIcon(AppIcons.warningAmberRounded,
-                  color: Colors.white, size: 18),
-              const SizedBox(width: 8),
-              Expanded(child: Text(error)),
-            ],
-          ),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),),
-      );
+      AppToast.error(error);
       return;
     }
 
@@ -149,6 +139,8 @@ class _HoAssignProductSelectorState
               height: 48, child: Center(child: LinearProgressIndicator())),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(hoAssignBranchesProvider)),
           data: (branches) => DropdownSearch<HoBranchModel>(
+            clickProps: appDropdownClickProps,
+            suffixProps: appDropdownSuffixProps,
             items: (filter, _) => branches
                 .where((b) =>
                     b.label.toLowerCase().contains(filter.toLowerCase()))
@@ -162,6 +154,7 @@ class _HoAssignProductSelectorState
               decoration: _dropDecor('Select Branch *'),
             ),
             popupProps: PopupProps.menu(
+              menuProps: appDropdownMenuProps,
               fit: FlexFit.loose,
               showSearchBox: true,
               constraints: const BoxConstraints(maxHeight: 260),
@@ -223,6 +216,8 @@ class _HoAssignProductSelectorState
         );
 
         final articleDropdown = DropdownSearch<WarehouseStockModel>(
+          clickProps: appDropdownClickProps,
+          suffixProps: appDropdownSuffixProps,
           items: (f, _) =>
               ref.read(hoAssignStockRepositoryProvider).getHeadOfficeStock(search: f),
           selectedItem: _selectedStock,
@@ -245,6 +240,7 @@ class _HoAssignProductSelectorState
           decoratorProps:
               DropDownDecoratorProps(decoration: _dropDecor('Article')),
           popupProps: PopupProps.menu(
+            menuProps: appDropdownMenuProps,
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: const BoxConstraints(maxHeight: 320),

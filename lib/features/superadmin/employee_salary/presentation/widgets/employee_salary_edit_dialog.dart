@@ -74,7 +74,6 @@ class _EmployeeSalaryEditDialogState extends State<EmployeeSalaryEditDialog> {
         ? ''
         : '${s.userRole[0].toUpperCase()}${s.userRole.substring(1)}';
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('Edit Salary', style: TextStyle(fontWeight: FontWeight.w600)),
       content: SizedBox(
         width: 400,

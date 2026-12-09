@@ -261,7 +261,6 @@ Future<void> showSaleClaimDetail(
   return showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
           const AppIcon(AppIcons.warningAmberOutlined,

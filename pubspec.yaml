@@ -55,6 +55,7 @@ dependencies:
   url_launcher: ^6.3.2
   google_fonts: ^8.1.0
   barcode: ^2.2.9
+  toastification: ^3.0.3
 
 dev_dependencies:
   flutter_test:

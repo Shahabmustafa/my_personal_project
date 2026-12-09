@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
 
@@ -448,9 +449,7 @@ class _StaffAttendanceScreenState extends ConsumerState<StaffAttendanceScreen> {
       branchId: branchId,
     );
     if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Fingerprint registered for ${r.username}')),
-      );
+      AppToast.success('Fingerprint registered for ${r.username}');
     }
   }
 }

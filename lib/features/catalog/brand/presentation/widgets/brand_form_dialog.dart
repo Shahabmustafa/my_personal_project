@@ -39,7 +39,6 @@ class _BrandFormDialogState extends State<BrandFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.item != null;
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
           const AppIcon(AppIcons.brandingWatermarkOutlined, color: AppColors.lightPrimary, size: 20),

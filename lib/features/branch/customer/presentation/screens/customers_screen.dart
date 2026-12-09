@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -176,9 +177,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
   void _snack(String msg, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      behavior: SnackBarBehavior.floating,));
+    error ? AppToast.error(msg) : AppToast.success(msg);
   }
 
   void _showForm(BuildContext context, {CustomerModel? customer}) {
@@ -208,8 +207,6 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Customer'),
         content: Text('Delete "${customer.name}"?'),
         actions: [

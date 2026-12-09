@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,8 +50,6 @@ class _SizesScreenState extends ConsumerState<SizesScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Size'),
         content: Text('Delete "${item.number}"?'),
         actions: [
@@ -81,9 +80,7 @@ class _SizesScreenState extends ConsumerState<SizesScreen> {
 
     ref.listen<SizeState>(sizeProvider, (_, next) {
       if (next.status == SizeStatus.error && next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(next.errorMessage!),
-          behavior: SnackBarBehavior.floating,));
+        AppToast.error(next.errorMessage!);
       }
     });
 

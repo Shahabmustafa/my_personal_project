@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:safishoe_app/core/pagination/client_pager.dart';
@@ -378,7 +379,6 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: const Row(
           children: [
             AppIcon(AppIcons.checkCircleOutline, color: Colors.green, size: 22),
@@ -413,7 +413,6 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: const Row(
           children: [
             AppIcon(AppIcons.cancelOutlined, color: Colors.red, size: 22),
@@ -452,10 +451,7 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
       setState(() => _selected = null);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(e, prefix: 'Error: ')),),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     }
   }
 }

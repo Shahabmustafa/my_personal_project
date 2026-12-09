@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
@@ -129,7 +130,6 @@ class _BankHeadsScreenState extends ConsumerState<BankHeadsScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Add Bank Head',
             style: TextStyle(fontWeight: FontWeight.w600)),
         content: SizedBox(
@@ -201,7 +201,6 @@ class _BankHeadsScreenState extends ConsumerState<BankHeadsScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Bank?'),
         content: Text('Delete "${bank.bankName}"?'),
         actions: [
@@ -239,9 +238,7 @@ class _BankHeadsScreenState extends ConsumerState<BankHeadsScreen> {
   }
 
   void _snack(BuildContext ctx, String msg, Color color) {
-    ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    color == Colors.red ? AppToast.error(msg) : AppToast.success(msg);
   }
 }
 

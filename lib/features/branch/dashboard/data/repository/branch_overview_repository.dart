@@ -8,22 +8,17 @@ class BranchOverviewRepository {
   Future<BranchOverviewData> getOverview(String branchId) async {
     final results = await Future.wait([
       _datasource.fetchArticleCount(branchId),
-      _datasource.fetchInvoiceCount(branchId),
       _datasource.fetchSalesmanCount(branchId),
     ]);
     final counter = await _datasource.fetchTodayCounter(branchId);
-    final extras = await _datasource.fetchDashboardExtras(branchId);
     final todayTarget = await _datasource.fetchTodayTarget(branchId);
 
     return BranchOverviewData(
       totalArticles: results[0],
-      totalInvoices: results[1],
-      totalSalesman: results[2],
+      totalSalesman: results[1],
       todaySale: counter.todaySale,
       todayExpense: counter.todayExpense,
       todayTarget: todayTarget,
-      weeklySale: extras.weekly,
-      topArticles: extras.topArticles,
     );
   }
 }

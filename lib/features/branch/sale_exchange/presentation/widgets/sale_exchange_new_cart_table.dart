@@ -122,7 +122,7 @@ class _CartRow extends ConsumerWidget {
           _c(item.sizeName, flex: 1),
           _c(item.colorName, flex: 2),
           _c(item.categoryName, flex: 2),
-          _c(item.salePrice.toStringAsFixed(0), flex: 2),
+          _c(_priceText(item), flex: 2),
           _c('${item.availableStock}',
               flex: 2,
               style: TextStyle(
@@ -288,7 +288,7 @@ class _MobileList extends ConsumerWidget {
  Wrap(
  spacing: 12,
  runSpacing: 4,
- children: [_lbl('S.Price', item.salePrice.toStringAsFixed(0)), _lbl('Stock', '${item.availableStock}',
+ children: [_lbl('S.Price', _priceText(item)), _lbl('Stock', '${item.availableStock}',
                         color: item.availableStock <= 0 ? Colors.red : Colors.grey.shade700)],
  ),
  const SizedBox(height: 8),
@@ -327,3 +327,8 @@ class _MobileList extends ConsumerWidget {
         ),
       );
 }
+
+/// Discount ho to net price aur kitna % off.
+String _priceText(SaleCartItem item) => item.discountPct > 0
+    ? '${item.netPrice.toStringAsFixed(0)} (-${item.discountPct.toStringAsFixed(0)}%)'
+    : item.salePrice.toStringAsFixed(0);

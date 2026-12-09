@@ -390,7 +390,6 @@ class _ShoeDialogState extends ConsumerState<_ShoeDialog> {
     return Dialog(
       backgroundColor: WColors.cream,
       insetPadding: const EdgeInsets.all(16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: wide ? 860 : 480),
         child: Stack(

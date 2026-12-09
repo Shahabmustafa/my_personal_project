@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,11 +35,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final error = await action;
     if (error == null || !mounted) return;
     setState(() => _roleResetTick++);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error),
-        behavior: SnackBarBehavior.floating,),
-    );
+    AppToast.error(error);
   }
 
   String _searchQuery = '';
@@ -253,6 +251,9 @@ class _DesktopTable extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             child: canEdit
                                 ? DropdownButtonFormField<String>(
+                              icon: appDropdownIcon,
+                              borderRadius: BorderRadius.circular(10),
+                              focusColor: Colors.transparent,
                               key: ValueKey('role_${u.id}_${u.role}'),
                               initialValue: u.role,
                               isDense: true,
@@ -422,7 +423,6 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
     final bgColor = isBranch ? const Color(0xFFEAEFFD) : const Color(0xFFF0FAF0);
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
           Container(

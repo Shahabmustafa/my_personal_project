@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -138,9 +139,7 @@ class _HeadOfficeStockScreenState extends ConsumerState<HeadOfficeStockScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))),
-        );
+        AppToast.error(friendlyError(e, prefix: 'Print failed: '));
       }
     } finally {
       if (mounted) setState(() => _printing = false);
@@ -460,14 +459,7 @@ Future<void> _refresh(WidgetRef ref) async {
 
 void _copyBarcode(BuildContext context, String barcode) {
   Clipboard.setData(ClipboardData(text: barcode));
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text('Barcode copied: $barcode'),
-      duration: const Duration(seconds: 2),
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ),
-  );
+  AppToast.success('Barcode copied: $barcode');
 }
 
 void _confirmDelete(
@@ -478,7 +470,6 @@ void _confirmDelete(
   showDialog(
     context: context,
     builder: (_) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('Delete Stock Entry'),
       content: Text('Delete barcode "${s.barcode}"?'),
       actions: [
@@ -495,9 +486,7 @@ void _confirmDelete(
                 .deleteStock(s.id);
             await _refresh(ref);
             if (err != null && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(friendlyError(err, prefix: 'Error: '))),
-              );
+              AppToast.error(friendlyError(err, prefix: 'Error: '));
             }
           },
           child: const Text('Delete'),
@@ -514,7 +503,9 @@ void _showEditDialog(
 ) {
   final qtyCtrl = TextEditingController(text: s.quantity.toString());
   final discountCtrl = TextEditingController(
-    text: s.discount.toStringAsFixed(0),
+    text: s.discount == s.discount.roundToDouble()
+        ? s.discount.toStringAsFixed(0)
+        : '${s.discount}',
   );
   final formKey = GlobalKey<FormState>();
   bool saving = false;
@@ -537,7 +528,6 @@ void _showEditDialog(
     context: context,
     builder: (dialogCtx) => StatefulBuilder(
       builder: (dialogCtx, setDialogState) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Edit Stock',
           style: TextStyle(fontWeight: FontWeight.w600),
@@ -725,6 +715,10 @@ void _showEditDialog(
                     ],
                     decoration: InputDecoration(
                       labelText: 'Discount %',
+                      helperText:
+                          'Applies to all sizes and colors of this article '
+                          'in every branch',
+                      helperMaxLines: 2,
                       prefixIcon: const TextFieldIcon(
                         AppIcons.percentOutlined,
                         size: 24,
@@ -740,7 +734,9 @@ void _showEditDialog(
                     ),
                     validator: (v) {
                       final n = double.tryParse((v ?? '').trim());
-                      if (n == null || n < 0) return 'Enter a valid discount';
+                      if (n == null || n < 0 || n > 100) {
+                        return 'Enter a discount from 0 to 100';
+                      }
                       return null;
                     },
                   ),
@@ -798,23 +794,28 @@ void _showEditDialog(
                       s.id,
                       int.parse(qtyCtrl.text.trim()),
                     );
-                    final discErr = await actions.updateDiscount(
-                      s.id,
-                      double.parse(discountCtrl.text.trim()),
-                    );
-                    final err = qtyErr ?? discErr;
+                    // Discount badla ho tabhi — warna har save par branches
+                    // ko notification jati.
+                    final discount = double.parse(discountCtrl.text.trim());
+                    final disc = discount == s.discount
+                        ? null
+                        : await actions.applyArticleDiscount(
+                            s.productId,
+                            discount,
+                          );
+                    final err = qtyErr ?? disc?.error;
                     await _refresh(ref);
                     if (dialogCtx.mounted) Navigator.pop(dialogCtx);
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            err == null
-                                ? 'Stock updated successfully!'
-                                : friendlyError(err, prefix: 'Error: '),
-                          ),
-                        ),
-                      );
+                      err == null
+                          ? AppToast.success(
+                              disc == null
+                                  ? 'Stock updated successfully!'
+                                  : '${discount == 0 ? 'Discount removed' : 'Discount applied'}'
+                                        ' on ${s.productName ?? 'article'}. '
+                                        '${disc.branches} branches notified.',
+                            )
+                          : AppToast.error(friendlyError(err, prefix: 'Error: '));
                     }
                   },
             child: saving
@@ -1341,7 +1342,6 @@ class _BarcodeLabel extends StatelessWidget {
     const primary = AppColors.lightPrimary;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
@@ -1444,12 +1444,7 @@ class _BarcodeLabel extends StatelessWidget {
                       ),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: stock.barcode));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Barcode copied!'),
-                            duration: Duration(seconds: 1),
-                          ),
-                        );
+                        AppToast.success('Barcode copied!');
                       },
                     ),
                   ),
@@ -1469,8 +1464,6 @@ class _BarcodeLabel extends StatelessWidget {
                           barcode: stock.barcode,
                           sizeName: stock.sizeName,
                           colorName: stock.colorName,
-                          categoryName: stock.categoryName,
-                          typeName: stock.typeName,
                           productName: stock.productName,
                           salePrice: stock.salePrice,
                           discount: stock.discount,

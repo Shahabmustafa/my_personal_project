@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -98,6 +99,8 @@ class KeyboardDropdownState<T> extends State<KeyboardDropdown<T>> {
   @override
   Widget build(BuildContext context) {
     return DropdownSearch<T>(
+      clickProps: appDropdownClickProps,
+      suffixProps: appDropdownSuffixProps,
       key: _dropKey,
       items: (f, _) {
         final result = widget.filter(f);
@@ -123,6 +126,7 @@ class KeyboardDropdownState<T> extends State<KeyboardDropdown<T>> {
       },
       decoratorProps: DropDownDecoratorProps(decoration: widget.decoration),
       popupProps: PopupProps.menu(
+        menuProps: appDropdownMenuProps,
         fit: FlexFit.loose,
         showSearchBox: true,
         constraints: BoxConstraints(maxHeight: widget.maxHeight),

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'dart:async';
@@ -105,10 +106,7 @@ class _SaleInvoicesListScreenState extends ConsumerState<SaleInvoicesListScreen>
       await ThermalPrintService.printSaleInvoice(detail, printer: choice.printer);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Print failed: '));
     }
   }
 

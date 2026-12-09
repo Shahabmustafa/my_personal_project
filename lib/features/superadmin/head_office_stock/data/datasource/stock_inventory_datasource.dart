@@ -159,17 +159,14 @@ class StockInventoryDatasource {
     return StockInventoryModel.fromJson(response);
   }
 
-  Future<StockInventoryModel> updateDiscount(
-    String stockId,
-    double discount,
-  ) async {
-    final response = await _client
-        .from(_table)
-        .update({'discount': discount})
-        .eq('id', stockId)
-        .select(_joins)
-        .single();
-    return StockInventoryModel.fromJson(response);
+  /// Article ke har size/color par — head office aur saari branches mein.
+  /// Lautata hai kitni branches ko notification gayi.
+  Future<int> applyArticleDiscount(String productId, double discount) async {
+    final res = await _client.rpc(
+      'apply_article_discount',
+      params: {'p_product_id': productId, 'p_discount': discount},
+    );
+    return (res as num).toInt();
   }
 
   /// Size/color/brand/category/type/company badalta hai — DB function usi

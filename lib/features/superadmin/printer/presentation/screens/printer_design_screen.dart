@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,17 +82,12 @@ class _PrinterDesignScreenState extends ConsumerState<PrinterDesignScreen> {
       ref.invalidate(printerHeadsProvider);
       ref.invalidate(assignedPrintersProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Print design saved.'),),
-      );
+      AppToast.success('Print design saved.');
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     }
   }
 

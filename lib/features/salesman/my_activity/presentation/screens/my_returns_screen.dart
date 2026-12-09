@@ -2,6 +2,7 @@ import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/sale_return/data/model/sale_return_model.dart';
+import '../providers/date_in_range.dart';
 import '../providers/my_activity_provider.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
@@ -11,7 +12,10 @@ import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
 
 /// Logged-in salesman ke apne sale returns — read-only history.
 class MyReturnsScreen extends ConsumerWidget {
-  const MyReturnsScreen({super.key});
+  /// Diya ho to sirf in tareekhon ka data.
+  final DateTimeRange? range;
+
+  const MyReturnsScreen({super.key, this.range});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +41,11 @@ class MyReturnsScreen extends ConsumerWidget {
               ),
             ],
           ),
-          data: (returns) {
+          data: (all) {
+            final returns = [
+              for (final i in all)
+                if (dateInRange(i.createdAt, range)) i,
+            ];
             final total = returns.fold<double>(0, (s, i) => s + i.totalAmount);
             return SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),

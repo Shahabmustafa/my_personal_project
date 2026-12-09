@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
@@ -75,10 +76,7 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
     if (saved == true) {
       ref.invalidate(branchSaleClaimsProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Claim sent to Head Office'),),
-        );
+        AppToast.success('Claim sent to Head Office');
       }
     }
   }

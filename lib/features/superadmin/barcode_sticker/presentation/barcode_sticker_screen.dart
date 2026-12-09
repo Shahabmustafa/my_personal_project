@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -47,16 +48,13 @@ class _BarcodeStickerScreenState extends State<BarcodeStickerScreen> {
     }
   }
 
-  void _message(String text) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(text)));
-
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
       await _datasource.save(_design!);
-      if (mounted) _message('Sticker design saved');
+      if (mounted) AppToast.success('Sticker design saved');
     } catch (e) {
-      if (mounted) _message(friendlyError(e));
+      if (mounted) AppToast.error(friendlyError(e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -76,12 +74,9 @@ class _BarcodeStickerScreenState extends State<BarcodeStickerScreen> {
     StickerField.article: Icons.sell_outlined,
     StickerField.size: Icons.straighten,
     StickerField.color: Icons.palette_outlined,
-    StickerField.category: Icons.category_outlined,
-    StickerField.type: Icons.style_outlined,
     StickerField.price: Icons.payments_outlined,
     StickerField.barcode: Icons.view_week_outlined,
     StickerField.barcodeNumber: Icons.pin_outlined,
-    StickerField.customText: Icons.text_fields,
   };
 
   /// Sliders, chips aur buttons app ke neele rang mein.
@@ -305,12 +300,6 @@ class _BarcodeStickerScreenState extends State<BarcodeStickerScreen> {
                     design.shopName,
                     (v) => setState(
                         () => _design = _design!.copyWith(shopName: v))),
-                const SizedBox(height: 12),
-                _textField(
-                    'Custom text',
-                    design.customText,
-                    (v) => setState(
-                        () => _design = _design!.copyWith(customText: v))),
               ],
             ),
           ),
@@ -371,14 +360,8 @@ class _BarcodeStickerScreenState extends State<BarcodeStickerScreen> {
     );
   }
 
-  /// Sticker chhota ho to sab elements andar hi rahein.
-  void _resize({double? widthMm, double? heightMm}) {
-    var next = _design!.copyWith(widthMm: widthMm, heightMm: heightMm);
-    for (final f in StickerField.values) {
-      next = next.withElement(f, next.clamp(next.element(f)));
-    }
-    setState(() => _design = next);
-  }
+  void _resize({double? widthMm, double? heightMm}) => setState(() =>
+      _design = _design!.resized(widthMm: widthMm, heightMm: heightMm));
 
   // ── Preview canvas ─────────────────────────────────────────────────────
   Widget _previewCard(StickerDesign design, double screenHeight) => _card(

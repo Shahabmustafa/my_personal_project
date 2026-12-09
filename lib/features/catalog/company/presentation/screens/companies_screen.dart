@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,11 +47,7 @@ class _CompaniesScreenState extends ConsumerState<CompaniesScreen> {
     // Show snackbar on error
     ref.listen<CompanyState>(companyProvider, (_, next) {
       if (next.status == CompanyStatus.error && next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.errorMessage!),
-            behavior: SnackBarBehavior.floating,),
-        );
+        AppToast.error(next.errorMessage!);
       }
     });
 
@@ -167,8 +164,6 @@ class _CompaniesScreenState extends ConsumerState<CompaniesScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Company'),
         content: Text('Delete "${company.name}"?'),
         actions: [

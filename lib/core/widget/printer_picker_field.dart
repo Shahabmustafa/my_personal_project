@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +53,8 @@ class _PrinterPickerFieldState extends ConsumerState<PrinterPickerField> {
           });
         }
         return DropdownSearch<PrinterLookupItem>(
+          clickProps: appDropdownClickProps,
+          suffixProps: appDropdownSuffixProps,
           items: (f, _) => list
               .where((e) => e.label.toLowerCase().contains(f.toLowerCase()))
               .toList(),
@@ -67,6 +70,7 @@ class _PrinterPickerFieldState extends ConsumerState<PrinterPickerField> {
             ),
           ),
           popupProps: const PopupProps.menu(
+            menuProps: appDropdownMenuProps,
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: BoxConstraints(maxHeight: 220),
@@ -94,7 +98,6 @@ Future<PrinterChoice?> pickPrinterForSlip(
   return showDialog<PrinterChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: const Text('Print Slip'),
       content: SizedBox(
         width: 360,

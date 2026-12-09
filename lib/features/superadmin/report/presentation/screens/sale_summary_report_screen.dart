@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -87,10 +88,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(e, prefix: 'Print failed: ')),),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Print failed: '));
     } finally {
       if (mounted) setState(() => _loadingId = null);
     }
@@ -130,9 +128,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Failed to load detail: '))),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Failed to load detail: '));
     }
   }
 

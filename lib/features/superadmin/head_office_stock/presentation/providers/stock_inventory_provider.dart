@@ -220,12 +220,15 @@ class HeadOfficeStockActions {
     }
   }
 
-  Future<String?> updateDiscount(String stockId, double discount) async {
+  Future<({String? error, int branches})> applyArticleDiscount(
+    String productId,
+    double discount,
+  ) async {
     try {
-      await _repo.updateDiscount(stockId, discount);
-      return null;
+      final n = await _repo.applyArticleDiscount(productId, discount);
+      return (error: null, branches: n);
     } catch (e) {
-      return friendlyError(e);
+      return (error: friendlyError(e), branches: 0);
     }
   }
 

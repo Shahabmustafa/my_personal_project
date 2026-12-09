@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -74,11 +75,7 @@ class _BranchWarehouseReturnScreenState
       _loadingDetail = false;
     });
     if (d == null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load items. Please try again.'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error('Could not load items. Please try again.');
     }
   }
 
@@ -1155,10 +1152,7 @@ class _ReturnFooter extends ConsumerWidget {
     final state = ref.read(branchWarehouseReturnProvider);
 
     if (state.destinationHeadOffice == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Admin (Head Office) not found. Please add one first.'),),
-      );
+      AppToast.error('Admin (Head Office) not found. Please add one first.');
       return;
     }
 
@@ -1181,26 +1175,11 @@ class _ReturnFooter extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const AppIcon(
-                AppIcons.checkCircleOutline,
-                color: Colors.white,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text('Stock returned to $headOfficeName successfully'),
-            ],
-          ),),
-      );
+      AppToast.success('Stock returned to $headOfficeName successfully');
       ref.read(branchWarehouseReturnProvider.notifier).clearCart();
       ref.invalidate(sentWarehouseReturnsProvider);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
     }
   }
 }
@@ -1221,7 +1200,6 @@ class _ConfirmSendDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(
         children: [
           AppIcon(AppIcons.assignmentReturnOutlined, color: _primary, size: 22),

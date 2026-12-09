@@ -58,7 +58,6 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.company != null;
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
           const AppIcon(AppIcons.businessOutlined,

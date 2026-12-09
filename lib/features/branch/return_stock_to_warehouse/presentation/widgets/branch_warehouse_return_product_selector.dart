@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -112,11 +114,7 @@ class _BranchWarehouseReturnProductSelectorState
     final requested = int.tryParse(_qtyCtrl.text) ?? 1;
 
     if (stock.quantity <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${stock.productName ?? 'Item'} is out of stock'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.warning('${stock.productName ?? 'Item'} is out of stock');
       return;
     }
 
@@ -125,11 +123,7 @@ class _BranchWarehouseReturnProductSelectorState
         .addCartItem(stock, quantity: requested > 0 ? requested : 1);
 
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error(error);
       return;
     }
 
@@ -188,6 +182,8 @@ class _BranchWarehouseReturnProductSelectorState
         );
 
         final field1 = DropdownSearch<BranchStockModel>(
+          clickProps: appDropdownClickProps,
+          suffixProps: appDropdownSuffixProps,
           items: (f, _) => _filterStock(allStock, f),
           selectedItem: _selectedStock,
           itemAsString: (s) {
@@ -210,6 +206,7 @@ class _BranchWarehouseReturnProductSelectorState
             decoration: _dropDecor('Article'),
           ),
           popupProps: PopupProps.menu(
+            menuProps: appDropdownMenuProps,
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: const BoxConstraints(maxHeight: 320),

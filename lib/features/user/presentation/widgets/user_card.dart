@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import '../../../auth/data/model/user_model.dart';
@@ -69,6 +70,9 @@ class UserCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    icon: appDropdownIcon,
+                    borderRadius: BorderRadius.circular(10),
+                    focusColor: Colors.transparent,
                     key: ValueKey('role_${user.id}_${user.role}'),
                     initialValue: user.role,
                     decoration: _inputDecor('Role'),

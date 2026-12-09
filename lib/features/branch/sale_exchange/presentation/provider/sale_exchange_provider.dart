@@ -284,9 +284,8 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
       quantity: cappedQty,
       salePrice: stock.salePrice,
       purchasePrice: stock.purchasePrice,
-      // Per-article branch stock discount is disabled — only the invoice-wise
-      // Branch Invoice Discount is allowed now.
-      discountPct: 0,
+      // Head office ka article discount (Stock Inventory se lagta hai).
+      discountPct: stock.discount,
     );
 
     state = state.copyWith(newCartItems: [...state.newCartItems, item], clearError: true);

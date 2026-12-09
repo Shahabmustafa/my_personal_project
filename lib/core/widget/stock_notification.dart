@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:safishoe_app/core/widget/app_toast.dart';
 
 /// Dashboard ke upar floating notification (naya assignment / return aane par).
 void showStockNotification(
@@ -8,48 +9,12 @@ void showStockNotification(
   IconData icon = Icons.local_shipping_outlined,
   VoidCallback? onView,
 }) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      content: Row(
-        children: [
-          Icon(icon, color: const Color(0xFF8ED4AA), size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                if (subtitle.isNotEmpty)
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFFB8BDD0),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      action: onView == null
-          ? null
-          : SnackBarAction(
-              label: 'View',
-              textColor: const Color(0xFF8ED4AA),
-              onPressed: onView,
-            ),),
+  AppToast.info(
+    subtitle,
+    title: title,
+    icon: icon,
+    seconds: 8,
+    actionLabel: onView == null ? null : 'View',
+    onAction: onView,
   );
 }

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -164,8 +165,6 @@ class _BankEntriesScreenState extends ConsumerState<BankEntriesScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Entry?'),
         content: Text(
             'Delete the entry for "${entry.bankName}" – ${entry.branchName}?'),
@@ -204,9 +203,7 @@ class _BankEntriesScreenState extends ConsumerState<BankEntriesScreen> {
   }
 
   void _snack(BuildContext ctx, String msg, Color color) {
-    ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    color == Colors.red ? AppToast.error(msg) : AppToast.success(msg);
   }
 }
 

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -72,11 +73,7 @@ class _IncomingStockReturnsScreenState
       _loadingDetail = false;
     });
     if (d == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load items. Please try again.'),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error('Could not load items. Please try again.');
     }
   }
 
@@ -651,7 +648,6 @@ Future<void> _confirmAccept(
   final confirm = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: const Row(
         children: [
           AppIcon(AppIcons.checkCircleOutline, color: Colors.green, size: 22),
@@ -682,9 +678,7 @@ Future<void> _confirmAccept(
     onDone?.call();
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     }
   }
 }
@@ -698,7 +692,6 @@ Future<void> _confirmReject(
   final confirm = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: const Row(
         children: [
           AppIcon(AppIcons.cancelOutlined, color: Colors.red, size: 22),
@@ -729,9 +722,7 @@ Future<void> _confirmReject(
     onDone?.call();
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     }
   }
 }

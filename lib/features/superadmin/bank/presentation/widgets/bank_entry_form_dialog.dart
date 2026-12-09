@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,7 +53,6 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
     final banksAsync = ref.watch(bankHeadsProvider);
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('Add Bank Entry',
           style: TextStyle(fontWeight: FontWeight.w600)),
       content: SizedBox(
@@ -148,6 +148,9 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
             : null;
 
     return DropdownButtonFormField<BankHeadModel>(
+      icon: appDropdownIcon,
+      borderRadius: BorderRadius.circular(10),
+      focusColor: Colors.transparent,
       key: ValueKey(selected?.id),
       initialValue: selected,
       isExpanded: true,
@@ -170,6 +173,9 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
         .where((b) => b.isActive)
         .toList();
     return DropdownButtonFormField<String>(
+      icon: appDropdownIcon,
+      borderRadius: BorderRadius.circular(10),
+      focusColor: Colors.transparent,
       key: ValueKey(_selectedBranchId),
       initialValue: branches.any((b) => b.id == _selectedBranchId)
           ? _selectedBranchId

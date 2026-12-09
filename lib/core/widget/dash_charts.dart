@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-/// Dashboard ke chote reusable charts: gradient bars, area line, do-rang bars
+/// Dashboard ke chote reusable charts: bars, area line, do-rang bars
 /// aur horizontal "top-N" bars. Sab fl_chart par bane hain.
 const _axis = Color(0xFFD1D5DB);
 const _axisLabel = Color(0xFF9CA3AF);
@@ -49,14 +49,8 @@ class DashCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0xFFDDE0E6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,7 +170,7 @@ FlGridData _gridData(double interval) => FlGridData(
   getDrawingHorizontalLine: (_) => const FlLine(color: _grid, strokeWidth: 0.8),
 );
 
-/// Ek rang ke gradient bars (Sales, Pairs, Hourly, Discount…).
+/// Ek rang ke bars (Sales, Pairs, Hourly, Discount…).
 class DashBarChart extends StatelessWidget {
   final List<String> labels;
   final List<double> values;
@@ -257,14 +251,8 @@ class DashBarChart extends StatelessWidget {
                         : values.length > 12
                         ? 8
                         : 26,
-                    borderRadius: BorderRadius.circular(4),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: values[i] < 0
-                          ? const [Color(0xFFE57373), Color(0xFFC62828)]
-                          : [top, bottom],
-                    ),
+                    borderRadius: BorderRadius.circular(2),
+                    color: values[i] < 0 ? const Color(0xFFC62828) : top,
                   ),
                 ],
               ),
@@ -275,7 +263,7 @@ class DashBarChart extends StatelessWidget {
   }
 }
 
-/// Curved area line (Profit, Profit Margin %…).
+/// Area line (Profit, Profit Margin %…).
 class DashLineChart extends StatelessWidget {
   final List<String> labels;
   final List<double> values;
@@ -306,10 +294,7 @@ class DashLineChart extends StatelessWidget {
     ];
     final bar = LineChartBarData(
       spots: spots,
-      isCurved: true,
-      curveSmoothness: 0.25,
-      preventCurveOverShooting: true,
-      color: color,
+            color: color,
       barWidth: 2.5,
       dotData: FlDotData(
         show: true,

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dashboard/branch_dashboard.dart';
@@ -143,6 +144,7 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                   const SizedBox(height: 24),
                   TextButton.icon(
                     onPressed: () async {
+                      if (!await confirmLogout(context)) return;
                       await ref.read(authProvider.notifier).logout();
                       if (context.mounted) {
                         Navigator.pushReplacement(

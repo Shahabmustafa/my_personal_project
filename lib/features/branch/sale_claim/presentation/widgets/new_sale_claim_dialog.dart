@@ -151,7 +151,6 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
     final listLoading = ref.watch(saleInvoiceListProvider).isLoading;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600, maxHeight: 720),
         child: Padding(

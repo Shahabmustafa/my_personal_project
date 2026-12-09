@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -294,6 +296,7 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
             child: invoicesAsync.isLoading
                 ? const _FieldLoading()
                 : DropdownSearch<SaleInvoiceModel>(
+                    clickProps: appDropdownClickProps,
                     items: (f, _) => (invoicesAsync.value ?? const <SaleInvoiceModel>[])
                         .where((inv) => _invoiceLabel(inv).toLowerCase().contains(f.toLowerCase()))
                         .toList(),
@@ -306,6 +309,7 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
                     // The decoration's suffixIcon is overridden by DropdownSearch;
                     // its own clear button calls onSelected(null).
                     suffixProps: const DropdownSuffixProps(
+                      dropdownButtonProps: appDropdownButtonProps,
                       clearButtonProps: ClearButtonProps(
                         isVisible: true,
                         icon: AppIcon(AppIcons.clear, size: 18),
@@ -315,7 +319,7 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
                     decoratorProps: DropDownDecoratorProps(
                       decoration: _decor('Sale Invoice #'),
                     ),
-                    popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+                    popupProps: const PopupProps.menu(menuProps: appDropdownMenuProps, fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
                   ),
           ),
           const SizedBox(width: 16),
@@ -327,13 +331,15 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
               data: (list) {
                 final active = list.where((c) => c.isActive).toList();
                 return DropdownSearch<CustomerModel>(
+                  clickProps: appDropdownClickProps,
+                  suffixProps: appDropdownSuffixProps,
                   items: (f, _) => active.where((c) => c.name.toLowerCase().contains(f.toLowerCase())).toList(),
                   selectedItem: state.customer,
                   itemAsString: (c) => c.name,
                   compareFn: (a, b) => a.id == b.id,
                   onSelected: notifier.selectCustomer,
                   decoratorProps: DropDownDecoratorProps(decoration: _decor('Customer', required: true)),
-                  popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+                  popupProps: const PopupProps.menu(menuProps: appDropdownMenuProps, fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
                 );
               },
             ),
@@ -345,13 +351,15 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
               loading: () => const _FieldLoading(),
               error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(salesmenProvider)),
               data: (list) => DropdownSearch<EmployeeLookupItem>(
+                clickProps: appDropdownClickProps,
+                suffixProps: appDropdownSuffixProps,
                 items: (f, _) => list.where((e) => e.name.toLowerCase().contains(f.toLowerCase())).toList(),
                 selectedItem: state.salesman,
                 itemAsString: (e) => e.name,
                 compareFn: (a, b) => a.id == b.id,
                 onSelected: notifier.selectSalesman,
                 decoratorProps: DropDownDecoratorProps(decoration: _decor('Salesman', required: true)),
-                popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+                popupProps: const PopupProps.menu(menuProps: appDropdownMenuProps, fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
               ),
             ),
           ),
@@ -363,6 +371,8 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
                 loading: () => const _FieldLoading(),
                 error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(bankEntriesForSaleProvider)),
                 data: (list) => DropdownSearch<BankEntryLookupItem>(
+                  clickProps: appDropdownClickProps,
+                  suffixProps: appDropdownSuffixProps,
                   items: (f, _) => list.where((e) => e.label.toLowerCase().contains(f.toLowerCase())).toList(),
                   selectedItem: state.bankEntry,
                   itemAsString: (e) => e.label,
@@ -371,7 +381,7 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
                   decoratorProps: DropDownDecoratorProps(
                       decoration: _decor('Bank Account', required: true)),
                   popupProps:
-                      const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+                      const PopupProps.menu(menuProps: appDropdownMenuProps, fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
                 ),
               ),
             ),
@@ -589,23 +599,13 @@ Row(
       }
     }
     if (warning != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(children: [
-            const AppIcon(AppIcons.warningAmberRounded, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Text(warning),
-          ]),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
-      );
+      AppToast.warning(warning);
       return;
     }
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(children: [
           AppIcon(AppIcons.assignmentReturnOutlined, color: Colors.red, size: 22),
           SizedBox(width: 8),
@@ -633,11 +633,7 @@ Row(
     if (!context.mounted) return;
 
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(error, prefix: 'Error: ')),
-          behavior: SnackBarBehavior.floating,),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
       return;
     }
 
@@ -652,19 +648,13 @@ Row(
         await ThermalPrintService.printSaleReturn(savedReturn, printer: printer);
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))),
-          );
+          AppToast.error(friendlyError(e, prefix: 'Print failed: '));
         }
       }
     }
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sale return saved successfully!'),
-        behavior: SnackBarBehavior.floating,),
-    );
+    AppToast.success('Sale return saved successfully!');
     ref.read(saleReturnProvider.notifier).resetReturn();
   }
 }

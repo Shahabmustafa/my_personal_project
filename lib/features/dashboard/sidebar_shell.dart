@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
+import 'package:safishoe_app/core/widget/logout_dialog.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/constants/app_constants.dart';
 
@@ -138,13 +139,18 @@ class _SidebarShellState extends State<SidebarShell> {
   static const _accent = Color(0xFF7FA2FF);
   static const _accentSoft = Color(0x24FFFFFF);
   static const _textDark = Color(0xFFFFFFFF);
-  static const _textDim = Color(0xFFFFFFFF);
+  static const _textDim = Color(0xCCFFFFFF);
+  static const _textFaint = Color(0x73FFFFFF);
 
   static const double _expandedWidth = 250;
   static const double _collapsedWidth = 76;
 
   bool _collapsed = false;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  Future<void> _logout() async {
+    if (await confirmLogout(context)) widget.onLogout();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -249,11 +255,10 @@ class _SidebarShellState extends State<SidebarShell> {
             child: Tooltip(
               message: _collapsed ? 'Expand' : 'Collapse',
               child: Material(
-                color: _accent,
+                color: Colors.white,
                 shape: const CircleBorder(
-                  side: BorderSide(color: Colors.white, width: 2),
+                  side: BorderSide(color: Color(0xFFDDE0E6)),
                 ),
-                elevation: 3,
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => setState(() => _collapsed = !_collapsed),
@@ -266,7 +271,7 @@ class _SidebarShellState extends State<SidebarShell> {
                             ? AppIcons.chevronRight
                             : AppIcons.chevronLeft,
                         size: 16,
-                        color: Colors.white,
+                        color: _bg,
                       ),
                     ),
                   ),
@@ -356,20 +361,7 @@ class _SidebarShellState extends State<SidebarShell> {
         ),
         const Divider(color: _line, height: 1),
 
-        if (!collapsed)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
-            child: Text(
-              'MENU',
-              style: TextStyle(
-                color: _textDim,
-                fontSize: 11,
-                letterSpacing: 0.8,
-              ),
-            ),
-          )
-        else
-          const SizedBox(height: 12),
+        const SizedBox(height: 8),
 
         // Nav items — scrollable so grouped/expanded items never
         // overflow the sidebar's fixed height.
@@ -409,18 +401,14 @@ class _SidebarShellState extends State<SidebarShell> {
                     Tooltip(
                       message: 'Logout',
                       child: InkWell(
-                        onTap: widget.onLogout,
+                        onTap: _logout,
                         borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEECEC),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const AppIcon(
+                        child: const Padding(
+                          padding: EdgeInsets.all(7),
+                          child: AppIcon(
                             AppIcons.logout,
-                            size: 16,
-                            color: Color(0xFFC62828),
+                            size: 18,
+                            color: _textDim,
                           ),
                         ),
                       ),
@@ -471,18 +459,14 @@ class _SidebarShellState extends State<SidebarShell> {
                     Tooltip(
                       message: 'Logout',
                       child: InkWell(
-                        onTap: widget.onLogout,
+                        onTap: _logout,
                         borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEECEC),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const AppIcon(
+                        child: const Padding(
+                          padding: EdgeInsets.all(7),
+                          child: AppIcon(
                             AppIcons.logout,
-                            size: 16,
-                            color: Color(0xFFC62828),
+                            size: 18,
+                            color: _textDim,
                           ),
                         ),
                       ),
@@ -533,7 +517,7 @@ class _SidebarShellState extends State<SidebarShell> {
     final item = widget.navItems[i];
     final active = i == safeIndex;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 1),
       child: Tooltip(
         message: item.shortcutLabel == null
             ? item.label
@@ -541,19 +525,14 @@ class _SidebarShellState extends State<SidebarShell> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(6),
             onTap: () => onSelect(i),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 11),
               decoration: BoxDecoration(
                 color: active ? _accentSoft : Colors.transparent,
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(
-                  color: active
-                      ? _accent.withValues(alpha: 0.25)
-                      : Colors.transparent,
-                ),
+                borderRadius: BorderRadius.circular(6),
               ),
               alignment: Alignment.center,
               child: Badge(
@@ -577,22 +556,17 @@ class _SidebarShellState extends State<SidebarShell> {
     final item = widget.navItems[i];
     final active = i == safeIndex;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 1),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(6),
           onTap: () => onSelect(i),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               color: active ? _accentSoft : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(
-                color: active
-                    ? _accent.withValues(alpha: 0.25)
-                    : Colors.transparent,
-              ),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
               children: [
@@ -612,7 +586,7 @@ class _SidebarShellState extends State<SidebarShell> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: active ? _textDark : _textDim,
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -621,8 +595,8 @@ class _SidebarShellState extends State<SidebarShell> {
                         Text(
                           item.shortcutLabel!,
                           style: TextStyle(
-                            fontSize: 10.5,
-                            color: Colors.white70,
+                            fontSize: 10,
+                            color: _textFaint,
                           ),
                         ),
                     ],
@@ -653,7 +627,7 @@ class _SidebarShellState extends State<SidebarShell> {
     return Theme(
       data: ThemeData(dividerColor: Colors.transparent),
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.only(bottom: 1),
         child: ExpansionTile(
           initiallyExpanded: containsActive,
           tilePadding: const EdgeInsets.symmetric(horizontal: 14),
@@ -671,7 +645,7 @@ class _SidebarShellState extends State<SidebarShell> {
             group,
             style: TextStyle(
               color: containsActive ? _textDark : _textDim,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),

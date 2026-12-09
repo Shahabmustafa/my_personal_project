@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_icons.dart';
@@ -68,7 +69,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: WColors.cream,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const IconBadge(AppIcons.checkCircleOutline, size: 56, color: WColors.olive),
         title: Text('Order sent!', style: WText.display(24)),
         content: Text(
@@ -147,6 +147,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
+              icon: appDropdownIcon,
+              borderRadius: BorderRadius.circular(10),
+              focusColor: Colors.transparent,
               initialValue: _branchId,
               isExpanded: true,
               decoration: InputDecoration(

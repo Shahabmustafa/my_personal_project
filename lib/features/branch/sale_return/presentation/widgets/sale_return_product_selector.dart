@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
@@ -153,6 +154,8 @@ class _SaleReturnProductSelectorState
         );
 
         final field1 = DropdownSearch<BranchStockModel>(
+          clickProps: appDropdownClickProps,
+          suffixProps: appDropdownSuffixProps,
           items: (f, _) => _filterStock(allStock, f),
           selectedItem: _selectedStock,
           itemAsString: (s) {
@@ -175,6 +178,7 @@ class _SaleReturnProductSelectorState
             decoration: _dropDecor('Article'),
           ),
           popupProps: PopupProps.menu(
+            menuProps: appDropdownMenuProps,
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: const BoxConstraints(maxHeight: 320),

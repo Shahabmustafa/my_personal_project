@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../data/datasource/branch_stock_datasource.dart'
     show BranchStockDatasource, BranchStockView;
 import '../../data/model/branch_stock_model.dart';
 import '../povider/branch_stock_provider.dart';
+import '../widgets/edit_branch_stock_dialog.dart';
 import 'package:safishoe_app/core/service/print/stock_report_printer.dart';
 import 'package:safishoe_app/core/widget/stock_filter_dropdown.dart';
 import '../../../shared/current_branch_provider.dart';
@@ -120,6 +122,18 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
     qtyOf: (i) => i.quantity,
     salePriceOf: (i) => i.salePrice,
     discountOf: (i) => i.discount,
+    // Sirf head office edit kar sakta hai, branch ko sirf dekhna hai.
+    actionsOf: widget.allBranches
+        ? (i) => TextButton.icon(
+            onPressed: () => _edit(i),
+            icon: const AppIcon(
+              AppIcons.editOutlined,
+              size: 14,
+              color: _primary,
+            ),
+            label: const Text('Edit'),
+          )
+        : null,
     badgeOf: (i) => B1g1StockBadge(
       variants: [
         (
@@ -133,6 +147,21 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
       ],
     ),
   );
+
+  Future<void> _edit(BranchStockModel item) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => EditBranchStockDialog(
+        item: item,
+        branchName: _branchNames[item.branchId] ?? '—',
+      ),
+    );
+    if (saved != true || !mounted) return;
+    // Phone par sizes sheet purana data dikhati rehti — band kar dein.
+    if (Responsive(context).isMobile) Navigator.of(context).pop();
+    _refresh();
+    AppToast.success('Stock updated');
+  }
 
   PaginatedListState<_Grp> _groupedState(
     PaginatedListState<BranchStockModel> st,
@@ -217,9 +246,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))));
+        AppToast.error(friendlyError(e, prefix: 'Print failed: '));
       }
     } finally {
       if (mounted) setState(() => _printing = false);
@@ -661,6 +688,11 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                                         child: _TH('Sale Price'),
                                       ),
                                       const Expanded(flex: 2, child: _TH('Discount')),
+                                      if (widget.allBranches)
+                                        const SizedBox(
+                                          width: 44,
+                                          child: _TH('Edit'),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -867,6 +899,22 @@ class _StockRow extends StatelessWidget {
                 ),
               ),
             ),
+            // Head office: sizes panel kholta hai jahan har size ka Edit hai.
+            if (branchName != null)
+              SizedBox(
+                width: 44,
+                height: 20,
+                child: IconButton(
+                  tooltip: 'Edit stock',
+                  padding: EdgeInsets.zero,
+                  onPressed: onTap,
+                  icon: const AppIcon(
+                    AppIcons.editOutlined,
+                    size: 16,
+                    color: AppColors.lightPrimary,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

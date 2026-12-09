@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -299,7 +301,6 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
     );
     final customer = draft;
     if (customer == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final saved = await ref
           .read(customerRepositoryProvider)
@@ -308,13 +309,9 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
       ref.invalidate(customerProvider);
       ref.invalidate(customersForSaleProvider);
       ref.read(saleInvoiceProvider.notifier).selectCustomer(saved);
-      messenger.showSnackBar(
-        SnackBar(content: Text('${saved.name} added and selected')),
-      );
+      AppToast.success('${saved.name} added and selected');
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(friendlyError(e, prefix: 'Customer not added: '))),
-      );
+      AppToast.error(friendlyError(e, prefix: 'Customer not added: '));
     }
   }
 
@@ -434,6 +431,8 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                     onRetry: () => ref.invalidate(bankEntriesForSaleProvider),
                   ),
                   data: (list) => DropdownSearch<BankEntryLookupItem>(
+                    clickProps: appDropdownClickProps,
+                    suffixProps: appDropdownSuffixProps,
                     items: (f, _) => list
                         .where(
                           (e) =>
@@ -448,6 +447,7 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                       decoration: _decor('Bank Account', required: true),
                     ),
                     popupProps: const PopupProps.menu(
+                      menuProps: appDropdownMenuProps,
                       fit: FlexFit.loose,
                       showSearchBox: true,
                       constraints: BoxConstraints(maxHeight: 260),
@@ -616,17 +616,10 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       final old = prev?.value;
       final now = next.value;
       if (old == null || now == null || old == now) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(
-            now > 0
+      AppToast.info(now > 0
                 ? 'Admin changed this branch\'s invoice discount to ${_fmtPct(now)}% '
                       '(was ${_fmtPct(old)}%).'
-                : 'Admin removed the extra invoice discount for this branch.',
-          ),
-        ),
-      );
+                : 'Admin removed the extra invoice discount for this branch.');
     });
     // B1G1 lagi invoice par koi aur discount nahi.
     final allowDiscount = branchPct > 0 && !state.b1g1Applied;
@@ -992,30 +985,13 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       }
     }
     if (warning != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const AppIcon(
-                AppIcons.warningAmberRounded,
-                color: Colors.white,
-                size: 18,
-              ),
-              const SizedBox(width: 10),
-              Text(warning),
-            ],
-          ),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      );
+      AppToast.warning(warning);
       return;
     }
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
             AppIcon(AppIcons.receiptLong, color: Colors.green, size: 22),
@@ -1053,9 +1029,7 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
     if (!context.mounted) return;
 
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
       return;
     }
 
@@ -1073,9 +1047,7 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
         );
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(friendlyError(e, prefix: 'Print failed: '))),
-          );
+          AppToast.error(friendlyError(e, prefix: 'Print failed: '));
         }
       }
     }
@@ -1190,20 +1162,12 @@ class _HoldButtons extends ConsumerWidget {
           onPressed: state.cartItems.isEmpty || state.isSaving
               ? null
               : () async {
-                  final messenger = ScaffoldMessenger.of(context);
                   final ok = await ref
                       .read(saleInvoiceProvider.notifier)
                       .holdInvoice();
                   if (!ok) return;
-                  messenger.showSnackBar(
-                    const SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(
-                        'Invoice put on hold — new invoice started. '
-                        'You can reopen it from "Held".',
-                      ),
-                    ),
-                  );
+                  AppToast.info('Invoice put on hold — new invoice started. '
+                        'You can reopen it from "Held".');
                 },
         ),
         const SizedBox(width: 10),
@@ -1240,7 +1204,6 @@ class _HeldInvoicesDialog extends ConsumerWidget {
     final rows = held.reversed.toList();
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(
         'Held Invoices (${held.length})',
         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
@@ -1274,24 +1237,13 @@ class _HeldInvoicesDialog extends ConsumerWidget {
                       children: [
                         FilledButton(
                           onPressed: () async {
-                            final messenger = ScaffoldMessenger.of(context);
                             Navigator.pop(context);
                             final note = await ref
                                 .read(saleInvoiceProvider.notifier)
                                 .resumeHeld(h.id);
-                            messenger.showSnackBar(
-                              SnackBar(
-                                behavior: SnackBarBehavior.floating,
-                                duration: Duration(
-                                  seconds: note == null ? 3 : 7,
-                                ),
-                                content: Text(
-                                  note == null
-                                      ? 'Held invoice reopened.'
-                                      : 'Held invoice reopened, but:\n$note',
-                                ),
-                              ),
-                            );
+                            note == null
+                                ? AppToast.success('Held invoice reopened.')
+                                : AppToast.warning('Held invoice reopened, but:\n$note', seconds: 7);
                           },
                           child: const Text('Resume'),
                         ),

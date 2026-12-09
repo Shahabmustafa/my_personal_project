@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -599,9 +600,9 @@ class _PairIncentiveReportScreenState
           .read(pairIncentiveDatasourceProvider)
           .approve(m.branchId, m.month);
       ref.invalidate(pairIncentiveProvider);
-      _snack('Accepted');
+      AppToast.success('Accepted');
     } catch (e) {
-      _snack(friendlyError(e, prefix: 'Error: '));
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     }
   }
 
@@ -640,12 +641,7 @@ class _PairIncentiveReportScreenState
       await ref.read(pairIncentiveDatasourceProvider).setRate(r.employeeId, v);
       ref.invalidate(pairIncentiveProvider);
     } catch (e) {
-      _snack(friendlyError(e, prefix: 'Error: '));
+      AppToast.error(friendlyError(e, prefix: 'Error: '));
     }
-  }
-
-  void _snack(String m) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
   }
 }

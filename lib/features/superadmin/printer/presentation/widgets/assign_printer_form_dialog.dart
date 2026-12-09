@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -126,9 +127,7 @@ class _AssignPrinterFormDialogState
 
   void _snack(String msg, Color color) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    color == Colors.red ? AppToast.error(msg) : AppToast.success(msg);
   }
 
   @override
@@ -143,7 +142,6 @@ class _AssignPrinterFormDialogState
     final existingLogo = widget.existing?.printerImageUrl ?? '';
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(
         _isEdit ? 'Edit Branch Printer' : 'Assign Printer to Branch',
         style: const TextStyle(fontWeight: FontWeight.w600),

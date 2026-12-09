@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +36,6 @@ class SizeGroupsDialog extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Size Group'),
         content: Text('Delete "${group.name}"? Sizes themselves stay.'),
         actions: [
@@ -58,8 +58,7 @@ class SizeGroupsDialog extends ConsumerWidget {
       ref.invalidate(sizeGroupsProvider);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(friendlyError(e))));
+        AppToast.error(friendlyError(e));
       }
     }
   }
@@ -71,7 +70,6 @@ class SizeGroupsDialog extends ConsumerWidget {
     final labelOf = {for (final s in sizes) s.id: s.label};
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 600),
         child: Column(
@@ -252,7 +250,6 @@ class _SizeGroupFormDialogState extends ConsumerState<_SizeGroupFormDialog> {
         sizes.isNotEmpty && sizes.every((s) => _selected.contains(s.id));
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(isEdit ? 'Edit Size Group' : 'New Size Group',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
       content: SizedBox(

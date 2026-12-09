@@ -1,3 +1,5 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -353,13 +355,15 @@ class _SalesmanField extends ConsumerWidget {
           loading: () => const _FieldLoading(),
           error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(salesmenProvider)),
           data: (list) => DropdownSearch<EmployeeLookupItem>(
+            clickProps: appDropdownClickProps,
+            suffixProps: appDropdownSuffixProps,
             items: (f, _) => list.where((e) => e.name.toLowerCase().contains(f.toLowerCase())).toList(),
             selectedItem: state.salesman,
             itemAsString: (e) => e.name,
             compareFn: (a, b) => a.id == b.id,
             onSelected: ref.read(saleExchangeProvider.notifier).selectSalesman,
             decoratorProps: DropDownDecoratorProps(decoration: _decor('Salesman', required: true)),
-            popupProps: const PopupProps.menu(fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+            popupProps: const PopupProps.menu(menuProps: appDropdownMenuProps, fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
           ),
         );
   }
@@ -411,6 +415,8 @@ class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
                   loading: () => const _FieldLoading(),
                   error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(bankEntriesForSaleProvider)),
                   data: (list) => DropdownSearch<BankEntryLookupItem>(
+                    clickProps: appDropdownClickProps,
+                    suffixProps: appDropdownSuffixProps,
                     items: (f, _) =>
                         list.where((e) => e.label.toLowerCase().contains(f.toLowerCase())).toList(),
                     selectedItem: state.bankEntry,
@@ -420,6 +426,7 @@ class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
                     decoratorProps:
                         DropDownDecoratorProps(decoration: _decor('Bank Account', required: true)),
                     popupProps: const PopupProps.menu(
+                        menuProps: appDropdownMenuProps,
                         fit: FlexFit.loose,
                         showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
                   ),
@@ -667,16 +674,7 @@ class _ExchangeFooter extends ConsumerWidget {
       }
     }
     if (warning != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(children: [
-            const AppIcon(AppIcons.warningAmberRounded, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Text(warning),
-          ]),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),),
-      );
+      AppToast.warning(warning);
       return;
     }
 
@@ -691,7 +689,6 @@ class _ExchangeFooter extends ConsumerWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(children: [
           AppIcon(AppIcons.swapHoriz, color: Colors.green, size: 22),
           SizedBox(width: 8),
@@ -714,9 +711,7 @@ class _ExchangeFooter extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(error, prefix: 'Error: '))),
-      );
+      AppToast.error(friendlyError(error, prefix: 'Error: '));
       return;
     }
 

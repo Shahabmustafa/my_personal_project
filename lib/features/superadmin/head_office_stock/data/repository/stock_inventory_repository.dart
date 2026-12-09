@@ -65,8 +65,8 @@ class StockInventoryRepository {
   Future<StockInventoryModel> updateQuantity(String stockId, int quantity) =>
       _datasource.updateQuantity(stockId, quantity);
 
-  Future<StockInventoryModel> updateDiscount(String stockId, double discount) =>
-      _datasource.updateDiscount(stockId, discount);
+  Future<int> applyArticleDiscount(String productId, double discount) =>
+      _datasource.applyArticleDiscount(productId, discount);
 
   Future<void> deleteStock(String stockId) => _datasource.deleteStock(stockId);
 

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -143,7 +144,6 @@ class SaleDiscountTiersScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Tier?'),
         content: Text('Delete the Rs. ${t.minSaleAmount.toStringAsFixed(0)}+ tier?'),
         actions: [
@@ -331,7 +331,7 @@ class _TierFormDialogState extends ConsumerState<_TierFormDialog> {
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e, prefix: 'Error: '))));
+        AppToast.error(friendlyError(e, prefix: 'Error: '));
       }
     }
   }
@@ -339,7 +339,6 @@ class _TierFormDialogState extends ConsumerState<_TierFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(_isEdit ? 'Edit Discount Tier' : 'Add Discount Tier'),
       content: Form(
         key: _formKey,

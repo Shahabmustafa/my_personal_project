@@ -52,7 +52,6 @@ class _ReportDateFilterDialogState extends State<ReportDateFilterDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Row(children: [
         AppIcon(AppIcons.filterAltOutlined, size: 20),
         SizedBox(width: 8),

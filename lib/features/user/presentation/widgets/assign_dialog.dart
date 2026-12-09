@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +40,6 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
     final headOffices = ref.watch(headOfficeProvider).headOffices;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(
         'Assign — ${widget.user.username}',
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -153,11 +153,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
             if (!ok) {
               final error = ref.read(userProvider).errorMessage ??
                   'Failed to save assignment';
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(error),
-                  behavior: SnackBarBehavior.floating,),
-              );
+              AppToast.error(error);
               return;
             }
             Navigator.pop(context);

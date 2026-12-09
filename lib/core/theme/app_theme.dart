@@ -36,11 +36,11 @@ class AppTheme {
     // Card Theme
     cardTheme: CardThemeData(
       color: AppColors.lightCard,
-      elevation: 2,
+      elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.lightBorder, width: 0.5),
+        borderRadius: BorderRadius.circular(6),
+        side: const BorderSide(color: AppColors.lightBorder),
       ),
     ),
 
@@ -52,19 +52,19 @@ class AppTheme {
       labelStyle: const TextStyle(color: AppColors.lightText),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: AppColors.lightBorder),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: AppColors.lightBorder),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: Colors.redAccent),
       ),
     ),
@@ -85,8 +85,8 @@ class AppTheme {
         backgroundColor: AppColors.lightPrimary,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        elevation: 0,
       ),
     ),
 
@@ -95,7 +95,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.lightPrimary,
         side: const BorderSide(color: AppColors.lightPrimary),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     ),
 
@@ -144,9 +144,16 @@ class AppTheme {
     ),
 
     // Dialog Theme
-    dialogTheme: DialogThemeData(
+    // Har dialog ke corners seedhe — dialog par alag shape na lagayein.
+    dialogTheme: const DialogThemeData(
       backgroundColor: AppColors.lightSurface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(),
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      shape: RoundedRectangleBorder(),
+    ),
+    timePickerTheme: const TimePickerThemeData(
+      shape: RoundedRectangleBorder(),
     ),
   );
 
@@ -181,10 +188,10 @@ class AppTheme {
 
     cardTheme: CardThemeData(
       color: AppColors.darkCard,
-      elevation: 2,
+      elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         side: const BorderSide(color: AppColors.darkBorder, width: 0.5),
       ),
     ),
@@ -196,19 +203,19 @@ class AppTheme {
       labelStyle: const TextStyle(color: AppColors.darkText),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: AppColors.darkBorder),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: AppColors.darkBorder),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: AppColors.darkPrimary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         borderSide: const BorderSide(color: Colors.redAccent),
       ),
     ),
@@ -218,8 +225,8 @@ class AppTheme {
         backgroundColor: AppColors.darkPrimary,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        elevation: 0,
       ),
     ),
 
@@ -227,7 +234,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.darkPrimary,
         side: const BorderSide(color: AppColors.darkPrimary),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     ),
 
@@ -268,9 +275,16 @@ class AppTheme {
       ),
     ),
 
-    dialogTheme: DialogThemeData(
+    // Har dialog ke corners seedhe — dialog par alag shape na lagayein.
+    dialogTheme: const DialogThemeData(
       backgroundColor: AppColors.darkSurface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(),
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      shape: RoundedRectangleBorder(),
+    ),
+    timePickerTheme: const TimePickerThemeData(
+      shape: RoundedRectangleBorder(),
     ),
   );
 }

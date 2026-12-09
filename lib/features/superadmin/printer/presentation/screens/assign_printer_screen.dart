@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
@@ -172,8 +173,6 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Remove Printer?'),
         content: Text(
             'Remove the printer "${item.printerName}" from ${item.branchName}? Receipts of this branch will print without a header.'),
@@ -213,9 +212,7 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
   }
 
   void _snack(BuildContext ctx, String msg, Color color) {
-    ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    color == Colors.red ? AppToast.error(msg) : AppToast.success(msg);
   }
 }
 

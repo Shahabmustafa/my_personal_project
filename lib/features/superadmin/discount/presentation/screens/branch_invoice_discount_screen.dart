@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,11 +40,7 @@ class _BranchInvoiceDiscountScreenState
 
     ref.listen<BranchState>(branchProvider, (_, next) {
       if (next.status == BranchStatus.error && next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.errorMessage!),
-            behavior: SnackBarBehavior.floating,),
-        );
+        AppToast.error(next.errorMessage!);
       }
     });
 

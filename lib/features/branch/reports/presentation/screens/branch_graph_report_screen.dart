@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
 
@@ -243,6 +244,9 @@ class _BranchGraphReportScreenState
                     _FilterBox(
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int?>(
+                          icon: appDropdownIcon,
+                          borderRadius: BorderRadius.circular(10),
+                          focusColor: Colors.transparent,
                           value: _weekday,
                           hint: const Text('All days'),
                           items: [
