@@ -9,6 +9,7 @@ import '../providers/user_provider.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+
 class AddUserDialog extends ConsumerStatefulWidget {
   const AddUserDialog({super.key});
 
@@ -30,8 +31,11 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
 
   // Superadmin ke liye saare roles
   static const _adminRoles = [
-    'superadmin', 'manager', 'supervisor',
-    'cashier', 'salesman',
+    'superadmin',
+    'manager',
+    'supervisor',
+    'cashier',
+    'salesman',
   ];
 
   static const _roleLabels = {
@@ -76,13 +80,15 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
     // Branch IDs automatically — current logged-in user ki branches
     final branchIds = currentUser?.branchIds ?? [];
 
-    final success = await ref.read(userProvider.notifier).createUser(
+    final success = await ref
+        .read(userProvider.notifier)
+        .createUser(
           email: _emailCtrl.text.trim(),
           password: _passwordCtrl.text.trim(),
           username: _usernameCtrl.text.trim(),
           role: _role,
           phoneNumber: _phoneCtrl.text.trim(),
-          branchIds: branchIds,  // auto assign
+          branchIds: branchIds, // auto assign
         );
 
     setState(() => _isLoading = false);
@@ -91,9 +97,11 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
 
     if (success) {
       Navigator.pop(context);
-      AppToast.success(branchIds.isNotEmpty
-                ? 'User created and assigned to ${branchIds.length} branch(es)'
-                : 'User created successfully');
+      AppToast.success(
+        branchIds.isNotEmpty
+            ? 'User created and assigned to ${branchIds.length} branch(es)'
+            : 'User created successfully',
+      );
     } else {
       final error =
           ref.read(userProvider).errorMessage ?? 'Failed to create user';
@@ -110,10 +118,16 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
     return AlertDialog(
       title: const Row(
         children: [
-          AppIcon(AppIcons.personAddOutlined, color: AppColors.lightPrimary, size: 22),
+          AppIcon(
+            AppIcons.personAddOutlined,
+            color: AppColors.lightPrimary,
+            size: 22,
+          ),
           SizedBox(width: 10),
-          Text('Add New User',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
+          Text(
+            'Add New User',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+          ),
         ],
       ),
       content: SizedBox(
@@ -133,8 +147,9 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                   label: 'Username *',
                   hint: 'e.g. john_doe',
                   icon: AppIcons.personOutline,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Username is required' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Username is required'
+                      : null,
                 ),
                 const SizedBox(height: 14),
 
@@ -146,9 +161,12 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                   icon: AppIcons.emailOutlined,
                   keyboardType: TextInputType.emailAddress,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Email is required';
-                    if (!RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[\w\-]{2,4}$')
-                        .hasMatch(v.trim())) {
+                    if (v == null || v.trim().isEmpty) {
+                      return 'Email is required';
+                    }
+                    if (!RegExp(
+                      r'^[\w\.\-]+@([\w\-]+\.)+[\w\-]{2,4}$',
+                    ).hasMatch(v.trim())) {
                       return 'Enter a valid email';
                     }
                     return null;
@@ -157,23 +175,26 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                 const SizedBox(height: 14),
 
                 // Password
-                TextFormField(cursorHeight: 16, 
+                TextFormField(
+                  cursorHeight: 16,
                   controller: _passwordCtrl,
                   obscureText: _obscurePassword,
-                  decoration: _decor('Password *', AppIcons.lockOutline).copyWith(
-                    hintText: 'Min 6 characters',
-                    suffixIcon: IconButton(
-                      icon: TextFieldIcon(
-                        _obscurePassword
-                            ? AppIcons.visibilityOffOutlined
-                            : AppIcons.visibilityOutlined,
-                        color: const Color(0xFF8A8FA3),
-                        size: 24,
+                  decoration: _decor('Password *', AppIcons.lockOutline)
+                      .copyWith(
+                        hintText: 'Min 6 characters',
+                        suffixIcon: IconButton(
+                          icon: TextFieldIcon(
+                            _obscurePassword
+                                ? AppIcons.visibilityOffOutlined
+                                : AppIcons.visibilityOutlined,
+                            color: const Color(0xFF8A8FA3),
+                            size: 24,
+                          ),
+                          onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
+                        ),
                       ),
-                      onPressed: () =>
-                          setState(() => _obscurePassword = !_obscurePassword),
-                    ),
-                  ),
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Password is required';
                     if (v.length < 6) return 'Minimum 6 characters';
@@ -201,11 +222,15 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                   decoration: _decor('Role *', AppIcons.badgeOutlined),
                   isExpanded: true,
                   items: _availableRoles
-                      .map((r) => DropdownMenuItem(
-                            value: r,
-                            child: Text(_roleLabels[r] ?? r,
-                                style: const TextStyle(fontSize: 13)),
-                          ))
+                      .map(
+                        (r) => DropdownMenuItem(
+                          value: r,
+                          child: Text(
+                            _roleLabels[r] ?? r,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) => setState(() => _role = v ?? _role),
                 ),
@@ -217,22 +242,29 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFEAEFFD),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.lightPrimary.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: AppColors.lightPrimary.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const AppIcon(AppIcons.apartmentOutlined,
-                          size: 16, color: AppColors.lightPrimary),
+                      const AppIcon(
+                        AppIcons.apartmentOutlined,
+                        size: 16,
+                        color: AppColors.lightPrimary,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           isSuper
                               ? 'Branch assign after creation via Assign button'
                               : branchIds.isNotEmpty
-                                  ? 'Auto-assigned to ${branchIds.length} branch(es)'
-                                  : 'No branch assigned to you yet',
+                              ? 'Auto-assigned to ${branchIds.length} branch(es)'
+                              : 'No branch assigned to you yet',
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.lightPrimary),
+                            fontSize: 12,
+                            color: AppColors.lightPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -252,7 +284,9 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           ),
           onPressed: _isLoading ? null : _submit,
@@ -261,7 +295,9 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                   height: 18,
                   width: 18,
                   child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2),
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
                 )
               : const Text('Create User'),
         ),
@@ -291,7 +327,8 @@ class _FormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(cursorHeight: 16, 
+    return TextFormField(
+      cursorHeight: 16,
       controller: controller,
       keyboardType: keyboardType,
       decoration: _decor(label, icon).copyWith(hintText: hint),
@@ -301,24 +338,29 @@ class _FormField extends StatelessWidget {
 }
 
 InputDecoration _decor(String label, String icon) => InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(fontSize: 13),
-      prefixIcon: TextFieldIcon(icon, size: 24, color: const Color(0xFF8A8FA3)),
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-      enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-      focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
-      errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.redAccent)),
-      focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
-    );
+  labelText: label,
+  labelStyle: const TextStyle(fontSize: 13),
+  prefixIcon: TextFieldIcon(icon, size: 24, color: const Color(0xFF8A8FA3)),
+  isDense: true,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: Colors.redAccent),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+  ),
+);

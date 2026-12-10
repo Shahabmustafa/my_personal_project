@@ -55,84 +55,115 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     'This role is limited to a single branch.',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF8A8FA3),
+                    ),
                   ),
                 ),
 
               // Branches section
               if (_showBranches) ...[
-                const Text('Branches', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                const Text(
+                  'Branches',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
                 const SizedBox(height: 6),
                 if (branches.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('No branches available', style: TextStyle(color: Color(0xFF8A8FA3), fontSize: 13)),
+                    child: Text(
+                      'No branches available',
+                      style: TextStyle(color: Color(0xFF8A8FA3), fontSize: 13),
+                    ),
                   )
                 else
-                  ...branches.map((b) => CheckboxListTile(
-                        dense: true,
-                        title: Text(b.branchName, style: const TextStyle(fontSize: 13)),
-                        subtitle: Text(b.city, style: const TextStyle(fontSize: 11)),
-                        value: _selectedBranches.contains(b.id),
-                        activeColor: AppColors.lightPrimary,
-                        onChanged: (v) => setState(() {
-                          if (v != true) {
-                            _selectedBranches.remove(b.id);
-                          } else if (_isUnrestricted) {
-                            _selectedBranches.add(b.id);
-                          } else {
-                            // Restricted roles: sirf ek hi branch select ho sakti hai
-                            _selectedBranches
-                              ..clear()
-                              ..add(b.id);
-                          }
-                        }),
-                      )),
+                  ...branches.map(
+                    (b) => CheckboxListTile(
+                      dense: true,
+                      title: Text(
+                        b.branchName,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      subtitle: Text(
+                        b.city,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      value: _selectedBranches.contains(b.id),
+                      activeColor: AppColors.lightPrimary,
+                      onChanged: (v) => setState(() {
+                        if (v != true) {
+                          _selectedBranches.remove(b.id);
+                        } else if (_isUnrestricted) {
+                          _selectedBranches.add(b.id);
+                        } else {
+                          // Restricted roles: sirf ek hi branch select ho sakti hai
+                          _selectedBranches
+                            ..clear()
+                            ..add(b.id);
+                        }
+                      }),
+                    ),
+                  ),
               ],
 
-              if (_showHeadOffices && _showBranches)
-                const Divider(height: 24),
+              if (_showHeadOffices && _showBranches) const Divider(height: 24),
 
               // Head Offices section (sirf superadmin)
               if (_showHeadOffices) ...[
-                const Text('Head Offices',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                const Text(
+                  'Head Offices',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
                 const SizedBox(height: 6),
                 if (headOffices.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('No head offices available',
-                        style: TextStyle(color: Color(0xFF8A8FA3), fontSize: 13)),
+                    child: Text(
+                      'No head offices available',
+                      style: TextStyle(color: Color(0xFF8A8FA3), fontSize: 13),
+                    ),
                   )
                 else
-                  ...headOffices.map((h) => CheckboxListTile(
-                        dense: true,
-                        title: Text(h.headOfficeName,
-                            style: const TextStyle(fontSize: 13)),
-                        subtitle: Text(h.city,
-                            style: const TextStyle(fontSize: 11)),
-                        value: _selectedHeadOffices.contains(h.id),
-                        activeColor: AppColors.lightPrimary,
-                        onChanged: (v) => setState(() {
-                          if (v == true) {
-                            _selectedHeadOffices.add(h.id);
-                          } else {
-                            _selectedHeadOffices.remove(h.id);
-                          }
-                        }),
-                      )),
+                  ...headOffices.map(
+                    (h) => CheckboxListTile(
+                      dense: true,
+                      title: Text(
+                        h.headOfficeName,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      subtitle: Text(
+                        h.city,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      value: _selectedHeadOffices.contains(h.id),
+                      activeColor: AppColors.lightPrimary,
+                      onChanged: (v) => setState(() {
+                        if (v == true) {
+                          _selectedHeadOffices.add(h.id);
+                        } else {
+                          _selectedHeadOffices.remove(h.id);
+                        }
+                      }),
+                    ),
+                  ),
               ],
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           onPressed: () async {
             final notifier = ref.read(userProvider.notifier);
@@ -151,7 +182,8 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
             }
             if (!context.mounted) return;
             if (!ok) {
-              final error = ref.read(userProvider).errorMessage ??
+              final error =
+                  ref.read(userProvider).errorMessage ??
                   'Failed to save assignment';
               AppToast.error(error);
               return;

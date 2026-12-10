@@ -3,14 +3,17 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../data/datasource/user_remote_datasource.dart';
 import '../../data/repository/user_repository.dart';
 import 'user_state.dart';
+import '../../../auth/data/model/user_model.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
-final userRemoteDatasourceProvider =
-    Provider<UserRemoteDatasource>((_) => UserRemoteDatasource());
+final userRemoteDatasourceProvider = Provider<UserRemoteDatasource>(
+  (_) => UserRemoteDatasource(),
+);
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
   return UserRepository(
-      remoteDatasource: ref.read(userRemoteDatasourceProvider));
+    remoteDatasource: ref.read(userRemoteDatasourceProvider),
+  );
 });
 
 class UserNotifier extends StateNotifier<UserState> {
@@ -24,8 +27,9 @@ class UserNotifier extends StateNotifier<UserState> {
       state = state.copyWith(status: UserStatus.success, users: users);
     } catch (e) {
       state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+        status: UserStatus.error,
+        errorMessage: friendlyError(e),
+      );
     }
   }
 
@@ -36,8 +40,9 @@ class UserNotifier extends StateNotifier<UserState> {
       state = state.copyWith(status: UserStatus.success, users: users);
     } catch (e) {
       state = state.copyWith(
-          status: UserStatus.error,
-          errorMessage: friendlyError(e));
+        status: UserStatus.error,
+        errorMessage: friendlyError(e),
+      );
     }
   }
 
@@ -80,8 +85,9 @@ class UserNotifier extends StateNotifier<UserState> {
   }) async {
     try {
       final updated = await _repo.updateUser(userId: userId, role: role);
-      final list =
-          state.users.map((u) => u.id == updated.id ? updated : u).toList();
+      final list = state.users
+          .map((u) => u.id == updated.id ? updated : u)
+          .toList();
       state = state.copyWith(status: UserStatus.success, users: list);
       return null;
     } catch (e) {
@@ -97,16 +103,43 @@ class UserNotifier extends StateNotifier<UserState> {
     required bool isActive,
   }) async {
     try {
-      final updated =
-          await _repo.updateUser(userId: userId, isActive: isActive);
-      final list =
-          state.users.map((u) => u.id == updated.id ? updated : u).toList();
+      final updated = await _repo.updateUser(
+        userId: userId,
+        isActive: isActive,
+      );
+      final list = state.users
+          .map((u) => u.id == updated.id ? updated : u)
+          .toList();
       state = state.copyWith(status: UserStatus.success, users: list);
       return null;
     } catch (e) {
       final msg = friendlyError(e);
       state = state.copyWith(errorMessage: msg);
       return msg;
+    }
+  }
+
+  /// Username / email / phone edit. Error text (null = ho gaya).
+  Future<String?> editUserDetails({
+    required UserModel user,
+    required String username,
+    required String email,
+    required String phoneNumber,
+  }) async {
+    try {
+      final updated = await _repo.editUserDetails(
+        user: user,
+        username: username,
+        email: email,
+        phoneNumber: phoneNumber,
+      );
+      final list = state.users
+          .map((u) => u.id == updated.id ? updated : u)
+          .toList();
+      state = state.copyWith(status: UserStatus.success, users: list);
+      return null;
+    } catch (e) {
+      return friendlyError(e);
     }
   }
 
@@ -131,8 +164,9 @@ class UserNotifier extends StateNotifier<UserState> {
     try {
       await _repo.assignBranchesToUser(userId: userId, branchIds: branchIds);
       final updated = await _repo.getUserById(userId);
-      final list =
-          state.users.map((u) => u.id == updated.id ? updated : u).toList();
+      final list = state.users
+          .map((u) => u.id == updated.id ? updated : u)
+          .toList();
       state = state.copyWith(users: list);
       return true;
     } catch (e) {
@@ -149,10 +183,13 @@ class UserNotifier extends StateNotifier<UserState> {
     state = state.copyWith(); // purana error saaf
     try {
       await _repo.assignHeadOfficesToUser(
-          userId: userId, headOfficeIds: headOfficeIds);
+        userId: userId,
+        headOfficeIds: headOfficeIds,
+      );
       final updated = await _repo.getUserById(userId);
-      final list =
-          state.users.map((u) => u.id == updated.id ? updated : u).toList();
+      final list = state.users
+          .map((u) => u.id == updated.id ? updated : u)
+          .toList();
       state = state.copyWith(users: list);
       return true;
     } catch (e) {
@@ -163,7 +200,6 @@ class UserNotifier extends StateNotifier<UserState> {
   }
 }
 
-final userProvider =
-    StateNotifierProvider<UserNotifier, UserState>((ref) {
+final userProvider = StateNotifierProvider<UserNotifier, UserState>((ref) {
   return UserNotifier(ref.read(userRepositoryProvider));
 });

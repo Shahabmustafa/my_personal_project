@@ -10,7 +10,7 @@ import '../../../superadmin/head_office/presentation/providers/head_office_provi
 import '../providers/user_provider.dart';
 import '../providers/user_state.dart';
 import '../widgets/user_card.dart';
-import '../widgets/change_password_dialog.dart';
+import '../widgets/edit_user_dialog.dart';
 import '../widgets/assign_dialog.dart';
 import '../widgets/add_user_dialog.dart';
 
@@ -19,6 +19,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
 import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
+
 class UsersScreen extends ConsumerStatefulWidget {
   const UsersScreen({super.key});
 
@@ -41,8 +42,11 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
   String _searchQuery = '';
 
   static const _roles = [
-    'superadmin', 'manager', 'supervisor',
-    'cashier', 'salesman',
+    'superadmin',
+    'manager',
+    'supervisor',
+    'cashier',
+    'salesman',
   ];
 
   @override
@@ -81,25 +85,54 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Users', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                    Text('${userState.users.length} total users',
-                        style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
+                    const Text(
+                      'Users',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '${userState.users.length} total users',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF8A8FA3),
+                      ),
+                    ),
                   ],
                 ),
                 const Spacer(),
-                RefreshIconButton(onRefresh: () => Future.wait([ref.read(userProvider.notifier).loadAllUsers(), ref.read(branchProvider.notifier).loadAllBranches(), ref.read(headOfficeProvider.notifier).loadAllHeadOffices()])),
+                RefreshIconButton(
+                  onRefresh: () => Future.wait([
+                    ref.read(userProvider.notifier).loadAllUsers(),
+                    ref.read(branchProvider.notifier).loadAllBranches(),
+                    ref.read(headOfficeProvider.notifier).loadAllHeadOffices(),
+                  ]),
+                ),
                 const SizedBox(width: 8),
                 if (canEdit)
                   ElevatedButton.icon(
-                    onPressed: () => showDialog(context: context, builder: (_) => const AddUserDialog()),
-                    icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (_) => const AddUserDialog(),
+                    ),
+                    icon: const AppIcon(
+                      AppIcons.add,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                     label: const Text('Add User'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.lightPrimary,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
               ],
@@ -109,7 +142,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           // Search
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-            child: TextField(cursorHeight: 16, 
+            child: TextField(
+              cursorHeight: 16,
               onChanged: (v) => setState(() => _searchQuery = v),
               decoration: _searchDecor('Search by name, email or role...'),
             ),
@@ -122,30 +156,68 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : userState.status == UserStatus.error
                 ? _ErrorView(
-              message: userState.errorMessage ?? 'Error',
-              onRetry: () => ref.read(userProvider.notifier).loadAllUsers(),
-            )
+                    message: userState.errorMessage ?? 'Error',
+                    onRetry: () =>
+                        ref.read(userProvider.notifier).loadAllUsers(),
+                  )
                 : filtered.isEmpty
-                ? const _EmptyView(icon: AppIcons.peopleOutline, message: 'No users found')
+                ? const _EmptyView(
+                    icon: AppIcons.peopleOutline,
+                    message: 'No users found',
+                  )
                 : isMobile
                 ? _MobileList(
-              users: filtered,
-              canEdit: canEdit,
-              roles: _roles,
-              onRoleChange: (u, r) => _showResult(ref.read(userProvider.notifier).updateUserRole(userId: u.id, role: r)),
-              onToggleActive: (u) => _showResult(ref.read(userProvider.notifier).toggleUserActive(userId: u.id, isActive: !u.isActive)),
-              onAssign: (u) => showDialog(context: context, builder: (_) => AssignDialog(user: u)),
-              onChangePassword: (u) => showDialog(context: context, builder: (_) => ChangePasswordDialog(user: u)),
-            )
+                    users: filtered,
+                    canEdit: canEdit,
+                    roles: _roles,
+                    onRoleChange: (u, r) => _showResult(
+                      ref
+                          .read(userProvider.notifier)
+                          .updateUserRole(userId: u.id, role: r),
+                    ),
+                    onToggleActive: (u) => _showResult(
+                      ref
+                          .read(userProvider.notifier)
+                          .toggleUserActive(
+                            userId: u.id,
+                            isActive: !u.isActive,
+                          ),
+                    ),
+                    onAssign: (u) => showDialog(
+                      context: context,
+                      builder: (_) => AssignDialog(user: u),
+                    ),
+                    onEdit: (u) => showDialog(
+                      context: context,
+                      builder: (_) => EditUserDialog(user: u),
+                    ),
+                  )
                 : _DesktopTable(
-              users: filtered,
-              canEdit: canEdit,
-              roles: _roles,
-              onRoleChange: (u, r) => _showResult(ref.read(userProvider.notifier).updateUserRole(userId: u.id, role: r)),
-              onToggleActive: (u) => _showResult(ref.read(userProvider.notifier).toggleUserActive(userId: u.id, isActive: !u.isActive)),
-              onAssign: (u) => showDialog(context: context, builder: (_) => AssignDialog(user: u)),
-              onChangePassword: (u) => showDialog(context: context, builder: (_) => ChangePasswordDialog(user: u)),
-            ),
+                    users: filtered,
+                    canEdit: canEdit,
+                    roles: _roles,
+                    onRoleChange: (u, r) => _showResult(
+                      ref
+                          .read(userProvider.notifier)
+                          .updateUserRole(userId: u.id, role: r),
+                    ),
+                    onToggleActive: (u) => _showResult(
+                      ref
+                          .read(userProvider.notifier)
+                          .toggleUserActive(
+                            userId: u.id,
+                            isActive: !u.isActive,
+                          ),
+                    ),
+                    onAssign: (u) => showDialog(
+                      context: context,
+                      builder: (_) => AssignDialog(user: u),
+                    ),
+                    onEdit: (u) => showDialog(
+                      context: context,
+                      builder: (_) => EditUserDialog(user: u),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -162,7 +234,7 @@ class _DesktopTable extends StatelessWidget {
   final Function(UserModel, String) onRoleChange;
   final Function(UserModel) onToggleActive;
   final Function(UserModel) onAssign;
-  final Function(UserModel) onChangePassword;
+  final Function(UserModel) onEdit;
 
   const _DesktopTable({
     required this.users,
@@ -171,7 +243,7 @@ class _DesktopTable extends StatelessWidget {
     required this.onRoleChange,
     required this.onToggleActive,
     required this.onAssign,
-    required this.onChangePassword,
+    required this.onEdit,
   });
 
   @override
@@ -194,14 +266,16 @@ class _DesktopTable extends StatelessWidget {
                   color: AppColors.lightPrimary,
                   border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
-                child: Row(children: [
-                  _TH('Name', flex: 3),
-                  _TH('Email', flex: 3),
-                  _TH('Role', flex: 2),
-                  _TH('Status', center: true, flex: 2),
-                  _TH('Branches', center: true, flex: 2),
-                  if (canEdit) _TH('Actions', flex: 2),
-                ]),
+                child: Row(
+                  children: [
+                    _TH('Name', flex: 3),
+                    _TH('Email', flex: 3),
+                    _TH('Role', flex: 2),
+                    _TH('Status', center: true, flex: 2),
+                    _TH('Branches', center: true, flex: 2),
+                    if (canEdit) _TH('Actions', flex: 2),
+                  ],
+                ),
               ),
               // Data rows
               Expanded(
@@ -214,125 +288,222 @@ class _DesktopTable extends StatelessWidget {
                       decoration: BoxDecoration(
                         border: isLast
                             ? null
-                            : const Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
+                            : const Border(
+                                bottom: BorderSide(color: Color(0xFFE7E9F0)),
+                              ),
                       ),
-                      child: Row(children: [
-                        // Name
-                        Expanded(
-                          flex: 3,
-                          child: _TD(child: Row(children: [
-                            CircleAvatar(
-                              radius: 14,
-                              backgroundColor: const Color(0xFFEAEFFD),
+                      child: Row(
+                        children: [
+                          // Name
+                          Expanded(
+                            flex: 3,
+                            child: _TD(
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: const Color(0xFFEAEFFD),
+                                    child: Text(
+                                      u.username.isNotEmpty
+                                          ? u.username[0].toUpperCase()
+                                          : '?',
+                                      style: const TextStyle(
+                                        color: AppColors.lightPrimary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      u.username,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Email
+                          Expanded(
+                            flex: 3,
+                            child: _TD(
                               child: Text(
-                                u.username.isNotEmpty ? u.username[0].toUpperCase() : '?',
-                                style: const TextStyle(color: AppColors.lightPrimary, fontWeight: FontWeight.bold, fontSize: 11),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(u.username,
-                                  style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
-                                  overflow: TextOverflow.ellipsis),
-                            ),
-                          ])),
-                        ),
-                        // Email
-                        Expanded(
-                          flex: 3,
-                          child: _TD(child: Text(u.email,
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
-                              overflow: TextOverflow.ellipsis)),
-                        ),
-                        // Role dropdown
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            child: canEdit
-                                ? DropdownButtonFormField<String>(
-                              icon: appDropdownIcon,
-                              borderRadius: BorderRadius.circular(10),
-                              focusColor: Colors.transparent,
-                              key: ValueKey('role_${u.id}_${u.role}'),
-                              initialValue: u.role,
-                              isDense: true,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-                                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.lightPrimary)),
-                              ),
-                              items: roles.map((r) => DropdownMenuItem(
-                                value: r,
-                                child: Text(_roleLabel(r), style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
-                              )).toList(),
-                              onChanged: (v) { if (v != null) onRoleChange(u, v); },
-                            )
-                                : _RoleBadge(role: u.role),
-                          ),
-                        ),
-                        // Status
-                        Expanded(flex: 2, child: _TD(center: true, child: _StatusBadge(isActive: u.isActive))),
-                        // Branches count
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            center: true,
-                            child: u.branchIds.isEmpty
-                                ? Text('0', style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)))
-                                : GestureDetector(
-                              onTap: () => _showBranchWarehouseDialog(
-                                context,
-                                title: 'Branches — ${u.username}',
-                                icon: AppIcons.apartmentOutlined,
-                                ids: u.branchIds,
-                                type: 'branch',
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEAEFFD),
-                                  borderRadius: BorderRadius.circular(12),
+                                u.email,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF8A8FA3),
                                 ),
-                                child: Text(
-                                  '${u.branchIds.length}',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.lightPrimary),
-                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ),
-                        ),
-                        // Actions
-                        if (canEdit)
+                          // Role dropdown
                           Expanded(
                             flex: 2,
-                            child: _TD(child: Row(children: [
-                              _IconBtn(
-                                icon: u.isActive ? AppIcons.block : AppIcons.checkCircleOutline,
-                                color: u.isActive ? Colors.redAccent : Colors.green,
-                                tooltip: u.isActive ? 'Deactivate' : 'Activate',
-                                onTap: () => onToggleActive(u),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
                               ),
-                              const SizedBox(width: 8),
-                              _IconBtn(
-                                icon: AppIcons.link,
-                                color: AppColors.lightPrimary,
-                                tooltip: 'Assign',
-                                onTap: () => onAssign(u),
-                              ),
-                              const SizedBox(width: 8),
-                              _IconBtn(
-                                icon: AppIcons.lockOutline,
-                                color: Colors.orange,
-                                tooltip: 'Change Password',
-                                onTap: () => onChangePassword(u),
-                              ),
-                            ])),
+                              child: canEdit
+                                  ? DropdownButtonFormField<String>(
+                                      icon: appDropdownIcon,
+                                      borderRadius: BorderRadius.circular(10),
+                                      focusColor: Colors.transparent,
+                                      key: ValueKey('role_${u.id}_${u.role}'),
+                                      initialValue: u.role,
+                                      isDense: true,
+                                      isExpanded: true,
+                                      decoration: InputDecoration(
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 8,
+                                            ),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          borderSide: const BorderSide(
+                                            color: Color(0xFFE7E9F0),
+                                          ),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          borderSide: const BorderSide(
+                                            color: Color(0xFFE7E9F0),
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          borderSide: const BorderSide(
+                                            color: AppColors.lightPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      items: roles
+                                          .map(
+                                            (r) => DropdownMenuItem(
+                                              value: r,
+                                              child: Text(
+                                                _roleLabel(r),
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                      onChanged: (v) {
+                                        if (v != null) onRoleChange(u, v);
+                                      },
+                                    )
+                                  : _RoleBadge(role: u.role),
+                            ),
                           ),
-                      ]),
+                          // Status
+                          Expanded(
+                            flex: 2,
+                            child: _TD(
+                              center: true,
+                              child: _StatusBadge(isActive: u.isActive),
+                            ),
+                          ),
+                          // Branches count
+                          Expanded(
+                            flex: 2,
+                            child: _TD(
+                              center: true,
+                              child: u.branchIds.isEmpty
+                                  ? Text(
+                                      '0',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFF8A8FA3),
+                                      ),
+                                    )
+                                  : GestureDetector(
+                                      onTap: () => _showBranchWarehouseDialog(
+                                        context,
+                                        title: 'Branches — ${u.username}',
+                                        icon: AppIcons.apartmentOutlined,
+                                        ids: u.branchIds,
+                                        type: 'branch',
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEAEFFD),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${u.branchIds.length}',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.lightPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          // Actions
+                          if (canEdit)
+                            Expanded(
+                              flex: 2,
+                              child: _TD(
+                                child: Row(
+                                  children: [
+                                    _IconBtn(
+                                      icon: AppIcons.editOutlined,
+                                      color: AppColors.lightPrimary,
+                                      tooltip: 'Edit',
+                                      onTap: () => onEdit(u),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _IconBtn(
+                                      icon: u.isActive
+                                          ? AppIcons.block
+                                          : AppIcons.checkCircleOutline,
+                                      color: u.isActive
+                                          ? Colors.redAccent
+                                          : Colors.green,
+                                      tooltip: u.isActive
+                                          ? 'Deactivate'
+                                          : 'Activate',
+                                      onTap: () => onToggleActive(u),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _IconBtn(
+                                      icon: AppIcons.link,
+                                      color: AppColors.lightPrimary,
+                                      tooltip: 'Assign',
+                                      onTap: () => onAssign(u),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -354,11 +525,16 @@ class _MobileList extends StatelessWidget {
   final Function(UserModel, String) onRoleChange;
   final Function(UserModel) onToggleActive;
   final Function(UserModel) onAssign;
-  final Function(UserModel) onChangePassword;
+  final Function(UserModel) onEdit;
 
   const _MobileList({
-    required this.users, required this.canEdit, required this.roles,
-    required this.onRoleChange, required this.onToggleActive, required this.onAssign, required this.onChangePassword,
+    required this.users,
+    required this.canEdit,
+    required this.roles,
+    required this.onRoleChange,
+    required this.onToggleActive,
+    required this.onAssign,
+    required this.onEdit,
   });
 
   @override
@@ -373,7 +549,7 @@ class _MobileList extends StatelessWidget {
         onRoleChange: (r) => onRoleChange(users[i], r),
         onToggleActive: () => onToggleActive(users[i]),
         onAssign: () => onAssign(users[i]),
-        onChangePassword: () => onChangePassword(users[i]),
+        onEdit: () => onEdit(users[i]),
       ),
     );
   }
@@ -382,12 +558,12 @@ class _MobileList extends StatelessWidget {
 // ── Branch / Warehouse Info Dialog ───────────────────────────────────────────
 
 void _showBranchWarehouseDialog(
-    BuildContext context, {
-      required String title,
-      required String icon,
-      required List<String> ids,
-      required String type, // 'branch' or 'warehouse'
-    }) {
+  BuildContext context, {
+  required String title,
+  required String icon,
+  required List<String> ids,
+  required String type, // 'branch' or 'warehouse'
+}) {
   showDialog(
     context: context,
     builder: (_) => _BranchWarehouseInfoDialog(
@@ -419,22 +595,31 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
 
     final items = branches.where((b) => ids.contains(b.id)).toList();
 
-    final accentColor = isBranch ? AppColors.lightPrimary : const Color(0xFF2E7D32);
-    final bgColor = isBranch ? const Color(0xFFEAEFFD) : const Color(0xFFF0FAF0);
+    final accentColor = isBranch
+        ? AppColors.lightPrimary
+        : const Color(0xFF2E7D32);
+    final bgColor = isBranch
+        ? const Color(0xFFEAEFFD)
+        : const Color(0xFFF0FAF0);
 
     return AlertDialog(
       title: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: AppIcon(icon, color: accentColor, size: 18),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(title,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -442,61 +627,80 @@ class _BranchWarehouseInfoDialog extends ConsumerWidget {
         width: 340,
         child: items.isEmpty
             ? Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              AppIcon(AppIcons.infoOutline, size: 16, color: Colors.grey[400]),
-              const SizedBox(width: 8),
-              Text(
-                'Branch data loading...',
-                style: TextStyle(color: Colors.grey[500], fontSize: 13),
-              ),
-            ],
-          ),
-        )
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    AppIcon(
+                      AppIcons.infoOutline,
+                      size: 16,
+                      color: Colors.grey[400],
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Branch data loading...',
+                      style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                    ),
+                  ],
+                ),
+              )
             : Column(
-          mainAxisSize: MainAxisSize.min,
-          children: items.map((item) {
-            final name = (item as dynamic).branchName as String;
-            final sub = (item as dynamic).city as String;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: bgColor.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: accentColor.withValues(alpha: 0.15)),
-              ),
-              child: Row(
-                children: [
-                  AppIcon(icon, size: 16, color: accentColor),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: items.map((item) {
+                  final name = (item as dynamic).branchName as String;
+                  final sub = (item as dynamic).city as String;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: bgColor.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: accentColor.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: Row(
                       children: [
-                        Text(name,
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: accentColor)),
-                        Text(sub,
-                            style: const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3))),
+                        AppIcon(icon, size: 16, color: accentColor),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: accentColor,
+                                ),
+                              ),
+                              Text(
+                                sub,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF8A8FA3),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
-            );
-          }).toList(),
-        ),
       ),
       actions: [
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: accentColor,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           onPressed: () => Navigator.pop(context),
           child: const Text('Close'),
@@ -520,10 +724,16 @@ class _TH extends StatelessWidget {
       flex: flex,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Text(text,
-            textAlign: center ? TextAlign.center : TextAlign.start,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600,
-                color: Colors.white, letterSpacing: 0.3)),
+        child: Text(
+          text,
+          textAlign: center ? TextAlign.center : TextAlign.start,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            letterSpacing: 0.3,
+          ),
+        ),
       ),
     );
   }
@@ -548,7 +758,12 @@ class _IconBtn extends StatelessWidget {
   final Color color;
   final String tooltip;
   final VoidCallback onTap;
-  const _IconBtn({required this.icon, required this.color, required this.tooltip, required this.onTap});
+  const _IconBtn({
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -559,7 +774,10 @@ class _IconBtn extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         child: Container(
           padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(6),
+          ),
           child: AppIcon(icon, size: 16, color: color),
         ),
       ),
@@ -583,7 +801,8 @@ class _StatusBadge extends StatelessWidget {
         isActive ? 'Active' : 'Inactive',
         style: TextStyle(
           color: isActive ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
-          fontSize: 11, fontWeight: FontWeight.w600,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -598,10 +817,19 @@ class _RoleBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: const Color(0xFFEAEFFD), borderRadius: BorderRadius.circular(20)),
-      child: Text(_roleLabel(role),
-          style: const TextStyle(color: AppColors.lightPrimary, fontSize: 11, fontWeight: FontWeight.w600),
-          overflow: TextOverflow.ellipsis),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAEFFD),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        _roleLabel(role),
+        style: const TextStyle(
+          color: AppColors.lightPrimary,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }
@@ -623,11 +851,16 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      AppIcon(icon, size: 48, color: Colors.grey[300]),
-      const SizedBox(height: 12),
-      Text(message, style: const TextStyle(color: Color(0xFF8A8FA3))),
-    ]));
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AppIcon(icon, size: 48, color: Colors.grey[300]),
+          const SizedBox(height: 12),
+          Text(message, style: const TextStyle(color: Color(0xFF8A8FA3))),
+        ],
+      ),
+    );
   }
 }
 
@@ -635,9 +868,11 @@ class _EmptyView extends StatelessWidget {
 
 String _roleLabel(String role) {
   const map = {
-    'superadmin': 'Super Admin', 'manager': 'Manager',
+    'superadmin': 'Super Admin',
+    'manager': 'Manager',
     'supervisor': 'Supervisor',
-    'cashier': 'Cashier', 'salesman': 'Salesman',
+    'cashier': 'Cashier',
+    'salesman': 'Salesman',
   };
   return map[role] ?? role;
 }
@@ -645,10 +880,24 @@ String _roleLabel(String role) {
 InputDecoration _searchDecor(String hint) => InputDecoration(
   hintText: hint,
   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
-  prefixIcon: const TextFieldIcon(AppIcons.search, size: 24, color: Color(0xFF8A8FA3)),
-  filled: true, fillColor: Colors.white,
+  prefixIcon: const TextFieldIcon(
+    AppIcons.search,
+    size: 24,
+    color: Color(0xFF8A8FA3),
+  ),
+  filled: true,
+  fillColor: Colors.white,
   contentPadding: const EdgeInsets.symmetric(vertical: 12),
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
+  ),
 );

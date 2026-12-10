@@ -13,7 +13,11 @@ class UserState {
     this.errorMessage,
   });
 
-  UserState copyWith({UserStatus? status, List<UserModel>? users, String? errorMessage}) {
+  UserState copyWith({
+    UserStatus? status,
+    List<UserModel>? users,
+    String? errorMessage,
+  }) {
     return UserState(
       status: status ?? this.status,
       users: users ?? this.users,

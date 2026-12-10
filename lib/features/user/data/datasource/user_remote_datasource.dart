@@ -27,8 +27,9 @@ class UserRemoteDatasource {
         .from('user_branches')
         .select('user_id')
         .eq('branch_id', branchId);
-    final userIds =
-        (junction as List).map((e) => e['user_id'].toString()).toList();
+    final userIds = (junction as List)
+        .map((e) => e['user_id'].toString())
+        .toList();
     if (userIds.isEmpty) return [];
     final data = await _client
         .from('users')
@@ -75,7 +76,9 @@ class UserRemoteDatasource {
     final cleanUsername = username.trim();
     final cleanEmail = email.trim();
     if (await _exists('username', cleanUsername)) {
-      throw Exception('A user with the username "$cleanUsername" already exists');
+      throw Exception(
+        'A user with the username "$cleanUsername" already exists',
+      );
     }
     if (await _exists('email', cleanEmail)) {
       throw Exception('A user with the email "$cleanEmail" already exists');
@@ -133,7 +136,9 @@ class UserRemoteDatasource {
       if (e is PostgrestException && e.code == '23505') {
         final m = e.message.toLowerCase();
         if (m.contains('username')) {
-          throw Exception('A user with the username "$cleanUsername" already exists');
+          throw Exception(
+            'A user with the username "$cleanUsername" already exists',
+          );
         }
         if (m.contains('email')) {
           throw Exception('A user with the email "$cleanEmail" already exists');
@@ -148,7 +153,9 @@ class UserRemoteDatasource {
     // Step 3: Auto assign branches if provided
     if (branchIds.isNotEmpty) {
       try {
-        await _client.from('user_branches').insert(
+        await _client
+            .from('user_branches')
+            .insert(
               branchIds
                   .map((bid) => {'user_id': authUser.id, 'branch_id': bid})
                   .toList(),
@@ -203,7 +210,9 @@ class UserRemoteDatasource {
   }) async {
     await _client.from('user_branches').delete().eq('user_id', userId);
     if (branchIds.isNotEmpty) {
-      await _client.from('user_branches').insert(
+      await _client
+          .from('user_branches')
+          .insert(
             branchIds
                 .map((bid) => {'user_id': userId, 'branch_id': bid})
                 .toList(),
@@ -217,11 +226,102 @@ class UserRemoteDatasource {
   }) async {
     await _client.from('user_head_offices').delete().eq('user_id', userId);
     if (headOfficeIds.isNotEmpty) {
-      await _client.from('user_head_offices').insert(
+      await _client
+          .from('user_head_offices')
+          .insert(
             headOfficeIds
                 .map((hid) => {'user_id': userId, 'head_office_id': hid})
                 .toList(),
           );
+    }
+  }
+
+  /// `users.<column>` mein yeh value kisi DOOSRE user ke paas hai? (case ignore)
+  Future<bool> _existsForOther(
+    String column,
+    String value,
+    String userId,
+  ) async {
+    final escaped = value
+        .replaceAll('\\', '\\\\')
+        .replaceAll('%', '\\%')
+        .replaceAll('_', '\\_');
+    final rows = await _client
+        .from('users')
+        .select('id')
+        .ilike(column, escaped)
+        .neq('id', userId)
+        .limit(1);
+    return (rows as List).isNotEmpty;
+  }
+
+  /// Head office user ki details (username / email / phone) edit karta hai.
+  /// Email badle to pehle Supabase Auth ka login email Edge Function
+  /// `admin-update-user-email` se badalta hai, phir users table.
+  Future<UserModel> editUserDetails({
+    required UserModel user,
+    required String username,
+    required String email,
+    required String phoneNumber,
+  }) async {
+    final cleanUsername = username.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    final emailChanged = cleanEmail != user.email.trim().toLowerCase();
+
+    if (cleanUsername.toLowerCase() != user.username.trim().toLowerCase() &&
+        await _existsForOther('username', cleanUsername, user.id)) {
+      throw Exception(
+        'A user with the username "$cleanUsername" already exists',
+      );
+    }
+    if (emailChanged && await _existsForOther('email', cleanEmail, user.id)) {
+      throw Exception('A user with the email "$cleanEmail" already exists');
+    }
+
+    if (emailChanged) await _setAuthEmail(user.id, cleanEmail);
+
+    try {
+      final data = await _client
+          .from('users')
+          .update({
+            'username': cleanUsername,
+            'email': cleanEmail,
+            'phone_number': phoneNumber.trim(),
+          })
+          .eq('id', user.id)
+          .select(_userSelect)
+          .single();
+      return UserModel.fromJson(data);
+    } catch (e) {
+      // Profile save na ho to login email wapas purana kar do.
+      if (emailChanged) {
+        try {
+          await _setAuthEmail(user.id, user.email.trim().toLowerCase());
+        } catch (_) {}
+      }
+      if (e is PostgrestException && e.code == '23505') {
+        final m = e.message.toLowerCase();
+        if (m.contains('username')) {
+          throw Exception(
+            'A user with the username "$cleanUsername" already exists',
+          );
+        }
+        if (m.contains('email')) {
+          throw Exception('A user with the email "$cleanEmail" already exists');
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _setAuthEmail(String userId, String email) async {
+    final res = await _client.functions.invoke(
+      'admin-update-user-email',
+      body: {'user_id': userId, 'new_email': email},
+    );
+    final data = res.data;
+    if (res.status != 200 || (data is Map && data['error'] != null)) {
+      throw Exception(data is Map ? data['error'] : 'Failed to change email');
     }
   }
 
@@ -237,7 +337,9 @@ class UserRemoteDatasource {
     );
     final data = res.data;
     if (res.status != 200 || (data is Map && data['error'] != null)) {
-      throw Exception(data is Map ? data['error'] : 'Failed to change password');
+      throw Exception(
+        data is Map ? data['error'] : 'Failed to change password',
+      );
     }
   }
 }
