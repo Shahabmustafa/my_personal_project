@@ -138,7 +138,7 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
   Widget _panel(EmployeeSalaryModel sel) => Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE7E9F0)),
           boxShadow: const [
             BoxShadow(
@@ -148,7 +148,7 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: Stack(children: [
             SingleChildScrollView(
                 child: _EmployeeDetailPanel(
@@ -372,11 +372,11 @@ class _DesktopTableState extends State<_DesktopTable> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE7E9F0)),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: LayoutBuilder(
             builder: (context, box) {
               final overflows = box.maxWidth < _tableMinWidth;

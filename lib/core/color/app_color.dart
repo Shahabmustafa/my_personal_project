@@ -5,7 +5,8 @@ class AppColors {
   // Light Colors
   /// Brand navy (sidebar jaisa) — buttons aur table headers.
   static const lightPrimary = Color(0xFF061A3D);
-  static const lightSecondary = Color(0xFF7C3AED);
+  /// Selected chips / segments — sidebar navy (purple hata diya).
+  static const lightSecondary = Color(0xFF061A3D);
   static const lightBackground = Color(0xFFF8F9FA);
   static const lightSurface = Colors.white;
   static const lightCard = Colors.white;

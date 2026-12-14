@@ -34,6 +34,18 @@ class HeadOfficeCashCounterNotifier
           errorMessage: friendlyError(e));
     }
   }
+
+  /// Returns null on success, warna error message.
+  Future<String?> cashInOut(
+      {required bool isIn, required double amount, String? note}) async {
+    try {
+      await _repo.cashInOut(isIn: isIn, amount: amount, note: note);
+      await load();
+      return null;
+    } catch (e) {
+      return friendlyError(e);
+    }
+  }
 }
 
 final headOfficeCashCounterProvider = StateNotifierProvider<

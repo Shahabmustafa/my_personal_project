@@ -29,20 +29,23 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _intro,
       curve: const Interval(0, 0.6, curve: Curves.easeOut),
     );
-    _scale = Tween<double>(begin: 0.6, end: 1).animate(
-      CurvedAnimation(parent: _intro, curve: Curves.easeOutBack),
-    );
-    _slide = Tween<double>(begin: 24, end: 0).animate(
-      CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic),
-    );
+    _scale = Tween<double>(
+      begin: 0.6,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _intro, curve: Curves.easeOutBack));
+    _slide = Tween<double>(
+      begin: 24,
+      end: 0,
+    ).animate(CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic));
 
     _pulse = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
     );
-    _breath = Tween<double>(begin: 1, end: 1.05).animate(
-      CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
-    );
+    _breath = Tween<double>(
+      begin: 1,
+      end: 1.05,
+    ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
     _intro.addStatusListener((s) {
       if (s == AnimationStatus.completed && mounted) {
         _pulse.repeat(reverse: true);

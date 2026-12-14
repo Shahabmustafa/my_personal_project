@@ -64,7 +64,7 @@ class _DesktopTable extends ConsumerWidget {
         Container(
           decoration: BoxDecoration(
             color: primary,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(children: [
             _h('#', flex: 1),
@@ -217,7 +217,7 @@ class _Footer extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF5F7FB),
         border: const Border(top: BorderSide(color: Color(0xFFE7E9F0))),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
+        borderRadius: BorderRadius.zero,
       ),
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(

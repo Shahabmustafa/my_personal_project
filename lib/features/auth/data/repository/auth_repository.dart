@@ -11,7 +11,10 @@ class AuthRepository {
     required this.localDatasource,
   });
 
-  Future<UserModel> login({required String email, required String password}) async {
+  Future<UserModel> login({
+    required String email,
+    required String password,
+  }) async {
     final user = await remoteDatasource.login(email: email, password: password);
     await localDatasource.saveUser(user);
     return user;

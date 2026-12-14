@@ -57,7 +57,7 @@ class _DesktopTable extends ConsumerWidget {
         Container(
           decoration: BoxDecoration(
             color: primary,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(children: [
             _h('#', flex: 1),
@@ -67,6 +67,7 @@ class _DesktopTable extends ConsumerWidget {
             _h('Color', flex: 2),
             _h('Category', flex: 2),
             _h('S.Price', flex: 2),
+            _h('Disc', flex: 2),
             _h('Stock', flex: 2),
             _h('Qty', flex: 3),
             _h('Total', flex: 2),
@@ -135,7 +136,7 @@ class _CartRow extends ConsumerWidget {
           _c(item.sizeName, flex: 1),
           _c(item.colorName, flex: 2),
           _c(item.categoryName, flex: 2),
-          _c(_priceText(item),
+          _c(item.salePrice.toStringAsFixed(0),
               flex: 2,
               style: free
                   ? const TextStyle(
@@ -143,6 +144,16 @@ class _CartRow extends ConsumerWidget {
                       color: Colors.grey,
                       decoration: TextDecoration.lineThrough)
                   : null),
+          _c(_discountText(item, free),
+              flex: 2,
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: item.discountPct > 0 && !free
+                      ? FontWeight.w700
+                      : FontWeight.w400,
+                  color: item.discountPct > 0 && !free
+                      ? Colors.orange.shade800
+                      : Colors.grey.shade400)),
           _c('${item.availableStock}',
               flex: 2,
               style: TextStyle(
@@ -261,7 +272,7 @@ class _Footer extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
+        borderRadius: BorderRadius.zero,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Row(
@@ -350,7 +361,10 @@ class _MobileList extends ConsumerWidget {
  Wrap(
  spacing: 12,
  runSpacing: 4,
- children: [_lbl('S.Price', _priceText(item)), _lbl('Stock', '${item.availableStock}',
+ children: [_lbl('S.Price', item.salePrice.toStringAsFixed(0)),
+ if (item.discountPct > 0 && !free)
+ _lbl('Disc', _discountText(item, free), color: Colors.orange.shade800),
+ _lbl('Stock', '${item.availableStock}',
                         color: item.availableStock <= 0 ? Colors.red : Colors.grey.shade700)],
  ),
  const SizedBox(height: 8),
@@ -420,7 +434,8 @@ class _B1g1Badge extends StatelessWidget {
   }
 }
 
-/// Discount ho to net price aur kitna % off.
-String _priceText(SaleCartItem item) => item.discountPct > 0
-    ? '${item.netPrice.toStringAsFixed(0)} (-${item.discountPct.toStringAsFixed(0)}%)'
-    : item.salePrice.toStringAsFixed(0);
+/// Discount column: "10% (-50)" — percent aur per-unit amount. Free row / no discount par "-".
+String _discountText(SaleCartItem item, bool free) {
+  if (free || item.discountPct <= 0) return '-';
+  return '${item.discountPct.toStringAsFixed(0)}% (-${item.discountAmount.toStringAsFixed(0)})';
+}

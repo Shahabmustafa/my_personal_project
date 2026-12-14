@@ -184,7 +184,7 @@ class _DesktopReturnTable extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.orange.shade700,
             borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(8)),
+                BorderRadius.zero,
           ),
           child: Row(children: [
             _hcell('Return #', flex: 2, style: headerStyle),

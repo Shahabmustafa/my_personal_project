@@ -264,7 +264,7 @@ class _DesktopInvoiceTable extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.primary,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(children: [
             _hcell('Invoice #', flex: 2, style: headerStyle),

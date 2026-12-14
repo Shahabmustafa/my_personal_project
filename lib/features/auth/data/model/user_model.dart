@@ -1,4 +1,5 @@
 import 'package:safishoe_app/core/utils/error_text.dart';
+
 class UserModel {
   final String id;
   final String username;
@@ -25,7 +26,11 @@ class UserModel {
       if (raw == null) return [];
       if (raw is List) {
         return raw
-            .map((e) => e is Map ? e['branch_id']?.toString() ?? '' : friendlyError(e))
+            .map(
+              (e) => e is Map
+                  ? e['branch_id']?.toString() ?? ''
+                  : friendlyError(e),
+            )
             .where((id) => id.isNotEmpty)
             .toList();
       }
@@ -36,7 +41,11 @@ class UserModel {
       if (raw == null) return [];
       if (raw is List) {
         return raw
-            .map((e) => e is Map ? e['head_office_id']?.toString() ?? '' : friendlyError(e))
+            .map(
+              (e) => e is Map
+                  ? e['head_office_id']?.toString() ?? ''
+                  : friendlyError(e),
+            )
             .where((id) => id.isNotEmpty)
             .toList();
       }
@@ -56,13 +65,13 @@ class UserModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'email': email,
-        'phone_number': phoneNumber,
-        'role': role,
-        'is_active': isActive,
-      };
+    'id': id,
+    'username': username,
+    'email': email,
+    'phone_number': phoneNumber,
+    'role': role,
+    'is_active': isActive,
+  };
 
   UserModel copyWith({
     String? id,
@@ -98,10 +107,8 @@ class UserModel {
   bool get canManageUsers => isSuperAdmin;
   bool get canManageBranches => isSuperAdmin;
   bool get canManageHeadOffice => isSuperAdmin;
-  bool get canManageStock =>
-      isSuperAdmin || isManager;
-  bool get canProcessPayment =>
-      isSuperAdmin || isManager || isCashier;
+  bool get canManageStock => isSuperAdmin || isManager;
+  bool get canProcessPayment => isSuperAdmin || isManager || isCashier;
   bool get canCreateSales =>
       isSuperAdmin || isManager || isCashier || isSalesman;
   bool get canViewReports => isSuperAdmin || isManager;

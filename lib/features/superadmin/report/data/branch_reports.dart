@@ -147,24 +147,36 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
                 .order('created_at');
             final heads = await _names(
                 'expense_heads', 'name', ex.map((e) => e['expense_head_id']));
+            final total = _n(r['total_amount']);
             return SimpleDetail(
               title: 'Cash Counter — ${fmtDate(_t(r['created_at']))}',
-              fields: [
-                if (showBranch) ('Branch', bn[r['branch_id'].toString()] ?? '—'),
-                ('Counter', cn[r['counter_id']?.toString()] ?? '—'),
-                ('Cash Sale', rs(_n(r['cash_sale']))),
-                ('Card Sale', rs(_n(r['card_sale']))),
-                ('Total Sale', rs(_n(r['total_sale']))),
-                ('Return Sale', rs(_n(r['return_sale']))),
-                ('Return in Exchange', rs(_n(r['return_amount_in_exchange']))),
-                ('Received in Exchange',
-                    rs(_n(r['received_amount_in_exchange']))),
-                ('Net Sale', rs(net(r))),
-                ('Expense', rs(_n(r['expense']))),
-                ('Gross', rs(_n(r['gross']))),
-                ('Paid Amount', rs(_n(r['paid_amount']))),
-                ('Total Amount', rs(_n(r['total_amount']))),
+              subtitle: [
+                if (showBranch) bn[r['branch_id'].toString()] ?? '—',
+                cn[r['counter_id']?.toString()] ?? '—',
+              ].join(' · '),
+              highlights: [
+                SimpleDetailStat('Total Sale', rs(_n(r['total_sale'])), _blue),
+                SimpleDetailStat('Net Sale', rs(net(r)), _green),
+                SimpleDetailStat('Gross', rs(_n(r['gross'])),
+                    const Color(0xFF7B4FD8)),
+                SimpleDetailStat('Cash in Hand', rs(total),
+                    total < 0 ? _red : _blue),
               ],
+              chart: [
+                CashCounterBar('Cash', 'Cash Sale', _n(r['cash_sale']), _green),
+                CashCounterBar('Card', 'Card Sale', _n(r['card_sale']),
+                    const Color(0xFF0E9AA7)),
+                CashCounterBar('Return', 'Return Sale', _n(r['return_sale']), _red),
+                CashCounterBar('Ret. Exch', 'Return in Exchange',
+                    _n(r['return_amount_in_exchange']), const Color(0xFFC62828)),
+                CashCounterBar('Rec. Exch', 'Received in Exchange',
+                    _n(r['received_amount_in_exchange']),
+                    const Color(0xFF7B4FD8)),
+                CashCounterBar('Expense', 'Expense', _n(r['expense']), _orange),
+                CashCounterBar('Paid', 'Paid to Head Office',
+                    _n(r['paid_amount']), _blue),
+              ],
+              tableTitle: 'Expenses',
               tableColumns: const ['Expense Head', 'Amount', 'Note'],
               tableRows: [
                 for (final e in ex)

@@ -10,8 +10,8 @@ import 'select_workspace_screen.dart';
 /// Login ke baad (ya app start par saved login se) user ko kahan bhejna hai.
 /// Login screen aur [AppGate] dono yahi use karte hain.
 Widget destinationForUser(UserModel user) {
-  final needsWorkspaceSelection = !user.isSuperAdmin &&
-      user.branchIds.length > 1;
+  final needsWorkspaceSelection =
+      !user.isSuperAdmin && user.branchIds.length > 1;
   return needsWorkspaceSelection
       ? const SelectWorkspaceScreen()
       : dashboardForUser(user);

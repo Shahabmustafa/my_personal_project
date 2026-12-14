@@ -12,6 +12,10 @@ class HeadOfficeCashCounterModel {
   /// Us din branches ki taraf se bheji gayi (accepted) payments.
   final double branchPayments;
 
+  /// Admin ne manually cash counter mein add / nikala.
+  final double cashIn;
+  final double cashOut;
+
   const HeadOfficeCashCounterModel({
     required this.id,
     required this.counterDate,
@@ -21,6 +25,8 @@ class HeadOfficeCashCounterModel {
     this.expense = 0,
     this.salaryPayment = 0,
     this.branchPayments = 0,
+    this.cashIn = 0,
+    this.cashOut = 0,
   });
 
   HeadOfficeCashCounterModel withDayTotals(
@@ -34,6 +40,8 @@ class HeadOfficeCashCounterModel {
         expense: expense,
         salaryPayment: salaryPayment,
         branchPayments: branchPayments,
+        cashIn: cashIn,
+        cashOut: cashOut,
       );
 
   static double toDouble(dynamic v) {
@@ -54,6 +62,8 @@ class HeadOfficeCashCounterModel {
       totalReturnPurchase: toDouble(json['total_return_purchase']),
       expense: toDouble(json['expense']),
       salaryPayment: toDouble(json['salary_payment']),
+      cashIn: toDouble(json['cash_in']),
+      cashOut: toDouble(json['cash_out']),
     );
   }
 }

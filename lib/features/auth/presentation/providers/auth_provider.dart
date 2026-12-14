@@ -8,9 +8,12 @@ import 'workspace_selection_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
-
-final authLocalDatasourceProvider = Provider<AuthLocalDatasource>((_) => AuthLocalDatasource());
-final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>((_) => AuthRemoteDatasource());
+final authLocalDatasourceProvider = Provider<AuthLocalDatasource>(
+  (_) => AuthLocalDatasource(),
+);
+final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>(
+  (_) => AuthRemoteDatasource(),
+);
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(

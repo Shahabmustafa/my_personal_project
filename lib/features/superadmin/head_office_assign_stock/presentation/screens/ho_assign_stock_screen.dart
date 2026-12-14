@@ -123,7 +123,7 @@ class _AssignStockTab extends ConsumerWidget {
         cart: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: Colors.grey.shade200),
           ),
           child: const HoAssignCartTable(),

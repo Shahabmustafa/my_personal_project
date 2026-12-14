@@ -174,7 +174,7 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
       builder: (_) => AlertDialog(
         title: const Text('Delete Salary Record?'),
         content: Text(
-            'Delete the salary record of "${salary.userName}" – ${salary.branchName}?'),
+            'Delete the salary record of "${salary.displayName}" – ${salary.branchName}?'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
@@ -272,11 +272,11 @@ class _DesktopTable extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE7E9F0)),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: Column(
             children: [
               Container(
@@ -329,7 +329,7 @@ class _DesktopTable extends StatelessWidget {
                           flex: 3,
                           child: _TD(
                             child: Text(
-                              s.userName.isEmpty ? '—' : s.userName,
+                              s.displayName.isEmpty ? '—' : s.displayName,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w500, fontSize: 13),
                               overflow: TextOverflow.ellipsis,

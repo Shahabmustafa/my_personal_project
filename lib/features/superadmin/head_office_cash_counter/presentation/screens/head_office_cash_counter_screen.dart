@@ -2,6 +2,7 @@ import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/head_office_cash_counter_model.dart';
 import '../providers/head_office_cash_counter_provider.dart';
@@ -84,6 +85,22 @@ class _HeadOfficeCashCounterScreenState
                   ],
                 ),
                 const Spacer(),
+                _ActionButton(
+                  label: 'Cash In',
+                  icon: AppIcons.addCircleOutline,
+                  color: const Color(0xFF22A06B),
+                  compact: isMobile,
+                  onTap: () => _openCashDialog(isIn: true),
+                ),
+                const SizedBox(width: 8),
+                _ActionButton(
+                  label: 'Cash Out',
+                  icon: AppIcons.removeCircleOutline,
+                  color: const Color(0xFFE2483D),
+                  compact: isMobile,
+                  onTap: () => _openCashDialog(isIn: false),
+                ),
+                const SizedBox(width: 8),
                 RefreshIconButton(onRefresh: () => ref.read(headOfficeCashCounterProvider.notifier).load()),
               ],
             ),
@@ -203,6 +220,10 @@ class _HeadOfficeCashCounterScreenState
                 _selected!.salaryPayment, const Color(0xFF7B4FD8)),
             CashCounterBar('Branch Pay', 'Branch Payments',
                 _selected!.branchPayments, const Color(0xFF0E9AA7)),
+            CashCounterBar('Cash In', 'Cash In', _selected!.cashIn,
+                const Color(0xFF2E7D32)),
+            CashCounterBar('Cash Out', 'Cash Out', _selected!.cashOut,
+                const Color(0xFFC62828)),
             CashCounterBar('Net', 'Net Amount', _selected!.netAmount,
                 AppColors.lightPrimary),
           ]),
@@ -212,7 +233,221 @@ class _HeadOfficeCashCounterScreenState
   }
 
   void _select(HeadOfficeCashCounterModel r) => setState(() => _selected = r);
+
+  Future<void> _openCashDialog({required bool isIn}) async {
+    final state = ref.read(headOfficeCashCounterProvider);
+    final cashInHand =
+        state.records.isNotEmpty ? state.records.first.netAmount : 0.0;
+    final msg = await showDialog<String>(
+      context: context,
+      builder: (_) => _CashInOutDialog(isIn: isIn, cashInHand: cashInHand),
+    );
+    if (msg != null && mounted) AppToast.success(msg);
+  }
 }
+
+// ── Header action button ──────────────────────────────────────────────────────
+
+class _ActionButton extends StatelessWidget {
+  final String label;
+  final String icon;
+  final Color color;
+  final bool compact;
+  final VoidCallback onTap;
+
+  const _ActionButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.compact,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (compact) {
+      return Tooltip(
+        message: label,
+        child: IconButton(
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+              backgroundColor: color.withValues(alpha: 0.1)),
+          icon: AppIcon(icon, color: color, size: 20),
+        ),
+      );
+    }
+    return ElevatedButton.icon(
+      onPressed: onTap,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      icon: AppIcon(icon, color: Colors.white, size: 18),
+      label: Text(label,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+    );
+  }
+}
+
+// ── Cash In / Cash Out dialog ─────────────────────────────────────────────────
+
+class _CashInOutDialog extends ConsumerStatefulWidget {
+  final bool isIn;
+  final double cashInHand;
+  const _CashInOutDialog({required this.isIn, required this.cashInHand});
+
+  @override
+  ConsumerState<_CashInOutDialog> createState() => _CashInOutDialogState();
+}
+
+class _CashInOutDialogState extends ConsumerState<_CashInOutDialog> {
+  final _amountCtrl = TextEditingController();
+  final _noteCtrl = TextEditingController();
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final amount = double.tryParse(_amountCtrl.text.trim());
+    if (amount == null || amount <= 0) {
+      setState(() => _error = 'Enter a valid amount');
+      return;
+    }
+    if (!widget.isIn && amount > widget.cashInHand) {
+      setState(() => _error =
+          'Not enough cash in hand (Rs. ${_fmtAmt(widget.cashInHand)})');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final err = await ref.read(headOfficeCashCounterProvider.notifier).cashInOut(
+          isIn: widget.isIn,
+          amount: amount,
+          note: _noteCtrl.text.trim(),
+        );
+    if (!mounted) return;
+    if (err != null) {
+      setState(() {
+        _saving = false;
+        _error = err;
+      });
+      return;
+    }
+    Navigator.of(context).pop(widget.isIn
+        ? 'Rs. ${_fmtAmt(amount)} added to cash counter'
+        : 'Rs. ${_fmtAmt(amount)} taken out of cash counter');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color =
+        widget.isIn ? const Color(0xFF22A06B) : const Color(0xFFE2483D);
+    return AlertDialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      title: Row(children: [
+        AppIcon(
+            widget.isIn
+                ? AppIcons.addCircleOutline
+                : AppIcons.removeCircleOutline,
+            color: color,
+            size: 22),
+        const SizedBox(width: 8),
+        Text(widget.isIn ? 'Cash In' : 'Cash Out',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+      ]),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Cash in hand: Rs. ${_fmtAmt(widget.cashInHand)}',
+                style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _amountCtrl,
+              autofocus: true,
+              cursorHeight: 16,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+              ],
+              onSubmitted: (_) => _save(),
+              decoration: _fieldDecor('Amount'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _noteCtrl,
+              cursorHeight: 16,
+              maxLines: 2,
+              decoration: _fieldDecor('Note (optional)'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(_error!,
+                  style:
+                      const TextStyle(fontSize: 12, color: Color(0xFFE2483D))),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _saving ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8)),
+          ),
+          child: _saving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white))
+              : Text(widget.isIn ? 'Add Cash' : 'Take Out'),
+        ),
+      ],
+    );
+  }
+}
+
+InputDecoration _fieldDecor(String label) => InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+      enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+      focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide:
+              const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
+    );
 
 // ── Summary Card ──────────────────────────────────────────────────────────────
 
@@ -296,11 +531,11 @@ class _DesktopTable extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE7E9F0)),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: Column(
             children: [
               Container(
@@ -316,6 +551,8 @@ class _DesktopTable extends StatelessWidget {
                   _TH('Expense', flex: 2),
                   _TH('Salary', flex: 2),
                   _TH('Branch Payment', flex: 2),
+                  _TH('Cash In', flex: 2),
+                  _TH('Cash Out', flex: 2),
                   _TH('Net Amount', flex: 2),
                 ]),
               ),
@@ -416,6 +653,32 @@ class _DesktopTable extends StatelessWidget {
                                 fontSize: 13,
                                 color: r.branchPayments > 0
                                     ? const Color(0xFF0E9AA7)
+                                    : const Color(0xFF8A8FA3),
+                                fontWeight: FontWeight.w500),
+                          )),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: _TD(
+                              child: Text(
+                            'Rs. ${_fmtAmt(r.cashIn)}',
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: r.cashIn > 0
+                                    ? const Color(0xFF2E7D32)
+                                    : const Color(0xFF8A8FA3),
+                                fontWeight: FontWeight.w500),
+                          )),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: _TD(
+                              child: Text(
+                            'Rs. ${_fmtAmt(r.cashOut)}',
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: r.cashOut > 0
+                                    ? const Color(0xFFC62828)
                                     : const Color(0xFF8A8FA3),
                                 fontWeight: FontWeight.w500),
                           )),
@@ -531,6 +794,24 @@ class _MobileList extends StatelessWidget {
                 value: 'Rs. ${_fmtAmt(r.branchPayments)}',
                 valueColor: r.branchPayments > 0
                     ? const Color(0xFF0E9AA7)
+                    : const Color(0xFF8A8FA3),
+              ),
+              const SizedBox(height: 8),
+              _MobileRow(
+                icon: AppIcons.addCircleOutline,
+                label: 'Cash In',
+                value: 'Rs. ${_fmtAmt(r.cashIn)}',
+                valueColor: r.cashIn > 0
+                    ? const Color(0xFF2E7D32)
+                    : const Color(0xFF8A8FA3),
+              ),
+              const SizedBox(height: 8),
+              _MobileRow(
+                icon: AppIcons.removeCircleOutline,
+                label: 'Cash Out',
+                value: 'Rs. ${_fmtAmt(r.cashOut)}',
+                valueColor: r.cashOut > 0
+                    ? const Color(0xFFC62828)
                     : const Color(0xFF8A8FA3),
               ),
               const SizedBox(height: 8),

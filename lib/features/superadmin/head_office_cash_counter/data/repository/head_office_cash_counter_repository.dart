@@ -7,4 +7,8 @@ class HeadOfficeCashCounterRepository {
 
   Future<List<HeadOfficeCashCounterModel>> getAll() =>
       remoteDatasource.getAll();
+
+  Future<void> cashInOut(
+          {required bool isIn, required double amount, String? note}) =>
+      remoteDatasource.cashInOut(isIn: isIn, amount: amount, note: note);
 }

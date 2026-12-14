@@ -347,18 +347,18 @@ class _Col {
 }
 
 const _cols = [
-  _Col('Date', 110),
-  _Col('Cash Sale', 105),
-  _Col('Card Sale', 105),
-  _Col('Total Sale', 115),
-  _Col('Return Sale', 110),
-  _Col('Return in Exch.', 125),
-  _Col('Received in Exch.', 140),
-  _Col('Net Sale', 110),
-  _Col('Expense', 105),
-  _Col('Gross', 105),
-  _Col('Paid Amount', 115),
-  _Col('Total Amount', 120),
+  _Col('Date', 120),
+  _Col('Cash Sale', 120),
+  _Col('Card Sale', 110),
+  _Col('Total Sale', 125),
+  _Col('Return Sale', 115),
+  _Col('Return in Exch.', 130),
+  _Col('Received in Exch.', 145),
+  _Col('Net Sale', 125),
+  _Col('Expense', 110),
+  _Col('Gross', 110),
+  _Col('Paid Amount', 120),
+  _Col('Total Amount', 130),
 ];
 
 final double _tableWidth = _cols.fold(0.0, (w, c) => w + c.width);
@@ -396,11 +396,11 @@ class _DesktopTableState extends State<_DesktopTable> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE7E9F0)),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: LayoutBuilder(builder: (context, box) {
             _scale = box.maxWidth > _tableWidth ? box.maxWidth / _tableWidth : 1;
             return Scrollbar(
@@ -424,7 +424,7 @@ class _DesktopTableState extends State<_DesktopTable> {
                             c.width,
                             Text(c.label,
                                 style: const TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.white)),
                             alignRight: c.label != 'Date',
@@ -470,10 +470,12 @@ class _DesktopTableState extends State<_DesktopTable> {
       );
 
   Widget _row(BranchCashCounterModel r) {
-    const base = TextStyle(fontSize: 13);
+    const base = TextStyle(fontSize: 11.5);
     Widget amt(int col, double v, {Color? color, FontWeight? weight}) => _cell(
           _cols[col].width,
           Text('Rs. ${_fmtAmt(v)}',
+              maxLines: 1,
+              softWrap: false,
               style: base.copyWith(color: color, fontWeight: weight)),
         );
     const grey = Color(0xFF8A8FA3);
@@ -494,8 +496,10 @@ class _DesktopTableState extends State<_DesktopTable> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(_fmtDate(r.createdAt),
+                    maxLines: 1,
+                    softWrap: false,
                     style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppColors.lightPrimary)),
               ),

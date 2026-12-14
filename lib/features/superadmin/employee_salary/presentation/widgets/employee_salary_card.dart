@@ -48,7 +48,7 @@ class EmployeeSalaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      salary.userName.isEmpty ? '—' : salary.userName,
+                      salary.displayName.isEmpty ? '—' : salary.displayName,
                       style: const TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 14),
                     ),

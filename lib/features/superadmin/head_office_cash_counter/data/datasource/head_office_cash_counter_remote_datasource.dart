@@ -39,4 +39,14 @@ class HeadOfficeCashCounterRemoteDatasource {
       return m.withDayTotals(branchPayments: paid[k] ?? 0);
     }).toList();
   }
+
+  /// Cash counter mein amount add ('in') ya nikalna ('out').
+  Future<void> cashInOut(
+      {required bool isIn, required double amount, String? note}) async {
+    await _client.rpc('head_office_cash_in_out', params: {
+      'p_type': isIn ? 'in' : 'out',
+      'p_amount': amount,
+      'p_note': note,
+    });
+  }
 }

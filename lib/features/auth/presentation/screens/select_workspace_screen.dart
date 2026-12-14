@@ -12,6 +12,7 @@ import 'login_screen.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
+
 /// User ko uske assigned branches aur warehouses dikhata hai — jab
 /// login ke baad 1 se zyada assign hon. Jis par tap kare, wahi id
 /// locally persist ho jati hai aur app usi branch/warehouse ke liye
@@ -91,9 +92,10 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                     'Hi, ${user?.username ?? ''}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87),
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -112,9 +114,11 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Column(
                         children: [
-                          Text(_error!,
-                              style: const TextStyle(color: Colors.redAccent),
-                              textAlign: TextAlign.center),
+                          Text(
+                            _error!,
+                            style: const TextStyle(color: Colors.redAccent),
+                            textAlign: TextAlign.center,
+                          ),
                           const SizedBox(height: 12),
                           OutlinedButton(
                             onPressed: () {
@@ -128,16 +132,22 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                     )
                   else ...[
                     if (_branches.isNotEmpty) ...[
-                      const _SectionLabel(label: 'Branches', icon: AppIcons.apartmentOutlined),
+                      const _SectionLabel(
+                        label: 'Branches',
+                        icon: AppIcons.apartmentOutlined,
+                      ),
                       const SizedBox(height: 10),
-                      ..._branches.map((b) => _WorkspaceCard(
-                            title: b.branchName,
-                            subtitle: [b.city, b.address]
-                                .where((s) => s.isNotEmpty)
-                                .join(' • '),
-                            icon: AppIcons.apartmentOutlined,
-                            onTap: () => _pickBranch(b.id),
-                          )),
+                      ..._branches.map(
+                        (b) => _WorkspaceCard(
+                          title: b.branchName,
+                          subtitle: [
+                            b.city,
+                            b.address,
+                          ].where((s) => s.isNotEmpty).join(' • '),
+                          icon: AppIcons.apartmentOutlined,
+                          onTap: () => _pickBranch(b.id),
+                        ),
+                      ),
                       const SizedBox(height: 20),
                     ],
                   ],
@@ -149,7 +159,9 @@ class _SelectWorkspaceScreenState extends ConsumerState<SelectWorkspaceScreen> {
                       if (context.mounted) {
                         Navigator.pushReplacement(
                           context,
-                          MaterialPageRoute(builder: (_) => const LoginScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const LoginScreen(),
+                          ),
                         );
                       }
                     },
@@ -177,12 +189,15 @@ class _SectionLabel extends StatelessWidget {
       children: [
         AppIcon(icon, size: 16, color: Colors.grey.shade600),
         const SizedBox(width: 6),
-        Text(label,
-            style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.3,
-                color: Colors.grey.shade600)),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
+            color: Colors.grey.shade600,
+          ),
+        ),
       ],
     );
   }
@@ -223,23 +238,37 @@ class _WorkspaceCard extends StatelessWidget {
                   height: 40,
                   width: 40,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                    color: Theme.of(
+                      context,
+                    ).primaryColor.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: AppIcon(icon, size: 20, color: Theme.of(context).primaryColor),
+                  child: AppIcon(
+                    icon,
+                    size: 20,
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title,
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       if (subtitle.isNotEmpty)
-                        Text(subtitle,
-                            style: TextStyle(
-                                fontSize: 12, color: Colors.grey.shade600)),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
                     ],
                   ),
                 ),

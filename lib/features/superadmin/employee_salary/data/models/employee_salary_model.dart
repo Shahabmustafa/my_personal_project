@@ -64,6 +64,13 @@ class EmployeeSalaryModel {
         'total_sales_return': totalSalesReturn,
       };
 
+  /// Username without the "(Branch)" / "#id" suffix that the old-data import
+  /// added to keep usernames unique. The branch has its own column/label.
+  String get displayName => userName
+      .replaceAll(RegExp(r'\s*\([^)]*\)'), '')
+      .replaceAll(RegExp(r'\s*#\d+\s*$'), '')
+      .trim();
+
   static double _toDouble(dynamic val) {
     if (val == null) return 0.0;
     if (val is num) return val.toDouble();

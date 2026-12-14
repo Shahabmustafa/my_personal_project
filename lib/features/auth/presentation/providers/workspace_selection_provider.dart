@@ -27,9 +27,9 @@ class SelectedLocationNotifier extends StateNotifier<String> {
 
 final selectedBranchIdProvider =
     StateNotifierProvider<SelectedLocationNotifier, String>((ref) {
-  final local = ref.read(authLocalDatasourceProvider);
-  return SelectedLocationNotifier(
-    local.getSelectedBranchId,
-    local.saveSelectedBranchId,
-  );
-});
+      final local = ref.read(authLocalDatasourceProvider);
+      return SelectedLocationNotifier(
+        local.getSelectedBranchId,
+        local.saveSelectedBranchId,
+      );
+    });

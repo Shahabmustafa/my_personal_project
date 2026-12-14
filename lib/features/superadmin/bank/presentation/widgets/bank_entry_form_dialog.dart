@@ -1,4 +1,4 @@
-import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
+import 'package:safishoe_app/core/widget/keyboard_dropdown.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../branch/presentation/providers/branch_provider.dart';
 import '../../data/models/bank_head_model.dart';
 import '../providers/bank_providers.dart';
+import '../../../branch/data/model/branch_model.dart';
 
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
@@ -32,6 +33,7 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
 
   String? _selectedBankId;
   String? _selectedBranchId;
+  bool _submitted = false;
 
   @override
   void initState() {
@@ -130,6 +132,7 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
   }
 
   void _submit() {
+    setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_selectedBankId == null || _selectedBranchId == null) return;
     widget.onSave(
@@ -142,26 +145,20 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
   }
 
   Widget _buildBankDropdown(List<BankHeadModel> banks) {
-    final selected =
-        banks.where((b) => b.id == _selectedBankId).isNotEmpty
-            ? banks.firstWhere((b) => b.id == _selectedBankId)
-            : null;
-
-    return DropdownButtonFormField<BankHeadModel>(
-      icon: appDropdownIcon,
-      borderRadius: BorderRadius.circular(10),
-      focusColor: Colors.transparent,
-      key: ValueKey(selected?.id),
-      initialValue: selected,
-      isExpanded: true,
-      decoration: _decor('Bank *', AppIcons.accountBalanceOutlined),
-      items: banks
-          .map((b) =>
-              DropdownMenuItem(value: b, child: Text(b.bankName)))
+    final selected = banks.where((b) => b.id == _selectedBankId).firstOrNull;
+    return KeyboardDropdown<BankHeadModel>(
+      filter: (f) => banks
+          .where((b) => b.bankName.toLowerCase().contains(f.toLowerCase()))
           .toList(),
-      onChanged: (b) => setState(() => _selectedBankId = b?.id),
-      validator: (_) =>
-          _selectedBankId == null ? 'Select a bank' : null,
+      selectedItem: selected,
+      itemAsString: (b) => b.bankName,
+      compareFn: (a, b) => a.id == b.id,
+      onSelected: (b) => setState(() => _selectedBankId = b?.id),
+      searchHint: 'Search bank...',
+      decoration: _decor('Bank *', AppIcons.accountBalanceOutlined).copyWith(
+        errorText:
+            _submitted && _selectedBankId == null ? 'Select a bank' : null,
+      ),
     );
   }
 
@@ -172,22 +169,21 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
         .branches
         .where((b) => b.isActive)
         .toList();
-    return DropdownButtonFormField<String>(
-      icon: appDropdownIcon,
-      borderRadius: BorderRadius.circular(10),
-      focusColor: Colors.transparent,
-      key: ValueKey(_selectedBranchId),
-      initialValue: branches.any((b) => b.id == _selectedBranchId)
-          ? _selectedBranchId
-          : null,
-      isExpanded: true,
-      decoration: _decor('Branch *', AppIcons.storeOutlined),
-      items: branches
-          .map((b) =>
-              DropdownMenuItem(value: b.id, child: Text(b.branchName)))
+    final selected =
+        branches.where((b) => b.id == _selectedBranchId).firstOrNull;
+    return KeyboardDropdown<BranchModel>(
+      filter: (f) => branches
+          .where((b) => b.branchName.toLowerCase().contains(f.toLowerCase()))
           .toList(),
-      onChanged: (v) => setState(() => _selectedBranchId = v),
-      validator: (v) => v == null ? 'Select a branch' : null,
+      selectedItem: selected,
+      itemAsString: (b) => b.branchName,
+      compareFn: (a, b) => a.id == b.id,
+      onSelected: (b) => setState(() => _selectedBranchId = b?.id),
+      searchHint: 'Search branch...',
+      decoration: _decor('Branch *', AppIcons.storeOutlined).copyWith(
+        errorText:
+            _submitted && _selectedBranchId == null ? 'Select a branch' : null,
+      ),
     );
   }
 

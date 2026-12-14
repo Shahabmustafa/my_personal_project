@@ -121,8 +121,10 @@ class _HoAssignProductSelectorState
       skipLoadingOnReload: true,
       loading: () =>
           const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      error: (e, _) =>
-          ErrorView(error: e, onRetry: () => ref.invalidate(hoAssignStockListProvider)),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(hoAssignStockListProvider),
+      ),
       data: (allStock) {
         // Taza list se selected article — purchase/return/assign ke baad qty purani na rahe.
         final sel = _selectedStock;
@@ -134,178 +136,220 @@ class _HoAssignProductSelectorState
         final purchasePrice = stock?.purchasePrice ?? 0.0;
         final discountPct = stock?.discountPct ?? 0.0;
 
-        final branchDropdown = branchesAsync.when(
-          loading: () => const SizedBox(
-              height: 48, child: Center(child: LinearProgressIndicator())),
-          error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(hoAssignBranchesProvider)),
-          data: (branches) => DropdownSearch<HoBranchModel>(
+        final branchDropdown = _Labeled(
+          'Branch *',
+          branchesAsync.when(
+            loading: () => const SizedBox(
+              height: 48,
+              child: Center(child: LinearProgressIndicator()),
+            ),
+            error: (e, _) => ErrorView(
+              error: e,
+              onRetry: () => ref.invalidate(hoAssignBranchesProvider),
+            ),
+            data: (branches) => DropdownSearch<HoBranchModel>(
+              clickProps: appDropdownClickProps,
+              suffixProps: appDropdownSuffixProps,
+              items: (filter, _) => branches
+                  .where(
+                    (b) => b.label.toLowerCase().contains(filter.toLowerCase()),
+                  )
+                  .toList(),
+              selectedItem: assignState.selectedBranch,
+              itemAsString: (b) => b.label,
+              compareFn: (a, b) => a.id == b.id,
+              onSelected: (b) =>
+                  ref.read(hoAssignStockProvider.notifier).selectBranch(b),
+              decoratorProps: DropDownDecoratorProps(
+                decoration: _dropDecor('Select branch'),
+              ),
+              popupProps: PopupProps.menu(
+                menuProps: appDropdownMenuProps,
+                fit: FlexFit.loose,
+                showSearchBox: true,
+                constraints: const BoxConstraints(maxHeight: 260),
+                searchFieldProps: const TextFieldProps(
+                  cursorHeight: 16,
+                  decoration: InputDecoration(
+                    hintText: 'Search branch...',
+                    prefixIcon: TextFieldIcon(AppIcons.search, size: 24),
+                    isDense: true,
+                  ),
+                ),
+                itemBuilder: (ctx, branch, isSelected, _) => ListTile(
+                  leading: const AppIcon(
+                    AppIcons.storeOutlined,
+                    size: 18,
+                    color: primary,
+                  ),
+                  title: Text(
+                    branch.branchName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: branch.city != null
+                      ? Text(branch.city!, style: const TextStyle(fontSize: 11))
+                      : null,
+                  selected: isSelected,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final barcodeField = _Labeled(
+          'Barcode',
+          TextField(
+            cursorHeight: 16,
+            controller: _barcodeCtrl,
+            focusNode: _barcodeFocus,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Scan barcode...',
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 14,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: _barcodeNotFound ? Colors.red : Colors.grey.shade300,
+                ),
+              ),
+              suffixIcon: _barcodeNotFound
+                  ? const AppIcon(
+                      AppIcons.errorOutline,
+                      color: Colors.red,
+                      size: 18,
+                    )
+                  : null,
+            ),
+            onSubmitted: (_) => _onBarcodeSubmit(allStock),
+          ),
+        );
+
+        final articleDropdown = _Labeled(
+          'Article',
+          DropdownSearch<WarehouseStockModel>(
             clickProps: appDropdownClickProps,
             suffixProps: appDropdownSuffixProps,
-            items: (filter, _) => branches
-                .where((b) =>
-                    b.label.toLowerCase().contains(filter.toLowerCase()))
-                .toList(),
-            selectedItem: assignState.selectedBranch,
-            itemAsString: (b) => b.label,
-            compareFn: (a, b) => a.id == b.id,
-            onSelected: (b) =>
-                ref.read(hoAssignStockProvider.notifier).selectBranch(b),
+            items: (f, _) => ref
+                .read(hoAssignStockRepositoryProvider)
+                .getHeadOfficeStock(search: f),
+            selectedItem: _selectedStock,
+            itemAsString: (s) {
+              final variant = _variantLine(s);
+              final name = s.productName ?? s.productId;
+              return variant.isEmpty ? name : '$name — $variant';
+            },
+            compareFn: (a, b) =>
+                a.productId == b.productId &&
+                a.sizeId == b.sizeId &&
+                a.colorId == b.colorId &&
+                a.categoryId == b.categoryId &&
+                a.typeId == b.typeId,
+            onSelected: (s) => setState(() {
+              _selectedStock = s;
+              _barcodeCtrl.clear();
+              _barcodeNotFound = false;
+            }),
             decoratorProps: DropDownDecoratorProps(
-              decoration: _dropDecor('Select Branch *'),
+              decoration: _dropDecor('Select article'),
             ),
             popupProps: PopupProps.menu(
               menuProps: appDropdownMenuProps,
               fit: FlexFit.loose,
               showSearchBox: true,
-              constraints: const BoxConstraints(maxHeight: 260),
-              searchFieldProps: const TextFieldProps(cursorHeight: 16, 
+              constraints: const BoxConstraints(maxHeight: 320),
+              searchFieldProps: const TextFieldProps(
+                cursorHeight: 16,
                 decoration: InputDecoration(
-                  hintText: 'Search branch...',
+                  hintText: 'Search article, color, size, category...',
                   prefixIcon: TextFieldIcon(AppIcons.search, size: 24),
                   isDense: true,
                 ),
               ),
-              itemBuilder: (ctx, branch, isSelected, _) => ListTile(
-                leading: const AppIcon(AppIcons.storeOutlined,
-                    size: 18, color: primary),
-                title: Text(branch.branchName,
+              itemBuilder: (context, s, isSelected, isFocused) {
+                final variant = _variantLine(s);
+                return ListTile(
+                  dense: true,
+                  selected: isSelected,
+                  title: Text(
+                    s.productName ?? s.productId,
                     style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600)),
-                subtitle: branch.city != null
-                    ? Text(branch.city!, style: const TextStyle(fontSize: 11))
-                    : null,
-                selected: isSelected,
-              ),
-            ),
-          ),
-        );
-
-        final barcodeField = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Barcode',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-            const SizedBox(height: 4),
-            TextField(cursorHeight: 16, 
-              controller: _barcodeCtrl,
-              focusNode: _barcodeFocus,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: 'Scan barcode...',
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 14),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                      color: _barcodeNotFound
-                          ? Colors.red
-                          : Colors.grey.shade300),
-                ),
-                suffixIcon: _barcodeNotFound
-                    ? const AppIcon(AppIcons.errorOutline,
-                        color: Colors.red, size: 18)
-                    : null,
-              ),
-              onSubmitted: (_) => _onBarcodeSubmit(allStock),
-            ),
-          ],
-        );
-
-        final articleDropdown = DropdownSearch<WarehouseStockModel>(
-          clickProps: appDropdownClickProps,
-          suffixProps: appDropdownSuffixProps,
-          items: (f, _) =>
-              ref.read(hoAssignStockRepositoryProvider).getHeadOfficeStock(search: f),
-          selectedItem: _selectedStock,
-          itemAsString: (s) {
-            final variant = _variantLine(s);
-            final name = s.productName ?? s.productId;
-            return variant.isEmpty ? name : '$name — $variant';
-          },
-          compareFn: (a, b) =>
-              a.productId == b.productId &&
-              a.sizeId == b.sizeId &&
-              a.colorId == b.colorId &&
-              a.categoryId == b.categoryId &&
-              a.typeId == b.typeId,
-          onSelected: (s) => setState(() {
-            _selectedStock = s;
-            _barcodeCtrl.clear();
-            _barcodeNotFound = false;
-          }),
-          decoratorProps:
-              DropDownDecoratorProps(decoration: _dropDecor('Article')),
-          popupProps: PopupProps.menu(
-            menuProps: appDropdownMenuProps,
-            fit: FlexFit.loose,
-            showSearchBox: true,
-            constraints: const BoxConstraints(maxHeight: 320),
-            searchFieldProps: const TextFieldProps(cursorHeight: 16, 
-              decoration: InputDecoration(
-                hintText: 'Search article, color, size, category...',
-                prefixIcon: TextFieldIcon(AppIcons.search, size: 24),
-                isDense: true,
-              ),
-            ),
-            itemBuilder: (context, s, isSelected, isFocused) {
-              final variant = _variantLine(s);
-              return ListTile(
-                dense: true,
-                selected: isSelected,
-                title: Text(s.productName ?? s.productId,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 13)),
-                subtitle: Text(
-                  variant.isEmpty
-                      ? 'Barcode: ${s.barcode}'
-                      : '$variant  •  Barcode: ${s.barcode}',
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-                ),
-                trailing: Text('Qty ${s.quantity}',
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                  subtitle: Text(
+                    variant.isEmpty
+                        ? 'Barcode: ${s.barcode}'
+                        : '$variant  •  Barcode: ${s.barcode}',
+                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                  ),
+                  trailing: Text(
+                    'Qty ${s.quantity}',
                     style: TextStyle(
-                        fontSize: 11,
-                        color: s.quantity > 0
-                            ? Colors.green.shade700
-                            : Colors.red)),
-              );
-            },
+                      fontSize: 11,
+                      color: s.quantity > 0
+                          ? Colors.green.shade700
+                          : Colors.red,
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         );
 
-        final ministatsWrap = Wrap(
-          spacing: 18,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            _MiniStat(
-              label: 'Head Office Stock',
-              value: stock != null ? '$totalQty pairs' : '—',
-              color:
-                  totalQty > 0 ? Colors.green.shade700 : Colors.red.shade700,
-            ),
-            _MiniStat(
-              label: 'Purchase Price',
-              value: stock != null
-                  ? 'PKR ${purchasePrice.toStringAsFixed(0)}'
-                  : '—',
-              color: Colors.blueGrey.shade700,
-            ),
-            _MiniStat(
-              label: 'Sale Price',
-              value: stock != null ? 'PKR ${salePrice.toStringAsFixed(0)}' : '—',
-              color: primary,
-            ),
-            _MiniStat(
-              label: 'Discount',
-              value:
-                  stock != null ? '${discountPct.toStringAsFixed(0)}%' : '—',
-              color: Colors.orange.shade800,
-            ),
-          ],
+        final ministatsWrap = Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF7F8FB),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Wrap(
+            spacing: 32,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              _MiniStat(
+                label: 'Head Office Stock',
+                value: stock != null ? '$totalQty pairs' : '—',
+                color: totalQty > 0
+                    ? Colors.green.shade700
+                    : Colors.red.shade700,
+              ),
+              _MiniStat(
+                label: 'Purchase Price',
+                value: stock != null
+                    ? 'PKR ${purchasePrice.toStringAsFixed(0)}'
+                    : '—',
+                color: Colors.blueGrey.shade700,
+              ),
+              _MiniStat(
+                label: 'Sale Price',
+                value: stock != null
+                    ? 'PKR ${salePrice.toStringAsFixed(0)}'
+                    : '—',
+                color: primary,
+              ),
+              _MiniStat(
+                label: 'Discount',
+                value: stock != null
+                    ? '${discountPct.toStringAsFixed(0)}%'
+                    : '—',
+                color: Colors.orange.shade800,
+              ),
+            ],
+          ),
         );
 
         final qtyInput = _QtyStepperInput(
@@ -319,25 +363,25 @@ class _HoAssignProductSelectorState
         );
 
         final addButton = SizedBox(
-          height: 40,
+          height: 44,
           child: FilledButton.icon(
             icon: const AppIcon(AppIcons.addShoppingCart, size: 18),
             label: const Text('Add Product'),
             style: FilledButton.styleFrom(
               backgroundColor: primary,
-              shape:
-                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
             ),
             onPressed: (stock != null && totalQty > 0 && _qtyFits(totalQty))
-                        ? _addToCart
-                        : null,
+                ? _addToCart
+                : null,
           ),
         );
 
         return Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -370,7 +414,7 @@ class _HoAssignProductSelectorState
                 : [
                     // ── Row 1: Branch + Barcode + Article ────────────────
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(flex: 3, child: branchDropdown),
                         const SizedBox(width: 10),
@@ -379,7 +423,7 @@ class _HoAssignProductSelectorState
                         Expanded(flex: 3, child: articleDropdown),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -399,13 +443,15 @@ class _HoAssignProductSelectorState
 
   InputDecoration _dropDecor(String label, {bool enabled = true}) {
     return InputDecoration(
-      labelText: label,
+      hintText: label,
+      hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade500),
       isDense: true,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide:
-            BorderSide(color: enabled ? Colors.grey.shade300 : Colors.grey.shade200),
+        borderSide: BorderSide(
+          color: enabled ? Colors.grey.shade300 : Colors.grey.shade200,
+        ),
       ),
       disabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -416,6 +462,31 @@ class _HoAssignProductSelectorState
       fillColor: Colors.grey.shade50,
     );
   }
+}
+
+/// Small caption above a field so Branch / Barcode / Article line up.
+class _Labeled extends StatelessWidget {
+  final String label;
+  final Widget child;
+  const _Labeled(this.label, this.child);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        label,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: Colors.grey.shade600,
+        ),
+      ),
+      const SizedBox(height: 6),
+      child,
+    ],
+  );
 }
 
 // ── Mini stat ─────────────────────────────────────────────────────────────
@@ -441,8 +512,10 @@ class _MiniStat extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: TextStyle(fontSize: 10.5, color: Colors.grey.shade500)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10.5, color: Colors.grey.shade500),
+        ),
         const SizedBox(height: 2),
         Text(
           value,
@@ -504,8 +577,9 @@ class _QtyStepperInputState extends State<_QtyStepperInput> {
   void _setValue(int v) {
     final safe = v.clamp(1, _maxOr1);
     widget.controller.text = '$safe';
-    widget.controller.selection =
-        TextSelection.collapsed(offset: widget.controller.text.length);
+    widget.controller.selection = TextSelection.collapsed(
+      offset: widget.controller.text.length,
+    );
   }
 
   @override
@@ -528,17 +602,20 @@ class _QtyStepperInputState extends State<_QtyStepperInput> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Quantity to assign',
-                    style:
-                        TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                Text(
+                  'Quantity to assign',
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                ),
                 if (enabled) ...[
                   const SizedBox(width: 6),
                   Text(
-                      over ? 'only ${widget.max} in stock' : 'max ${widget.max}',
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: over ? Colors.red.shade600 : color)),
+                    over ? 'only ${widget.max} in stock' : 'max ${widget.max}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: over ? Colors.red.shade600 : color,
+                    ),
+                  ),
                 ],
               ],
             ),

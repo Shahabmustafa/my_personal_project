@@ -13,6 +13,9 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: AppColors.lightPrimary,
       secondary: AppColors.lightSecondary,
+      onSecondary: Colors.white,
+      secondaryContainer: AppColors.lightSecondary,
+      onSecondaryContainer: Colors.white,
       surface: AppColors.lightSurface,
       onPrimary: Colors.white,
       onSurface: AppColors.lightText,

@@ -12,6 +12,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
+import 'package:safishoe_app/core/widget/b1g1_stock_badge.dart';
 
 /// Ek hi searchable "Article" dropdown — har entry ek exact stock variant
 /// (color/size/category/type ke sath) hai, is liye alag Size/Color/
@@ -266,8 +267,27 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
                     return ListTile(
                       dense: true,
                       selected: isSelected,
-                      title: Text(s.productName ?? s.productId,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      title: Row(
+                        children: [
+                          Flexible(
+                            child: Text(s.productName ?? s.productId,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600, fontSize: 13)),
+                          ),
+                          const SizedBox(width: 8),
+                          B1g1StockBadge(variants: [
+                            (
+                              productId: s.productId,
+                              sizeId: s.sizeId,
+                              colorId: s.colorId,
+                              brandId: s.brandId,
+                              categoryId: s.categoryId,
+                              typeId: s.typeId,
+                            ),
+                          ]),
+                        ],
+                      ),
                       subtitle: Text(
                         variant.isEmpty ? 'Barcode: ${s.barcode}' : '$variant  •  Barcode: ${s.barcode}',
                         style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
