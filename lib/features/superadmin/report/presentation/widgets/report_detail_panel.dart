@@ -212,6 +212,8 @@ class DetailProductRow extends StatelessWidget {
   final String? colorName;
   final int quantity;
   final double total;
+  final double? purchasePrice;
+  final double? salePrice;
 
   const DetailProductRow({
     super.key,
@@ -220,6 +222,8 @@ class DetailProductRow extends StatelessWidget {
     this.colorName,
     required this.quantity,
     required this.total,
+    this.purchasePrice,
+    this.salePrice,
   });
 
   @override
@@ -227,6 +231,8 @@ class DetailProductRow extends StatelessWidget {
     final meta = [
       if ((colorName ?? '').isNotEmpty) colorName!,
       if ((sizeName ?? '').isNotEmpty) 'Size ${sizeName!}',
+      if (purchasePrice != null) 'Purchase Rs. ${purchasePrice!.toStringAsFixed(0)}',
+      if (salePrice != null) 'Sale Rs. ${salePrice!.toStringAsFixed(0)}',
     ].join(' · ');
 
     return Padding(
@@ -280,6 +286,7 @@ class InvoiceDetailBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DetailKV('Branch', invoice.branchName ?? '—'),
+        DetailKV('Counter', invoice.counterName ?? '—'),
         DetailKV('Customer', invoice.customerName ?? '—'),
         DetailKV('Payment', invoice.paymentTypeLabel.toUpperCase()),
         if (invoice.hasReturn || invoice.hasExchange)
@@ -299,6 +306,7 @@ class InvoiceDetailBody extends StatelessWidget {
             colorName: item.colorName,
             quantity: item.quantity,
             total: item.totalPrice,
+            purchasePrice: item.purchasePrice,
           ),
         const DetailDivider(),
         DetailKV('Sub Total', 'Rs. ${invoice.subtotal.toStringAsFixed(0)}'),
@@ -336,6 +344,7 @@ class ReturnDetailBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DetailKV('Branch', saleReturn.branchName ?? '—'),
+        DetailKV('Counter', saleReturn.counterName ?? '—'),
         DetailKV('Customer', saleReturn.customerName ?? '—'),
         DetailKV('Against Invoice', saleReturn.originalInvoiceNumber ?? '—'),
         DetailKV('Refund Via', saleReturn.paymentTypeLabel.toUpperCase()),
@@ -348,6 +357,7 @@ class ReturnDetailBody extends StatelessWidget {
             colorName: item.colorName,
             quantity: item.quantity,
             total: item.totalPrice,
+            purchasePrice: item.purchasePrice,
           ),
         const DetailDivider(),
         DetailKV('Sub Total', 'Rs. ${saleReturn.subtotal.toStringAsFixed(0)}'),
@@ -379,6 +389,7 @@ class ExchangeDetailBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DetailKV('Branch', exchange.branchName ?? '—'),
+        DetailKV('Counter', exchange.counterName ?? '—'),
         DetailKV('Customer', exchange.customerName ?? '—'),
         DetailKV('Against Invoice', exchange.originalInvoiceNumber ?? '—'),
         if (exchange.returnItems.isNotEmpty) ...[
@@ -391,6 +402,7 @@ class ExchangeDetailBody extends StatelessWidget {
               colorName: item.colorName,
               quantity: item.quantity,
               total: item.totalPrice,
+              purchasePrice: item.purchasePrice,
             ),
           DetailKV('Return Total', 'Rs. ${exchange.returnTotal.toStringAsFixed(0)}'),
         ],
@@ -403,6 +415,7 @@ class ExchangeDetailBody extends StatelessWidget {
             colorName: item.colorName,
             quantity: item.quantity,
             total: item.totalPrice,
+            purchasePrice: item.purchasePrice,
           ),
         DetailKV('New Total', 'Rs. ${exchange.newTotal.toStringAsFixed(0)}'),
         const DetailDivider(),

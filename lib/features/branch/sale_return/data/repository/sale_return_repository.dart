@@ -44,4 +44,6 @@ class SaleReturnRepository {
   Future<List<SaleReturnModel>> getReturnsBySalesman(
           String branchId, String salesmanId) =>
       _datasource.fetchReturnsBySalesman(branchId, salesmanId);
+
+  Future<String?> getCounterName(String id) => _datasource.fetchCounterName(id);
 }

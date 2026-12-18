@@ -179,12 +179,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (state.hasFilter)
-                    TextButton.icon(
-                      onPressed: notifier.clearDateRange,
-                      icon: const AppIcon(AppIcons.clear, size: 16),
-                      label: Text(_rangeLabel(state.startDate, state.endDate)),
-                    ),
                   if (!widget.restrictToOwnBranch)
                     ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
                   typeDropdown,
@@ -203,13 +197,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 child: Text('Sale Summary',
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               ),
-              if (state.hasFilter)
-                TextButton.icon(
-                  onPressed: notifier.clearDateRange,
-                  icon: const AppIcon(AppIcons.clear, size: 16),
-                  label: Text(_rangeLabel(state.startDate, state.endDate)),
-                ),
-              const SizedBox(width: 8),
               if (!widget.restrictToOwnBranch) ...[
                 ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
                 const SizedBox(width: 8),
@@ -367,6 +354,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                 const DataColumn(label: Text('Customer')),
                                 const DataColumn(label: Text('Salesman')),
                                 const DataColumn(label: Text('Manager')),
+                                const DataColumn(label: Text('Counter')),
                                 const DataColumn(label: Text('Date')),
                                 const DataColumn(label: Text('Sub Total'), numeric: true),
                                 const DataColumn(label: Text('Discount'), numeric: true),
@@ -388,6 +376,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                           DataCell(Text(t.customerName ?? '—')),
                                           DataCell(Text(t.salesmanName ?? '—')),
                                           DataCell(Text(t.managerName ?? '—')),
+                                          DataCell(Text(t.counterName ?? '—')),
                                           DataCell(Text(_fmtDateTime(t.createdAt))),
                                           DataCell(Text(_rs(t.subTotal))),
                                           DataCell(Text(_rs(t.discount.abs()),
@@ -473,13 +462,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
     final time =
         '${hour12.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')} $period';
     return '${_fmtDate(local)} $time';
-  }
-
-  String _rangeLabel(DateTime? start, DateTime? end) {
-    if (start == null && end == null) return '';
-    final s = start == null ? '…' : _fmtDate(start);
-    final e = end == null ? '…' : _fmtDate(end);
-    return '$s – $e';
   }
 }
 
@@ -589,7 +571,7 @@ class _MobileTransactionList extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Salesman: ${t.salesmanName ?? '—'} · Manager: ${t.managerName ?? '—'}',
+                  'Salesman: ${t.salesmanName ?? '—'} · Manager: ${t.managerName ?? '—'} · Counter: ${t.counterName ?? '—'}',
                   style: const TextStyle(fontSize: 12, color: Color(0xFF8A8FA3)),
                   overflow: TextOverflow.ellipsis,
                 ),

@@ -214,7 +214,7 @@ class SaleExchangeDatasource {
   // ── Fetch exchanges ──────────────────────────────────────────────────────
 
   static const _exchangeSelect =
-      '*, sale_exchange_payments(direction, payment_type, amount), customers(name), sale_invoices(invoice_number)';
+      '*, sale_exchange_payments(direction, payment_type, amount), customers(name), branch_counters(name), sale_invoices(invoice_number, branch_counters(name))';
 
   Future<List<SaleExchangeModel>> fetchExchanges(String branchId) async {
     final res = await _client

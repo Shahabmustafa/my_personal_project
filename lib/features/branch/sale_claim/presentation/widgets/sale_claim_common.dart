@@ -301,6 +301,9 @@ Future<void> showSaleClaimDetail(
               kv('Barcode', c.barcode),
               section('AMOUNT'),
               kv('Quantity', '${c.quantity}'),
+              if (showBranch)
+                kv('Purchase Price',
+                    'Rs. ${c.purchasePrice.toStringAsFixed(0)}'),
               kv('Sale Price', 'Rs. ${c.salePrice.toStringAsFixed(0)}'),
               kv('Total', 'Rs. ${c.totalPrice.toStringAsFixed(0)}'),
               if (c.status != 'pending') ...[

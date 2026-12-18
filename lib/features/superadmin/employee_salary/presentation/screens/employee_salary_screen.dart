@@ -16,6 +16,7 @@ import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
 import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
+import 'package:safishoe_app/core/widget/dash_charts.dart' show fullNum;
 class EmployeeSalaryScreen extends ConsumerStatefulWidget {
   const EmployeeSalaryScreen({super.key});
 
@@ -94,6 +95,13 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
                   ],
                 ),
               ),
+
+              // ── Summary ─────────────────────────────────────────────────
+              if (!isMobile)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  child: _SalaryStats(salaries: filtered),
+                ),
 
               // ── Search ──────────────────────────────────────────────────
               Padding(
@@ -251,7 +259,92 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
   }
 }
 
+// ── Summary cards ─────────────────────────────────────────────────────────────
+
+class _SalaryStats extends StatelessWidget {
+  final List<EmployeeSalaryModel> salaries;
+  const _SalaryStats({required this.salaries});
+
+  @override
+  Widget build(BuildContext context) {
+    final totalSalary = salaries.fold<double>(0, (t, s) => t + s.salary);
+    final totalNet = salaries.fold<double>(0, (t, s) => t + s.netSalary);
+    final cards = [
+      _StatCard('Employees', '${salaries.length}', AppColors.lightPrimary),
+      _StatCard('Total Base Salary', 'Rs. ${fullNum(totalSalary)}',
+          const Color(0xFF1A1D23)),
+      _StatCard('Total Net Salary', 'Rs. ${fullNum(totalNet)}',
+          const Color(0xFF22A06B)),
+    ];
+    return Row(children: [
+      for (var i = 0; i < cards.length; i++) ...[
+        if (i > 0) const SizedBox(width: 14),
+        Expanded(child: cards[i]),
+      ],
+    ]);
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final String label, value;
+  final Color color;
+  const _StatCard(this.label, this.value, this.color);
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE7E9F0)),
+        ),
+        child: Row(children: [
+          Container(
+            width: 4,
+            height: 34,
+            decoration: BoxDecoration(
+                color: color, borderRadius: BorderRadius.circular(4)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        fontSize: 12, color: Color(0xFF8A8FA3))),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(value,
+                      style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: color)),
+                ),
+              ],
+            ),
+          ),
+        ]),
+      );
+}
+
 // ── Desktop Table ─────────────────────────────────────────────────────────────
+
+// (label, flex, right-aligned, fixed width — null = flex)
+const _cols = <(String, int, bool, double?)>[
+  ('#', 1, false, 56),
+  ('Employee', 4, false, null),
+  ('Role', 2, false, 124),
+  ('Branch', 3, false, null),
+  ('Salary', 3, true, null),
+  ('Commission', 3, true, null),
+  ('Net Sale', 3, true, null),
+  ('Net Salary', 3, true, null),
+  ('Date', 3, false, 176),
+  ('Action', 3, false, 150),
+];
 
 class _DesktopTable extends StatelessWidget {
   final List<EmployeeSalaryModel> salaries;
@@ -265,6 +358,45 @@ class _DesktopTable extends StatelessWidget {
       required this.onHistory,
       required this.onEdit});
 
+  static const _line = Color(0xFFE7E9F0);
+  static const _muted = Color(0xFF8A8FA3);
+
+  Widget _cell(int col, Widget child) {
+    final fixed = _cols[col].$4;
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Align(
+        alignment:
+            _cols[col].$3 ? Alignment.centerRight : Alignment.centerLeft,
+        child: child,
+      ),
+    );
+    return fixed != null
+        ? SizedBox(width: fixed, child: content)
+        : Expanded(flex: _cols[col].$2, child: content);
+  }
+
+  Widget _pill(String text, Color fg, Color bg) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration:
+            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+        child: Text(text,
+            maxLines: 1,
+            softWrap: false,
+            style:
+                TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w600)),
+      );
+
+  Widget _money(double v, {bool bold = false}) => Text(
+        'Rs. ${fullNum(v)}',
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+            fontSize: 13,
+            fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+            color: const Color(0xFF1A1D23)),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -272,190 +404,150 @@ class _DesktopTable extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.zero,
-          border: Border.all(color: const Color(0xFFE7E9F0)),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _line),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.zero,
-          child: Column(
-            children: [
-              Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.lightPrimary,
-                  border:
-                      Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
-                ),
-                child: Row(children: [
-                  _TH('#',            flex: 1),
-                  _TH('Employee',     flex: 3),
-                  _TH('Role',         flex: 2),
-                  _TH('Branch',       flex: 3),
-                  _TH('Salary',       flex: 2),
-                  _TH('Commission',   flex: 2),
-                  _TH('Total Sale',   flex: 2),
-                  _TH('Net Salary',   flex: 2),
-                  _TH('Date',         flex: 2),
-                  _TH('Action',       flex: 3),
-                ]),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: salaries.length,
-                  itemBuilder: (_, i) {
-                    final s      = salaries[i];
-                    final isLast = i == salaries.length - 1;
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: i.isEven
-                            ? Colors.white
-                            : const Color(0xFFF7F8FC),
-                        border: isLast
-                            ? null
-                            : const Border(
-                                bottom: BorderSide(
-                                    color: Color(0xFFE7E9F0))),
-                      ),
+          borderRadius: BorderRadius.circular(14),
+          child: LayoutBuilder(builder: (context, c) {
+            const minWidth = 1240.0;
+            final width = c.maxWidth < minWidth ? minWidth : c.maxWidth;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  children: [
+                    Container(
+                      color: AppColors.lightPrimary,
                       child: Row(children: [
-                        Expanded(
-                          flex: 1,
-                          child: _TD(
-                            child: Text('${i + 1}',
+                        for (var i = 0; i < _cols.length; i++)
+                          _cell(
+                            i,
+                            Text(_cols[i].$1,
+                                maxLines: 1,
+                                softWrap: false,
                                 style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Color(0xFF8A8FA3))),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    letterSpacing: 0.3)),
                           ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: _TD(
-                            child: Text(
-                              s.displayName.isEmpty ? '—' : s.displayName,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w500, fontSize: 13),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Text(
-                              s.userRole.isEmpty
-                                  ? '—'
-                                  : '${s.userRole[0].toUpperCase()}${s.userRole.substring(1)}',
-                              style: const TextStyle(fontSize: 12),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: _TD(
-                            child: Text(
-                              s.branchName.isEmpty ? '—' : s.branchName,
-                              style: const TextStyle(
-                                  fontSize: 12, color: Color(0xFF8A8FA3)),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Text('Rs. ${s.salary.toStringAsFixed(0)}',
-                                style: const TextStyle(fontSize: 13)),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Text(
-                                '${s.commissionPercent.toStringAsFixed(1)}%',
-                                style: const TextStyle(fontSize: 13)),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Text('Rs. ${s.netSale.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                    fontSize: 13, fontWeight: FontWeight.w600)),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEAEFFD),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                'Rs. ${s.netSalary.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  color: AppColors.lightPrimary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                            child: Text(
-                              _fmt(s.createdAt),
-                              style: const TextStyle(
-                                  fontSize: 12, color: Color(0xFF8A8FA3)),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: _TD(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _IconBtn(
-                                  icon: AppIcons.editOutlined,
-                                  color: AppColors.lightPrimary,
-                                  tooltip: 'Edit salary & commission',
-                                  onTap: () => onEdit(s),
-                                ),
-                                const SizedBox(width: 6),
-                                _IconBtn(
-                                  icon: AppIcons.history,
-                                  color: AppColors.lightPrimary,
-                                  tooltip: 'History',
-                                  onTap: () => onHistory(s),
-                                ),
-                                const SizedBox(width: 6),
-                                _IconBtn(
-                                  icon: AppIcons.deleteOutline,
-                                  color: Colors.redAccent,
-                                  tooltip: 'Delete',
-                                  onTap: () => onDelete(s),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       ]),
-                    );
-                  },
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: salaries.length,
+                        itemBuilder: (_, i) => _row(salaries[i], i),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            );
+          }),
         ),
       ),
     );
   }
 
-  String _fmt(DateTime dt) => dfmt.fmtDateTime(dt);
+  Widget _row(EmployeeSalaryModel s, int i) {
+    final name = s.displayName.isEmpty ? '—' : s.displayName;
+    final role = s.userRole.isEmpty
+        ? '—'
+        : '${s.userRole[0].toUpperCase()}${s.userRole.substring(1)}';
+    return Container(
+      decoration: BoxDecoration(
+        color: i.isEven ? Colors.white : const Color(0xFFFAFBFE),
+        border: const Border(bottom: BorderSide(color: _line)),
+      ),
+      child: Row(children: [
+        _cell(
+            0,
+            Text('${i + 1}',
+                style: const TextStyle(fontSize: 13, color: _muted))),
+        _cell(
+          1,
+          Row(children: [
+            CircleAvatar(
+              radius: 15,
+              backgroundColor: AppColors.lightPrimary.withValues(alpha: 0.12),
+              child: Text(name[0].toUpperCase(),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.lightPrimary)),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 13)),
+            ),
+          ]),
+        ),
+        _cell(
+            2,
+            _pill(
+                role,
+                s.userRole.toLowerCase() == 'manager'
+                    ? const Color(0xFF6C47E8)
+                    : const Color(0xFF8A5A00),
+                s.userRole.toLowerCase() == 'manager'
+                    ? const Color(0xFFEFEAFD)
+                    : const Color(0xFFFFF3DC))),
+        _cell(
+            3,
+            Text(s.branchName.isEmpty ? '—' : s.branchName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, color: Color(0xFF4B5062)))),
+        _cell(4, _money(s.salary)),
+        _cell(
+            5,
+            Text('${s.commissionPercent.toStringAsFixed(1)}%',
+                style: const TextStyle(fontSize: 13))),
+        _cell(6, _money(s.netSale)),
+        _cell(
+            7,
+            _pill('Rs. ${fullNum(s.netSalary)}', const Color(0xFF1B7F55),
+                const Color(0xFFE6F6EE))),
+        _cell(
+            8,
+            Text(dfmt.fmtDateTime(s.createdAt),
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(fontSize: 12, color: _muted))),
+        _cell(
+          9,
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            _IconBtn(
+              icon: AppIcons.editOutlined,
+              color: AppColors.lightPrimary,
+              tooltip: 'Edit salary & commission',
+              onTap: () => onEdit(s),
+            ),
+            const SizedBox(width: 6),
+            _IconBtn(
+              icon: AppIcons.history,
+              color: AppColors.lightPrimary,
+              tooltip: 'History',
+              onTap: () => onHistory(s),
+            ),
+            const SizedBox(width: 6),
+            _IconBtn(
+              icon: AppIcons.deleteOutline,
+              color: Colors.redAccent,
+              tooltip: 'Delete',
+              onTap: () => onDelete(s),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
 }
 
 // ── Mobile List ───────────────────────────────────────────────────────────────
@@ -488,37 +580,6 @@ class _MobileList extends StatelessWidget {
 }
 
 // ── Shared Widgets ────────────────────────────────────────────────────────────
-
-class _TH extends StatelessWidget {
-  final String text;
-  final int flex;
-  const _TH(this.text, {this.flex = 1});
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-        flex: flex,
-        child: Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Text(text,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: 0.3)),
-        ),
-      );
-}
-
-class _TD extends StatelessWidget {
-  final Widget child;
-  const _TD({required this.child});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: child);
-}
 
 class _IconBtn extends StatelessWidget {
   final String icon;

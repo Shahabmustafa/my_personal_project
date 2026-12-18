@@ -34,6 +34,7 @@ import '../branch/attendance/presentation/screens/staff_attendance_screen.dart';
 import '../branch/reports/presentation/screens/branch_graph_report_screen.dart';
 import '../superadmin/report/presentation/screens/sale_summary_report_screen.dart';
 import '../superadmin/report/presentation/screens/profit_loss_report_screen.dart';
+import '../superadmin/report/presentation/screens/zakat_report_screen.dart';
 import '../catalog/company/presentation/screens/companies_screen.dart';
 import '../user/presentation/screens/users_screen.dart';
 import '../catalog/product/presentation/screens/products_screen.dart';
@@ -336,6 +337,11 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       group: 'Reports',
     ),
     SidebarItem(
+      icon: AppIcons.accountBalanceWalletOutlined,
+      label: 'Zakat Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
       icon: AppIcons.listAlt,
       label: 'Daily Sale Report',
       group: 'Reports',
@@ -456,6 +462,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     StockReportScreen(),
     BranchPaymentReportScreen(),
     ProfitLossReportScreen(),
+    ZakatReportScreen(),
     BranchGraphReportScreen(report: BranchGraphReport.dailySale),
     BranchGraphReportScreen(report: BranchGraphReport.hourlySale),
     BranchGraphReportScreen(report: BranchGraphReport.topArticles),

@@ -52,13 +52,22 @@ class SaleInvoiceDatasource {
     }).toList();
   }
 
-  Future<List<PrinterLookupItem>> fetchPrinters(String branchId) async {
+  /// [counterId] (login manager ka counter) ho to us counter ka apna printer
+  /// pehle aata hai, uske baad branch-wide printer. Counter na ho to sab.
+  Future<List<PrinterLookupItem>> fetchPrinters(String branchId,
+      {String? counterId}) async {
     final res = await _client
         .from('assign_printer')
-        .select('id, printer_heads(*)')
+        .select('id, counter_id, printer_heads(*)')
         .isFilter('deleted_at', null)
         .eq('branch_id', branchId);
-    return (res as List).map((e) {
+    var rows = (res as List).cast<Map<String, dynamic>>();
+    if (counterId != null) {
+      final mine = rows.where((e) => e['counter_id'] == counterId).toList();
+      final shared = rows.where((e) => e['counter_id'] == null).toList();
+      rows = [...mine, ...shared];
+    }
+    return rows.map((e) {
       return PrinterLookupItem.fromHead(
         e['id'].toString(),
         e['printer_heads'] as Map<String, dynamic>?,
@@ -189,7 +198,7 @@ class SaleInvoiceDatasource {
   // ── Fetch invoices ───────────────────────────────────────────────────────
 
   static const _invoiceSelect =
-      '*, sale_invoice_payments(payment_type, amount), customers(name), '
+      '*, sale_invoice_payments(payment_type, amount), customers(name), branch_counters(name), '
       'sale_returns(id, total_amount), sale_exchanges(id, difference_amount)';
 
   Future<List<SaleInvoiceModel>> fetchInvoices(String branchId) async {
@@ -355,5 +364,19 @@ class SaleInvoiceDatasource {
       byStock[item.branchStockId] = left - take;
     }
     return returned;
+  }
+
+  /// Save hui document ka counter (DB trigger lagata hai) — print slip ke liye.
+  Future<String?> fetchCounterName(String id) async {
+    try {
+      final row = await _client
+          .from('sale_invoices')
+          .select('branch_counters(name)')
+          .eq('id', id)
+          .single();
+      return row['branch_counters']?['name']?.toString();
+    } catch (_) {
+      return null; // counter na mile to slip bina us line ke chapti hai.
+    }
   }
 }

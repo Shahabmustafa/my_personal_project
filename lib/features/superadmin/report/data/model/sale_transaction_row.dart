@@ -11,6 +11,7 @@ class SaleTransactionRow {
   final String? customerName;
   final String? salesmanName;
   final String? managerName;
+  final String? counterName;
   final DateTime createdAt;
 
   /// [subTotal] - [discount] - [pointsDiscount] = [amount]. Return mein
@@ -31,6 +32,7 @@ class SaleTransactionRow {
     this.customerName,
     this.salesmanName,
     this.managerName,
+    this.counterName,
     required this.createdAt,
     required this.amount,
     this.subTotal = 0,

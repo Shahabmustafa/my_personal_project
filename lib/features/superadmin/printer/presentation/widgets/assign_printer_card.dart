@@ -113,7 +113,7 @@ class AssignPrinterCard extends StatelessWidget {
                             Text(
                               item.branchName.isEmpty
                                   ? 'Unknown Branch'
-                                  : item.branchName,
+                                  : item.label,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,

@@ -10,6 +10,8 @@ class SaleInvoiceModel {
   final String? customerName;
   final String? branchName;
   final String? salesmanId;
+  /// Jis counter par ye document hai.
+  final String? counterName;
   final String? salesmanName;
   final String? managerId;
   final String? managerName;
@@ -45,6 +47,7 @@ class SaleInvoiceModel {
     this.customerName,
     this.branchName,
     this.salesmanId,
+    this.counterName,
     this.salesmanName,
     this.managerId,
     this.managerName,
@@ -129,6 +132,7 @@ class SaleInvoiceModel {
       customerId: json['customer_id']?.toString(),
       customerName: customer?['name']?.toString(),
       branchName: branch?['branch_name']?.toString(),
+      counterName: (json['branch_counters'] as Map?)?['name']?.toString(),
       salesmanId: json['salesman_id']?.toString(),
       salesmanName: salesmanUser?['username']?.toString(),
       managerId: json['manager_id']?.toString(),

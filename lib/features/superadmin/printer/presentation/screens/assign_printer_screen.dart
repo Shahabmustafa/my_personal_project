@@ -51,7 +51,7 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
           final filtered = items.where((item) {
             final q = _searchQuery.toLowerCase();
             return item.printerName.toLowerCase().contains(q) ||
-                item.branchName.toLowerCase().contains(q) ||
+                item.label.toLowerCase().contains(q) ||
                 item.branchCity.toLowerCase().contains(q) ||
                 item.printerPhone.toLowerCase().contains(q);
           }).toList();
@@ -147,7 +147,7 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
       context: context,
       builder: (_) => AssignPrinterFormDialog(
         existing: existing,
-        takenBranchIds: items.map((i) => i.branchId).toSet(),
+        takenKeys: items.map((i) => '${i.branchId}|${i.counterId ?? ''}').toSet(),
       ),
     );
     if (saved == true && context.mounted) {
@@ -175,7 +175,7 @@ class _AssignPrinterScreenState extends ConsumerState<AssignPrinterScreen> {
       builder: (_) => AlertDialog(
         title: const Text('Remove Printer?'),
         content: Text(
-            'Remove the printer "${item.printerName}" from ${item.branchName}? Receipts of this branch will print without a header.'),
+            'Remove the printer "${item.printerName}" from ${item.label}? Receipts of this branch will print without a header.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
@@ -335,7 +335,7 @@ class _DesktopTable extends StatelessWidget {
                                 child: Text(
                                   item.branchName.isEmpty
                                       ? '—'
-                                      : item.branchName,
+                                      : item.label,
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w500,
                                       fontSize: 13),

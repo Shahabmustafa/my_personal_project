@@ -43,13 +43,18 @@ class ReportSummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontSize: 11, color: Color(0xFF8A8FA3), fontWeight: FontWeight.w500)),
                 const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color),
-                  overflow: TextOverflow.ellipsis,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color),
+                  ),
                 ),
               ],
             ),

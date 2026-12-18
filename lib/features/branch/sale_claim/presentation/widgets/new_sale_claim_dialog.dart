@@ -376,6 +376,7 @@ class _InvoiceSummary extends StatelessWidget {
       child: Wrap(
         children: [
           kv('Invoice', invoice.invoiceNumber),
+          kv('Counter', invoice.counterName ?? '—'),
           kv('Customer', invoice.customerName ?? 'Walk-in'),
           kv('Sale Date', claimFmtDate(invoice.createdAt)),
           kv('Total', 'Rs. ${invoice.totalAmount.toStringAsFixed(0)}'),

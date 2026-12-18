@@ -10,6 +10,8 @@ import 'package:safishoe_app/core/widget/app_dropdown.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import '../../../branch/data/model/branch_model.dart';
+import '../../../../branch/branch_counters/data/branch_counter_model.dart';
+import '../../../../branch/branch_counters/presentation/branch_counter_providers.dart';
 import '../../../branch/presentation/providers/branch_provider.dart';
 import '../../data/models/assign_printer_model.dart';
 import '../providers/printer_providers.dart';
@@ -20,13 +22,14 @@ import '../providers/printer_providers.dart';
 class AssignPrinterFormDialog extends ConsumerStatefulWidget {
   final AssignPrinterModel? existing;
 
-  /// Jin branches ko pehle se printer assigned hai (ek branch = ek printer).
-  final Set<String> takenBranchIds;
+  /// Pehle se assigned "branchId|counterId" (counter nahi to khali) — ek
+  /// branch/counter ka ek hi printer.
+  final Set<String> takenKeys;
 
   const AssignPrinterFormDialog({
     super.key,
     this.existing,
-    this.takenBranchIds = const {},
+    this.takenKeys = const {},
   });
 
   @override
@@ -42,6 +45,8 @@ class _AssignPrinterFormDialogState
   late final TextEditingController _phoneCtrl;
 
   String? _branchId;
+  String? _counterId;
+  String? _counterError;
   String? _branchError;
   Uint8List? _imageBytes;
   String? _imageMime;
@@ -58,6 +63,7 @@ class _AssignPrinterFormDialogState
     _addressCtrl = TextEditingController(text: e?.printerAddress ?? '');
     _phoneCtrl = TextEditingController(text: e?.printerPhone ?? '');
     _branchId = e?.branchId;
+    _counterId = e?.counterId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(branchProvider.notifier).loadAllBranches();
     });
@@ -96,7 +102,21 @@ class _AssignPrinterFormDialogState
 
   Future<void> _submit() async {
     setState(() => _branchError = _branchId == null ? 'Select a branch' : null);
-    if (_branchId == null || !_formKey.currentState!.validate()) return;
+    if (_branchId == null) return;
+    // Branch ke 2+ counters hon to counter chunna zaroori hai (har counter ka
+    // alag printer); ek counter ho to printer poori branch ka.
+    final counters =
+        ref.read(branchCountersProvider(_branchId!)).value ?? const <BranchCounter>[];
+    final needCounter = counters.length > 1;
+    final counterId = needCounter ? _counterId : null;
+    setState(() => _counterError =
+        needCounter && counterId == null ? 'Select a counter' : null);
+    if (needCounter && counterId == null) return;
+    if (!_formKey.currentState!.validate()) return;
+    if (!_isEdit && widget.takenKeys.contains('$_branchId|${counterId ?? ''}')) {
+      setState(() => _counterError = 'A printer is already assigned here');
+      return;
+    }
 
     setState(() => _saving = true);
     try {
@@ -115,6 +135,7 @@ class _AssignPrinterFormDialogState
         address: _addressCtrl.text.trim(),
         phoneNumber: _phoneCtrl.text.trim(),
         imageUrl: imageUrl,
+        counterId: counterId,
       );
       ref.invalidate(assignedPrintersProvider);
       if (mounted) Navigator.pop(context, true);
@@ -135,7 +156,7 @@ class _AssignPrinterFormDialogState
     final branches = ref
         .watch(branchProvider)
         .branches
-        .where((b) => b.isActive && !widget.takenBranchIds.contains(b.id))
+        .where((b) => b.isActive && !widget.takenKeys.contains('${b.id}|'))
         .toList();
     final selectedBranch =
         branches.where((b) => b.id == _branchId).firstOrNull;
@@ -168,9 +189,12 @@ class _AssignPrinterFormDialogState
                         errorText: _branchError,
                         onChanged: (b) => setState(() {
                           _branchId = b?.id;
+                          _counterId = null;
                           _branchError = null;
+                          _counterError = null;
                         }),
                       ),
+                _counterField(),
                 const SizedBox(height: 14),
 
                 // Logo
@@ -249,6 +273,48 @@ class _AssignPrinterFormDialogState
       ],
     );
   }
+
+  /// Branch ke 2+ counters hon tabhi dikhta hai.
+  Widget _counterField() {
+    final id = _branchId;
+    if (id == null) return const SizedBox.shrink();
+    final counters =
+        ref.watch(branchCountersProvider(id)).value ?? const <BranchCounter>[];
+    if (counters.length < 2) return const SizedBox.shrink();
+    if (_isEdit) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: _readOnlyField('Counter', widget.existing!.counterName),
+      );
+    }
+    final selected = counters.where((c) => c.id == _counterId).firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: AppSearchDropdown<BranchCounter>(
+        label: 'Counter',
+        isRequired: true,
+        items: counters,
+        selectedItem: selected,
+        itemLabel: (c) => c.name,
+        prefixIcon: const TextFieldIcon(AppIcons.storeOutlined, size: 24),
+        errorText: _counterError,
+        onChanged: (c) => setState(() {
+          _counterId = c?.id;
+          _counterError = null;
+        }),
+      ),
+    );
+  }
+
+  Widget _readOnlyField(String label, String value) => InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          isDense: true,
+          prefixIcon: const TextFieldIcon(AppIcons.storeOutlined, size: 24),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        child: Text(value, style: const TextStyle(fontSize: 14)),
+      );
 
   Widget _readOnlyBranch(String name) => InputDecorator(
         decoration: InputDecoration(

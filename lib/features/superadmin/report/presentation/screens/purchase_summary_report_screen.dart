@@ -1,6 +1,7 @@
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:safishoe_app/core/widget/app_dropdown.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:safishoe_app/core/pagination/client_pager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,29 +108,31 @@ class _PurchaseSummaryReportScreenState
     final isMobile = Responsive(context).isMobile;
 
     Future<void> openDateFilter() async {
+      String? pendingCompany = state.companyId;
       final result = await showDialog<(DateTime?, DateTime?)?>(
         context: context,
         builder: (_) => ReportDateFilterDialog(
           initialStart: state.startDate,
           initialEnd: state.endDate,
+          extraFields: [
+            StatefulBuilder(
+              builder: (context, setDialogState) => _CompanyFilterDropdown(
+                value: pendingCompany,
+                onChanged: (v) => setDialogState(() => pendingCompany = v),
+              ),
+            ),
+          ],
         ),
       );
       if (result != null) {
-        notifier.applyDateRange(result.$1, result.$2);
+        // "Clear" (null, null) company bhi reset karta hai.
+        final cleared = result.$1 == null && result.$2 == null;
+        notifier.applyFilters(
+            result.$1, result.$2, cleared ? null : pendingCompany);
       }
     }
 
     final filters = [
-      if (state.hasFilter)
-        TextButton.icon(
-          onPressed: notifier.clearDateRange,
-          icon: const AppIcon(AppIcons.clear, size: 16),
-          label: Text(_rangeLabel(state.startDate, state.endDate)),
-        ),
-      _CompanyFilterDropdown(
-        value: state.companyId,
-        onChanged: notifier.setCompany,
-      ),
       OutlinedButton.icon(
         icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
         label: const Text('Filter'),
@@ -368,13 +371,6 @@ class _PurchaseSummaryReportScreenState
       ),
     );
   }
-
-  String _rangeLabel(DateTime? start, DateTime? end) {
-    if (start == null && end == null) return '';
-    final s = start == null ? '…' : _fmtDate(start);
-    final e = end == null ? '…' : _fmtDate(end);
-    return '$s – $e';
-  }
 }
 
 String _fmtDate(DateTime d) =>
@@ -400,31 +396,21 @@ class _CompanyFilterDropdown extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final companies =
         ref.watch(purchaseReportCompaniesProvider).value ?? const [];
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFDADDE5)),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String?>(
-          borderRadius: BorderRadius.circular(10),
-          focusColor: Colors.transparent,
-          value: value,
-          hint: const Text('All Companies', style: TextStyle(fontSize: 13)),
-          icon: const AppIcon(AppIcons.arrowDropDown, size: 18),
-          items: [
-            const DropdownMenuItem<String?>(
-              value: null,
-              child: Text('All Companies'),
-            ),
-            for (final (id, name) in companies)
-              DropdownMenuItem<String?>(value: id, child: Text(name)),
-          ],
-          onChanged: onChanged,
-        ),
-      ),
+    // (id, name) — pehli entry "All Companies" (id null).
+    final items = <(String?, String)>[
+      (null, 'All Companies'),
+      for (final (id, name) in companies) (id, name),
+    ];
+    final selected = items.firstWhere(
+      (e) => e.$1 == value,
+      orElse: () => items.first,
+    );
+    return AppSearchDropdown<(String?, String)>(
+      label: 'Company',
+      items: items,
+      selectedItem: selected,
+      itemLabel: (e) => e.$2,
+      onChanged: (e) => onChanged(e?.$1),
     );
   }
 }

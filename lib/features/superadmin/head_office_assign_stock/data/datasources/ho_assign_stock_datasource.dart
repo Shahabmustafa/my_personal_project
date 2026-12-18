@@ -155,7 +155,7 @@ class HoAssignStockDatasource {
     final res = await _client
         .from('assign_stock_to_branch')
         .select(
-            '*, branches(branch_name), assign_stock_to_branch_items(quantity, purchase_price)')
+            '*, branches(branch_name), assign_stock_to_branch_items(quantity, purchase_price, sale_price)')
         .eq('assigned_by', headOfficeId)
         .order('created_at', ascending: false);
 
@@ -181,7 +181,7 @@ class HoAssignStockDatasource {
     final res = await _client
         .from('assign_stock_to_branch')
         .select(
-            '*, branches(branch_name), assign_stock_to_branch_items(quantity, purchase_price)')
+            '*, branches(branch_name), assign_stock_to_branch_items(quantity, purchase_price, sale_price)')
         .inFilter('assigned_by', branchNames.keys.toList())
         .order('created_at', ascending: false);
 

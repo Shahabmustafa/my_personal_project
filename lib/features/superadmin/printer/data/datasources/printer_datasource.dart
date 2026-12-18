@@ -82,7 +82,7 @@ class PrinterDatasource {
     final response = await _client
         .from('assign_printer')
         .select(
-          '*, branches(branch_name, address, city), printer_heads(*)',
+          '*, branches(branch_name, address, city), branch_counters(name), printer_heads(*)',
         )
         .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
@@ -95,9 +95,11 @@ class PrinterDatasource {
   Future<void> insertAssignPrinter({
     required String branchId,
     required String printerHeadId,
+    String? counterId,
   }) async {
     await _client.from('assign_printer').insert({
       'branch_id':       branchId,
+      'counter_id':      counterId,
       'printer_head_id': printerHeadId,
     });
   }
@@ -113,15 +115,18 @@ class PrinterDatasource {
     required String address,
     required String phoneNumber,
     String? imageUrl,
+    String? counterId,
   }) async {
-    final existing = await _client
+    // Counter-wise: branch ke 2+ counters hon to har counter ka apna printer.
+    var q = _client
         .from('assign_printer')
         .select('printer_head_id')
         .isFilter('deleted_at', null)
-        .eq('branch_id', branchId)
-        .order('created_at')
-        .limit(1)
-        .maybeSingle();
+        .eq('branch_id', branchId);
+    q = counterId == null
+        ? q.isFilter('counter_id', null)
+        : q.eq('counter_id', counterId);
+    final existing = await q.order('created_at').limit(1).maybeSingle();
 
     if (existing != null) {
       await _client.from('printer_heads').update({
@@ -142,6 +147,7 @@ class PrinterDatasource {
     try {
       await _client.from('assign_printer').insert({
         'branch_id':       branchId,
+        'counter_id':      counterId,
         'printer_head_id': head['id'] as String,
       });
     } catch (_) {

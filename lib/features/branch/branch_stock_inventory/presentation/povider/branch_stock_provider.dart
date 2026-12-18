@@ -78,6 +78,7 @@ class BranchStockStats {
   final int totalProducts;
   final int totalQuantity;
   final double totalSalePrice;
+  final double totalPurchasePrice;
   final int lowStockCount;
 
   /// Poore branch stock mein 1–4 pairs / 0 pairs wale SKUs (filter se aazad).
@@ -87,6 +88,7 @@ class BranchStockStats {
       {this.totalProducts = 0,
       this.totalQuantity = 0,
       this.totalSalePrice = 0,
+      this.totalPurchasePrice = 0,
       this.lowStockCount = 0,
       this.lowCount = 0,
       this.outCount = 0});
@@ -119,6 +121,7 @@ final allBranchStockStatsProvider =
     totalProducts: sum((s) => s.totalProducts),
     totalQuantity: sum((s) => s.totalQuantity),
     totalSalePrice: all.fold(0.0, (a, s) => a + s.totalSalePrice),
+    totalPurchasePrice: all.fold(0.0, (a, s) => a + s.totalPurchasePrice),
     lowStockCount: sum((s) => s.lowStockCount),
     lowCount: sum((s) => s.lowCount),
     outCount: sum((s) => s.outCount),
@@ -142,6 +145,8 @@ Future<BranchStockStats> _branchStats(
     totalProducts: (j['total_skus'] as num?)?.toInt() ?? 0,
     totalQuantity: (j['total_qty'] as num?)?.toInt() ?? 0,
     totalSalePrice: (j['total_value'] as num?)?.toDouble() ?? 0,
+    totalPurchasePrice:
+        (j['total_purchase_value'] as num?)?.toDouble() ?? 0,
     lowStockCount: (j['low_stock_count'] as num?)?.toInt() ?? 0,
     lowCount: (j['low_count'] as num?)?.toInt() ?? 0,
     outCount: (j['out_count'] as num?)?.toInt() ?? 0,

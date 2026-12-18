@@ -60,6 +60,7 @@ class ThermalPrintService {
       date: invoice.createdAt,
       customerName: invoice.customerName,
       salesmanName: invoice.salesmanName,
+      counterName: invoice.counterName,
       lines: invoice.items
           .map((i) => _ReceiptLine(
                 name: i.b1g1FreeQty > 0
@@ -106,6 +107,7 @@ class ThermalPrintService {
       date: saleReturn.createdAt,
       customerName: saleReturn.customerName,
       salesmanName: saleReturn.salesmanName,
+      counterName: saleReturn.counterName,
       lines: saleReturn.items
           .map((i) => _ReceiptLine(
                 name: i.productName ?? '-',
@@ -364,6 +366,8 @@ class ThermalPrintService {
                 (exchange.originalInvoiceNumber ?? '').isNotEmpty)
               _kv('Against Invoice', exchange.originalInvoiceNumber!),
             if (o.showDate) _kv('Date', _formatDateTime(exchange.createdAt)),
+            if ((exchange.counterName ?? '').isNotEmpty)
+              _kv('Counter', exchange.counterName!),
             if (o.showCustomer && hasCustomer)
               _kv('Customer', exchange.customerName!),
             if (o.showSalesman && hasSalesman)
@@ -458,6 +462,7 @@ class ThermalPrintService {
     required DateTime date,
     required String? customerName,
     required String? salesmanName,
+    String? counterName,
     required List<_ReceiptLine> lines,
     required double subtotal,
     required double totalDiscount,
@@ -494,6 +499,7 @@ class ThermalPrintService {
 
             if (o.showDocNumber) _kv(documentNumberLabel, documentNumber),
             if (o.showDate) _kv('Date', _formatDateTime(date)),
+            if ((counterName ?? '').isNotEmpty) _kv('Counter', counterName!),
             if (o.showCustomer && hasCustomer) _kv('Customer', customerName),
             if (o.showSalesman && hasSalesman) _kv('Salesman', salesmanName),
 

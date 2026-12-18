@@ -9,7 +9,16 @@ class ReportDateFilterDialog extends StatefulWidget {
   final DateTime? initialStart;
   final DateTime? initialEnd;
 
-  const ReportDateFilterDialog({super.key, this.initialStart, this.initialEnd});
+  /// Date fields ke neeche dikhane wale extra filter widgets (jaise company
+  /// dropdown). Unka state caller khud sambhalta hai (StatefulBuilder ke sath).
+  final List<Widget> extraFields;
+
+  const ReportDateFilterDialog({
+    super.key,
+    this.initialStart,
+    this.initialEnd,
+    this.extraFields = const [],
+  });
 
   @override
   State<ReportDateFilterDialog> createState() => _ReportDateFilterDialogState();
@@ -55,7 +64,7 @@ class _ReportDateFilterDialogState extends State<ReportDateFilterDialog> {
       title: const Row(children: [
         AppIcon(AppIcons.filterAltOutlined, size: 20),
         SizedBox(width: 8),
-        Text('Filter by Date', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        Text('Filter', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       ]),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -63,6 +72,10 @@ class _ReportDateFilterDialogState extends State<ReportDateFilterDialog> {
           _DateField(label: 'Start Date', value: _fmt(_start), onTap: _pickStart),
           const SizedBox(height: 12),
           _DateField(label: 'End Date', value: _fmt(_end), onTap: _pickEnd),
+          for (final f in widget.extraFields) ...[
+            const SizedBox(height: 12),
+            f,
+          ],
         ],
       ),
       actions: [

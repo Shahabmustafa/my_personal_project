@@ -13,6 +13,8 @@ class SaleReturnModel {
   final String? customerName;
   final String? branchName;
   final String? salesmanId;
+  /// Jis counter par ye document hai.
+  final String? counterName;
   final String? salesmanName;
   final double subtotal;
   final double totalDiscount;
@@ -34,6 +36,7 @@ class SaleReturnModel {
     this.customerName,
     this.branchName,
     this.salesmanId,
+    this.counterName,
     this.salesmanName,
     required this.subtotal,
     required this.totalDiscount,
@@ -85,6 +88,9 @@ class SaleReturnModel {
       customerId: json['customer_id']?.toString(),
       customerName: customer?['name']?.toString(),
       branchName: branch?['branch_name']?.toString(),
+      counterName: ((json['branch_counters'] ??
+              (json['sale_invoices'] as Map?)?['branch_counters']) as Map?)?['name']
+          ?.toString(),
       salesmanId: json['salesman_id']?.toString(),
       subtotal: _toDouble(json['subtotal']),
       totalDiscount: _toDouble(json['total_discount']),

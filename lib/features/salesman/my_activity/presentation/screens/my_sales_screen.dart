@@ -246,7 +246,11 @@ class _DayGroup extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  customer.isEmpty ? time : '$time · $customer',
+                  [
+                    time,
+                    if ((s.counterName ?? '').isNotEmpty) s.counterName!,
+                    if (customer.isNotEmpty) customer,
+                  ].join(' · '),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, color: _muted),
                 ),

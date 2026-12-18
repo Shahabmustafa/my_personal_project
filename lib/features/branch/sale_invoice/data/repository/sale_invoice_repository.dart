@@ -20,8 +20,9 @@ class SaleInvoiceRepository {
   Future<List<BankEntryLookupItem>> getBankEntries(String branchId) =>
       _datasource.fetchBankEntries(branchId);
 
-  Future<List<PrinterLookupItem>> getPrinters(String branchId) =>
-      _datasource.fetchPrinters(branchId);
+  Future<List<PrinterLookupItem>> getPrinters(String branchId,
+          {String? counterId}) =>
+      _datasource.fetchPrinters(branchId, counterId: counterId);
 
   Future<SaleInvoiceModel> saveSaleInvoice({
     required String invoiceNumber,
@@ -88,4 +89,6 @@ class SaleInvoiceRepository {
 
   Future<Map<String, int>> getReturnedQuantities(SaleInvoiceModel invoice) =>
       _datasource.fetchReturnedQuantities(invoice);
+
+  Future<String?> getCounterName(String id) => _datasource.fetchCounterName(id);
 }

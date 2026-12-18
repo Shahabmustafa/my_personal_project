@@ -745,11 +745,15 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
 
   int sum(String k) => rows.fold(0, (s, r) => s + _i(r[k]));
   final value = rows.fold(0.0, (s, r) => s + _n(r['stock_value']));
+  final purchaseValue =
+      rows.fold(0.0, (s, r) => s + _n(r['purchase_value']));
 
   return SimpleReportData(
     cards: [
       SimpleReportCard('Pairs in Stock', '${sum('pairs')}',
           AppIcons.inventory2Outlined, _blue),
+      SimpleReportCard('Purchase Value', rs(purchaseValue),
+          AppIcons.paymentsOutlined, _blue),
       SimpleReportCard('Stock Value', rs(value), AppIcons.paymentsOutlined, _green),
       SimpleReportCard('Low Stock Sizes', '${sum('low_skus')}',
           AppIcons.accessTimeOutlined, _orange),
@@ -765,13 +769,14 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
       'Articles',
       'Sizes',
       'Pairs',
+      'Purchase Value',
       'Value',
       'Low',
       'Out',
       'Discount',
       'B1G1',
     ],
-    numericColumns: {for (var i = showBranch ? 3 : 2; i < (showBranch ? 11 : 10); i++) i},
+    numericColumns: {for (var i = showBranch ? 3 : 2; i < (showBranch ? 12 : 11); i++) i},
     rows: [
       for (final r in rows)
         SimpleReportRow(
@@ -782,6 +787,7 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
             '${_i(r['articles'])}',
             '${_i(r['skus'])}',
             '${_i(r['pairs'])}',
+            rs(_n(r['purchase_value'])),
             rs(_n(r['stock_value'])),
             '${_i(r['low_skus'])}',
             '${_i(r['out_skus'])}',
@@ -792,22 +798,23 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
             final stock = await _all(() => _c
                 .from('v_branch_stock')
                 .select(
-                    'product_name, color_name, type_name, size_name, quantity, sale_price, discount')
+                    'product_name, color_name, type_name, size_name, quantity, sale_price, purchase_price, discount')
                 .eq('branch_id', r['branch_id'] as String)
                 .eq('brand_id', r['brand_id'] as String)
                 .eq('category_id', r['category_id'] as String)
                 .order('id'));
             // Article (naam + color + type) ke hisab se jama.
-            final by = <String, ({int pairs, int sizes, double value, int low})>{};
+            final by = <String, ({int pairs, int sizes, double value, double cost, int low})>{};
             for (final s in stock) {
               final k =
                   '${_s(s['product_name'])} • ${_s(s['color_name'])} • ${_s(s['type_name'])}';
-              final p = by[k] ?? (pairs: 0, sizes: 0, value: 0.0, low: 0);
+              final p = by[k] ?? (pairs: 0, sizes: 0, value: 0.0, cost: 0.0, low: 0);
               final qty = _i(s['quantity']);
               by[k] = (
                 pairs: p.pairs + qty,
                 sizes: p.sizes + 1,
                 value: p.value + qty * _n(s['sale_price']),
+                cost: p.cost + qty * _n(s['purchase_price']),
                 low: p.low + (qty < 5 ? 1 : 0),
               );
             }
@@ -820,10 +827,11 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
                 ('Articles', '${_i(r['articles'])}'),
                 ('Sizes', '${_i(r['skus'])}'),
                 ('Pairs', '${_i(r['pairs'])}'),
+                ('Purchase Value', rs(_n(r['purchase_value']))),
                 ('Value', rs(_n(r['stock_value']))),
               ],
               tableColumns: const [
-                'Article • Color • Type', 'Sizes', 'Pairs', 'Value', 'Low/Out Sizes'
+                'Article • Color • Type', 'Sizes', 'Pairs', 'Purchase Value', 'Value', 'Low/Out Sizes'
               ],
               tableRows: [
                 for (final e in list)
@@ -831,6 +839,7 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
                     e.key,
                     '${e.value.sizes}',
                     '${e.value.pairs}',
+                    rs(e.value.cost),
                     rs(e.value.value),
                     '${e.value.low}',
                   ],

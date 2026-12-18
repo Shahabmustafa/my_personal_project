@@ -14,6 +14,8 @@ class SaleExchangeModel {
   final String? customerName;
   final String? branchName;
   final String? salesmanId;
+  /// Jis counter par ye document hai.
+  final String? counterName;
   final String? salesmanName;
   final double returnSubtotal;
   final double returnDiscount;
@@ -42,6 +44,7 @@ class SaleExchangeModel {
     this.customerName,
     this.branchName,
     this.salesmanId,
+    this.counterName,
     this.salesmanName,
     required this.returnSubtotal,
     required this.returnDiscount,
@@ -107,6 +110,9 @@ class SaleExchangeModel {
       customerId: json['customer_id']?.toString(),
       customerName: customer?['name']?.toString(),
       branchName: branch?['branch_name']?.toString(),
+      counterName: ((json['branch_counters'] ??
+              (json['sale_invoices'] as Map?)?['branch_counters']) as Map?)?['name']
+          ?.toString(),
       salesmanId: json['salesman_id']?.toString(),
       salesmanName: salesmanUser?['username']?.toString(),
       returnSubtotal: _toDouble(json['return_subtotal']),

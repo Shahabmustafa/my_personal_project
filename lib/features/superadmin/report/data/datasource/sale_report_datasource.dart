@@ -68,7 +68,7 @@ class SaleReportDatasource {
 
   static const _invoiceSelect =
       '*, sale_invoice_payments(payment_type, amount), sale_invoice_items($_itemProductJoin), '
-      'customers(name), branches(branch_name)';
+      'customers(name), branches(branch_name), branch_counters(name)';
 
   Future<ReportPageResult<SaleInvoiceModel>> fetchInvoiceReport({
     DateTime? startDate,
@@ -121,7 +121,8 @@ class SaleReportDatasource {
 
   static const _returnSelect =
       '*, sale_return_payments(payment_type, amount), sale_return_items($_itemProductJoin), '
-      'customers(name), branches(branch_name), sale_invoices(invoice_number)';
+      'customers(name), branches(branch_name), branch_counters(name), '
+      'sale_invoices(invoice_number, branch_counters(name))';
 
   Future<ReportPageResult<SaleReturnModel>> fetchReturnReport({
     DateTime? startDate,
@@ -177,7 +178,8 @@ class SaleReportDatasource {
   static const _exchangeSelect =
       '*, sale_exchange_payments(direction, payment_type, amount), '
       'sale_exchange_return_items($_itemProductJoin), sale_exchange_new_items($_itemProductJoin), '
-      'customers(name), branches(branch_name), sale_invoices(invoice_number)';
+      'customers(name), branches(branch_name), branch_counters(name), '
+      'sale_invoices(invoice_number, branch_counters(name))';
 
   Future<ReportPageResult<SaleExchangeModel>> fetchExchangeReport({
     DateTime? startDate,
@@ -280,9 +282,12 @@ class SaleReportDatasource {
       'p_limit': pageSize,
       'p_offset': (page - 1) * pageSize,
     });
+    final rows = (res as List).cast<Map<String, dynamic>>();
+    final counters = await _counterNames(rows);
     return [
-      for (final row in (res as List).cast<Map<String, dynamic>>())
+      for (final row in rows)
         SaleTransactionRow(
+          counterName: counters[row['id'].toString()],
           id: row['id'].toString(),
           type: switch (row['type']) {
             'return' => SaleTransactionType.saleReturn,
@@ -301,6 +306,34 @@ class SaleReportDatasource {
           pointsDiscount: (row['points_discount'] as num? ?? 0).toDouble(),
         ),
     ];
+  }
+
+  /// Summary page ki rows ke counter naam — {document id: counter}.
+  Future<Map<String, String>> _counterNames(List<Map<String, dynamic>> rows) async {
+    final names = <String, String>{};
+    Future<void> load(String table, String type, String select) async {
+      final ids = [
+        for (final r in rows)
+          if (r['type'] == type ||
+              (type == 'sale' && r['type'] != 'return' && r['type'] != 'exchange'))
+            r['id'].toString()
+      ];
+      if (ids.isEmpty) return;
+      final res = await _client.from(table).select(select).inFilter('id', ids);
+      for (final d in res as List) {
+        final counter = d['branch_counters'] ?? d['sale_invoices']?['branch_counters'];
+        final name = counter?['name']?.toString();
+        if (name != null) names[d['id'].toString()] = name;
+      }
+    }
+
+    const viaInvoice = 'id, branch_counters(name), sale_invoices(branch_counters(name))';
+    await Future.wait([
+      load('sale_invoices', 'sale', 'id, branch_counters(name)'),
+      load('sale_returns', 'return', viaInvoice),
+      load('sale_exchanges', 'exchange', viaInvoice),
+    ]);
+    return names;
   }
 
   // ── Branch Target report ─────────────────────────────────────────────────

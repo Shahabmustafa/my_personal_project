@@ -121,6 +121,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
     barcodeOf: (i) => i.barcode,
     qtyOf: (i) => i.quantity,
     salePriceOf: (i) => i.salePrice,
+    purchasePriceOf: widget.allBranches ? (i) => i.purchasePrice : null,
     discountOf: (i) => i.discount,
     // Sirf head office edit kar sakta hai, branch ko sirf dekhna hai.
     actionsOf: widget.allBranches
@@ -442,6 +443,17 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
             ),
           ],
         ),
+        if (widget.allBranches) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            _SummaryCard(
+              label: 'Total Purchase Price',
+              value: 'Rs. ${groupThousands(stats.totalPurchasePrice.round())}',
+              icon: AppIcons.sellOutlined,
+              color: Colors.teal.shade700,
+            ),
+          ]),
+        ],
         const SizedBox(height: 10),
         Row(
           children: [
@@ -463,7 +475,15 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
               color: Colors.green.shade700,
             ),
             const SizedBox(width: 12),
-            const SizedBox(width: 12),
+            if (widget.allBranches) ...[
+            _SummaryCard(
+              label: 'Total Purchase Price',
+              value: 'Rs. ${groupThousands(stats.totalPurchasePrice.round())}',
+              icon: AppIcons.sellOutlined,
+              color: Colors.teal.shade700,
+            ),
+              const SizedBox(width: 12),
+            ],
             _SummaryCard(
               label: 'Total Sale Price',
               value: 'Rs. ${groupThousands(stats.totalSalePrice.round())}',
@@ -683,6 +703,11 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                                       const Expanded(flex: 2, child: _TH('Category')),
                                       const Expanded(flex: 2, child: _TH('Type')),
                                       const Expanded(flex: 2, child: _TH('Stock')),
+                                      if (widget.allBranches)
+                                        const Expanded(
+                                          flex: 2,
+                                          child: _TH('Purchase Price'),
+                                        ),
                                       const Expanded(
                                         flex: 2,
                                         child: _TH('Sale Price'),
@@ -874,6 +899,20 @@ class _StockRow extends StatelessWidget {
               ),
             ),
 
+            // Purchase Price (head office only)
+            if (branchName != null)
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'PKR ${item.purchaseText}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF5A5F73),
+                  ),
+                ),
+              ),
+
             // Sale Price
             Expanded(
               flex: 2,
@@ -1032,6 +1071,17 @@ class _StockCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
+                if (branchName != null) ...[
+                  Text(
+                    'Purchase PKR ${item.purchaseText}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF5A5F73),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                ],
                 Text(
                   'PKR ${item.priceText}',
                   style: TextStyle(
@@ -1084,6 +1134,10 @@ class _Grp {
       _items.length == 1 ? first.barcode : '${_items.length} barcodes';
   String get priceText =>
       sameOrRange(_items.map((i) => i.salePrice), (v) => v.toStringAsFixed(0));
+  String get purchaseText => sameOrRange(
+    _items.map((i) => i.purchasePrice),
+    (v) => v.toStringAsFixed(0),
+  );
   bool get hasDiscount => _items.any((i) => i.discount > 0);
   String get discountText => sameOrRange(
     _items.map((i) => i.discount),

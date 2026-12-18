@@ -107,6 +107,8 @@ class _HoAssignStockListScreenState
 
     final totalPairs = filtered.fold<int>(0, (s, a) => s + a.totalPairs);
     final totalValue = filtered.fold<double>(0, (s, a) => s + a.totalValue);
+    final totalSaleValue =
+        filtered.fold<double>(0, (s, a) => s + a.totalSaleValue);
     final pendingCount =
         filtered.where((a) => a.status == 'pending').length;
     final isMobile = Responsive(context).isMobile;
@@ -204,6 +206,12 @@ class _HoAssignStockListScreenState
         color: const Color(0xFF22A06B),
       ),
       ReportSummaryCard(
+        label: 'Total Sale Value',
+        value: 'Rs. ${_money(totalSaleValue)}',
+        icon: AppIcons.sellOutlined,
+        color: const Color(0xFF6C4DE0),
+      ),
+      ReportSummaryCard(
         label: 'Pending',
         value: '$pendingCount',
         icon: AppIcons.hourglassEmptyOutlined,
@@ -241,7 +249,7 @@ class _HoAssignStockListScreenState
           LayoutBuilder(
             builder: (ctx, c) {
               final w = c.maxWidth;
-              final cols = w > 900 ? 4 : w > 560 ? 2 : 1;
+              final cols = w > 800 ? summaryCards.length : w > 560 ? 2 : 1;
               const gap = 14.0;
               final cardW = (w - gap * (cols - 1)) / cols;
               return Wrap(
@@ -296,6 +304,9 @@ class _HoAssignStockListScreenState
                                     DataColumn(
                                         label: Text('Purchase Value'),
                                         numeric: true),
+                                    DataColumn(
+                                        label: Text('Sale Value'),
+                                        numeric: true),
                                     DataColumn(label: Text('Date')),
                                     DataColumn(label: Text('Status')),
                                     DataColumn(label: Text('Actions')),
@@ -317,6 +328,8 @@ class _HoAssignStockListScreenState
                                           DataCell(Text('${a.totalPairs}')),
                                           DataCell(Text(
                                               a.totalValue.toStringAsFixed(0))),
+                                          DataCell(Text(
+                                              a.totalSaleValue.toStringAsFixed(0))),
                                           DataCell(
                                               Text(_fmtDateTime(a.assignedAt))),
                                           DataCell(_StatusChip(a.status)),
@@ -449,6 +462,8 @@ class _AssignmentDetailBody extends ConsumerWidget {
                 colorName: it.colorName,
                 quantity: it.quantity,
                 total: it.purchasePrice * it.quantity,
+                purchasePrice: it.purchasePrice,
+                salePrice: it.salePrice,
               ),
             const DetailDivider(),
             DetailKV('Total Pairs', '$pairs'),

@@ -23,6 +23,7 @@ class HoAssignStockModel {
   final int totalPairs;
   final int lineCount;
   final double totalValue;
+  final double totalSaleValue;
 
   const HoAssignStockModel({
     required this.id,
@@ -40,6 +41,7 @@ class HoAssignStockModel {
     this.totalPairs = 0,
     this.lineCount = 0,
     this.totalValue = 0,
+    this.totalSaleValue = 0,
   });
 
   factory HoAssignStockModel.fromJson(Map<String, dynamic> json,
@@ -63,6 +65,14 @@ class HoAssignStockModel {
             final p = (m['purchase_price'] as num? ?? 0).toDouble();
             return s + q * p;
           });
+    final resolvedSaleValue = items.isNotEmpty
+        ? items.fold<double>(0, (s, it) => s + it.salePrice * it.quantity)
+        : embedded.fold<double>(0, (s, it) {
+            final m = it as Map;
+            final q = (m['quantity'] as num? ?? 0).toDouble();
+            final p = (m['sale_price'] as num? ?? 0).toDouble();
+            return s + q * p;
+          });
     return HoAssignStockModel(
       id: json['id'] as String,
       assignmentNumber: json['assignment_number'] as String,
@@ -82,6 +92,7 @@ class HoAssignStockModel {
       totalPairs: resolvedPairs,
       lineCount: resolvedLines,
       totalValue: resolvedValue,
+      totalSaleValue: resolvedSaleValue,
     );
   }
 }

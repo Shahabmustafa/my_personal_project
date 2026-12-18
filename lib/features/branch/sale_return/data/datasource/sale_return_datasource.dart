@@ -92,7 +92,7 @@ class SaleReturnDatasource {
 
   static const _returnSelect =
       '*, sale_return_payments(payment_type, amount), customers(name), '
-      'sale_invoices(invoice_number)';
+      'branch_counters(name), sale_invoices(invoice_number, branch_counters(name))';
 
   Future<List<SaleReturnModel>> fetchReturns(String branchId) async {
     final res = await _client
@@ -120,5 +120,19 @@ class SaleReturnDatasource {
     return (res as List)
         .map((e) => SaleReturnModel.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Save hui document ka counter (DB trigger lagata hai) — print slip ke liye.
+  Future<String?> fetchCounterName(String id) async {
+    try {
+      final row = await _client
+          .from('sale_returns')
+          .select('branch_counters(name)')
+          .eq('id', id)
+          .single();
+      return row['branch_counters']?['name']?.toString();
+    } catch (_) {
+      return null; // counter na mile to slip bina us line ke chapti hai.
+    }
   }
 }

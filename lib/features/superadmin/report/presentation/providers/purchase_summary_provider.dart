@@ -75,8 +75,13 @@ class PurchaseSummaryState {
 /// Credit cards aur combined history, date-range + company filter ke sath.
 class PurchaseSummaryNotifier extends StateNotifier<PurchaseSummaryState> {
   final PurchaseReportDatasource _datasource;
+  static DateTime _today() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
   PurchaseSummaryNotifier(this._datasource)
-    : super(const PurchaseSummaryState()) {
+    : super(PurchaseSummaryState(startDate: _today(), endDate: _today())) {
     load();
   }
 
@@ -108,6 +113,19 @@ class PurchaseSummaryNotifier extends StateNotifier<PurchaseSummaryState> {
       clearStartDate: start == null,
       endDate: end,
       clearEndDate: end == null,
+    );
+    load();
+  }
+
+  /// Filter dialog ka "Apply" — date range + company ek hi load mein.
+  void applyFilters(DateTime? start, DateTime? end, String? companyId) {
+    state = state.copyWith(
+      startDate: start,
+      clearStartDate: start == null,
+      endDate: end,
+      clearEndDate: end == null,
+      companyId: companyId,
+      clearCompanyId: companyId == null || companyId.isEmpty,
     );
     load();
   }

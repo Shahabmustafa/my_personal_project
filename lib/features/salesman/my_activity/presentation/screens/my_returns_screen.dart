@@ -132,6 +132,7 @@ class _DesktopTable extends StatelessWidget {
           child: Row(children: [
             _cell('Return #', flex: 2, style: headerStyle),
             _cell('Against Invoice', flex: 2, style: headerStyle),
+            _cell('Counter', flex: 2, style: headerStyle),
             _cell('Customer', flex: 2, style: headerStyle),
             _cell('Date', flex: 2, style: headerStyle),
             _cell('Amount', flex: 2, style: headerStyle),
@@ -149,6 +150,7 @@ class _DesktopTable extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: Theme.of(context).colorScheme.primary)),
               _cell(r.originalInvoiceNumber ?? '—', flex: 2),
+              _cell(r.counterName ?? '—', flex: 2),
               _cell(r.customerName ?? '—', flex: 2),
               _cell(_fmtDate(r.createdAt), flex: 2),
               _cell(r.totalAmount.toStringAsFixed(0),
@@ -211,6 +213,11 @@ class _MobileList extends StatelessWidget {
                 if ((r.originalInvoiceNumber ?? '').isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text('Against ${r.originalInvoiceNumber}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                ],
+                if ((r.counterName ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(r.counterName!,
                       style: const TextStyle(fontSize: 12, color: Colors.grey)),
                 ],
                 if ((r.customerName ?? '').isNotEmpty) ...[

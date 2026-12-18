@@ -269,6 +269,7 @@ class _DesktopInvoiceTable extends StatelessWidget {
           child: Row(children: [
             _hcell('Invoice #', flex: 2, style: headerStyle),
             if (showBranch) _hcell('Branch', flex: 2, style: headerStyle),
+            _hcell('Counter', flex: 2, style: headerStyle),
             _hcell('Customer', flex: 2, style: headerStyle),
             _hcell('Date', flex: 2, style: headerStyle),
             _hcell('Type', flex: 1, style: headerStyle),
@@ -310,6 +311,7 @@ class _DesktopInvoiceTable extends StatelessWidget {
                     ),
                   ),
                   if (showBranch) _dcell(inv.branchName ?? '—', flex: 2),
+                  _dcell(inv.counterName ?? '—', flex: 2),
                   _dcell(inv.customerName ?? '—', flex: 2),
                   _dcell(_formatDate(inv.createdAt), flex: 2),
                   _dcell(inv.paymentTypeLabel.toUpperCase(), flex: 1),
@@ -349,7 +351,7 @@ class _DesktopInvoiceTable extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                  flex: showBranch ? 9 : 7, child: const Text('TOTALS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
+                  flex: showBranch ? 11 : 9, child: const Text('TOTALS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
               Expanded(
                 flex: 2,
                 child: Text(invoices.fold(0.0, (s, i) => s + i.subtotal).toStringAsFixed(0),
@@ -489,6 +491,11 @@ class _MobileInvoiceList extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.primary)),
+                ],
+                if ((inv.counterName ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(inv.counterName!,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
                 ],
                 if (inv.customerName != null && inv.customerName!.isNotEmpty) ...[
                   const SizedBox(height: 4),

@@ -73,9 +73,11 @@ class PrinterRepository {
     required String address,
     required String phoneNumber,
     String? imageUrl,
+    String? counterId,
   }) =>
       _datasource.saveBranchPrinter(
         branchId:    branchId,
+        counterId:   counterId,
         name:        name,
         address:     address,
         phoneNumber: phoneNumber,

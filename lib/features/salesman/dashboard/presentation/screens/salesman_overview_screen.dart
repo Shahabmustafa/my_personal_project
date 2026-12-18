@@ -185,6 +185,7 @@ class _Invoices extends StatelessWidget {
               Text(
                 [
                   dfmt.fmtDateTime(s.createdAt),
+                  if ((s.counterName ?? '').isNotEmpty) s.counterName!,
                   if ((s.customerName ?? '').isNotEmpty) s.customerName!,
                 ].join('  ·  '),
                 overflow: TextOverflow.ellipsis,

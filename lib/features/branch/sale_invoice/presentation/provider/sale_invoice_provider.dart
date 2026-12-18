@@ -1,6 +1,7 @@
 import 'dart:math';
 
 
+import '../../../branch_counters/presentation/branch_counter_providers.dart' show myCounterIdProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -97,7 +98,10 @@ final bankEntriesForSaleProvider = FutureProvider<List<BankEntryLookupItem>>(
 final printersForSaleProvider = FutureProvider<List<PrinterLookupItem>>(
   (ref) => ref
       .read(saleInvoiceRepositoryProvider)
-      .getPrinters(ref.watch(currentBranchIdProvider)),
+      .getPrinters(
+        ref.watch(currentBranchIdProvider),
+        counterId: ref.watch(myCounterIdProvider),
+      ),
 );
 
 /// Superadmin ki "Discount → Branch Invoice Discount" screen se set hota hai —
@@ -814,12 +818,13 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
 
     try {
       final saved = await attemptSave(state.invoiceNumber);
+      final counterName = await _repo.getCounterName(saved.id);
       _ref.invalidate(branchStockCacheProvider);
       _refreshCustomers();
       if (mounted) {
         state = state.copyWith(
           isSaving: false,
-          lastSavedInvoice: _withReceiptDetails(saved),
+          lastSavedInvoice: _withReceiptDetails(saved, counterName),
         );
       }
       return null;
@@ -829,13 +834,14 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
         try {
           final retryNumber = await _repo.generateInvoiceNumber();
           final saved = await attemptSave(retryNumber);
+          final counterName = await _repo.getCounterName(saved.id);
           _ref.invalidate(branchStockCacheProvider);
           _refreshCustomers();
           if (mounted) {
             state = state.copyWith(
               isSaving: false,
               invoiceNumber: retryNumber,
-              lastSavedInvoice: _withReceiptDetails(saved),
+              lastSavedInvoice: _withReceiptDetails(saved, counterName),
             );
           }
           return null;
@@ -861,7 +867,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
 
   /// [saved] header ko (items ke bagair) cart items + payment se enrich
   /// karta hai — print receipt ke liye extra DB round-trip nahi chahiye.
-  SaleInvoiceModel _withReceiptDetails(SaleInvoiceModel saved) {
+  SaleInvoiceModel _withReceiptDetails(SaleInvoiceModel saved, String? counterName) {
     final items = state.cartItems
         .map(
           (c) => SaleInvoiceItemModel(
@@ -916,6 +922,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
       customerId: saved.customerId,
       customerName: state.customer?.name,
       salesmanId: saved.salesmanId,
+      counterName: counterName,
       salesmanName: state.salesman?.name,
       managerId: saved.managerId,
       managerName: saved.managerName,

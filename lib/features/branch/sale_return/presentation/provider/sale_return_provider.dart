@@ -564,8 +564,9 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
 
     try {
       final saved = await attemptSave(state.returnNumber);
+      final counterName = await _repo.getCounterName(saved.id);
       if (mounted) {
-        state = state.copyWith(isSaving: false, lastSavedReturn: _withReceiptDetails(saved));
+        state = state.copyWith(isSaving: false, lastSavedReturn: _withReceiptDetails(saved, counterName));
       }
       return null;
     } catch (e) {
@@ -574,11 +575,12 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
         try {
           final retryNumber = await _repo.generateReturnNumber();
           final saved = await attemptSave(retryNumber);
+          final counterName = await _repo.getCounterName(saved.id);
           if (mounted) {
             state = state.copyWith(
               isSaving: false,
               returnNumber: retryNumber,
-              lastSavedReturn: _withReceiptDetails(saved),
+              lastSavedReturn: _withReceiptDetails(saved, counterName),
             );
           }
           return null;
@@ -592,7 +594,7 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     }
   }
 
-  SaleReturnModel _withReceiptDetails(SaleReturnModel saved) {
+  SaleReturnModel _withReceiptDetails(SaleReturnModel saved, String? counterName) {
     final items = _buildCartItemsPayload()
         .map((c) => SaleReturnItemModel(
               id: '',
@@ -643,6 +645,7 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       customerId: saved.customerId,
       customerName: state.customer?.name,
       salesmanId: saved.salesmanId,
+      counterName: counterName,
       salesmanName: state.salesman?.name,
       subtotal: saved.subtotal,
       totalDiscount: saved.totalDiscount,
