@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -210,7 +211,7 @@ class _CompanyPaymentScreenState extends ConsumerState<CompanyPaymentScreen> {
           Expanded(
             child: payments.when(
               loading: () =>
-                  const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  const AppLoading(),
               error: (e, _) => Center(child: Text(friendlyError(e))),
               data: (list) => list.isEmpty
                   ? const Center(

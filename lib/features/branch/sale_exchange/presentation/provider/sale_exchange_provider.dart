@@ -30,6 +30,10 @@ class SaleExchangeState {
   final bool numberLoading;
   final SaleInvoiceModel? originalInvoice;
   final bool originalInvoiceLoading;
+
+  /// Customer ke paas invoice nahi — wapas aane wali items branch stock se
+  /// chuni jati hain, qeemat manager likhta hai.
+  final bool noInvoice;
   final List<ReturnCartItem> returnCartItems;
   final List<SaleCartItem> newCartItems;
   final EmployeeLookupItem? salesman;
@@ -47,6 +51,7 @@ class SaleExchangeState {
     this.numberLoading = false,
     this.originalInvoice,
     this.originalInvoiceLoading = false,
+    this.noInvoice = false,
     this.returnCartItems = const [],
     this.newCartItems = const [],
     this.salesman,
@@ -60,15 +65,18 @@ class SaleExchangeState {
     this.lastSavedExchange,
   });
 
-  double get returnSubtotal =>
-      returnCartItems.where((i) => i.quantity > 0).fold(0, (s, i) => s + (i.salePrice * i.quantity));
+  double get returnSubtotal => returnCartItems
+      .where((i) => i.quantity > 0)
+      .fold(0, (s, i) => s + (i.salePrice * i.quantity));
   double get returnDiscount => returnCartItems
       .where((i) => i.quantity > 0)
       .fold(0, (s, i) => s + (i.discountAmount * i.quantity));
-  double get returnTotal =>
-      returnCartItems.where((i) => i.quantity > 0).fold(0, (s, i) => s + i.lineTotal);
+  double get returnTotal => returnCartItems
+      .where((i) => i.quantity > 0)
+      .fold(0, (s, i) => s + i.lineTotal);
 
-  double get newSubtotal => newCartItems.fold(0, (s, i) => s + (i.salePrice * i.quantity));
+  double get newSubtotal =>
+      newCartItems.fold(0, (s, i) => s + (i.salePrice * i.quantity));
   double get newDiscount =>
       newCartItems.fold(0, (s, i) => s + (i.discountAmount * i.quantity));
   double get newTotal => newCartItems.fold(0, (s, i) => s + i.lineTotal);
@@ -79,7 +87,8 @@ class SaleExchangeState {
   double get absDifference => differenceAmount.abs();
 
   /// 'cash_card' ke liye card portion = |difference| - cash (0 se kam nahi).
-  double get cardAmount => (absDifference - cashAmount).clamp(0, double.infinity);
+  double get cardAmount =>
+      (absDifference - cashAmount).clamp(0, double.infinity);
 
   SaleExchangeState copyWith({
     String? exchangeNumber,
@@ -87,6 +96,7 @@ class SaleExchangeState {
     SaleInvoiceModel? originalInvoice,
     bool clearOriginalInvoice = false,
     bool? originalInvoiceLoading,
+    bool? noInvoice,
     List<ReturnCartItem>? returnCartItems,
     List<SaleCartItem>? newCartItems,
     EmployeeLookupItem? salesman,
@@ -102,24 +112,27 @@ class SaleExchangeState {
     String? error,
     bool clearError = false,
     SaleExchangeModel? lastSavedExchange,
-  }) =>
-      SaleExchangeState(
-        exchangeNumber: exchangeNumber ?? this.exchangeNumber,
-        numberLoading: numberLoading ?? this.numberLoading,
-        originalInvoice: clearOriginalInvoice ? null : originalInvoice ?? this.originalInvoice,
-        originalInvoiceLoading: originalInvoiceLoading ?? this.originalInvoiceLoading,
-        returnCartItems: returnCartItems ?? this.returnCartItems,
-        newCartItems: newCartItems ?? this.newCartItems,
-        salesman: clearSalesman ? null : salesman ?? this.salesman,
-        printer: clearPrinter ? null : printer ?? this.printer,
-        bankEntry: clearBankEntry ? null : bankEntry ?? this.bankEntry,
-        paymentType: paymentType ?? this.paymentType,
-        cashAmount: cashAmount ?? this.cashAmount,
-        note: note ?? this.note,
-        isSaving: isSaving ?? this.isSaving,
-        error: clearError ? null : error ?? this.error,
-        lastSavedExchange: lastSavedExchange ?? this.lastSavedExchange,
-      );
+  }) => SaleExchangeState(
+    exchangeNumber: exchangeNumber ?? this.exchangeNumber,
+    numberLoading: numberLoading ?? this.numberLoading,
+    originalInvoice: clearOriginalInvoice
+        ? null
+        : originalInvoice ?? this.originalInvoice,
+    originalInvoiceLoading:
+        originalInvoiceLoading ?? this.originalInvoiceLoading,
+    noInvoice: noInvoice ?? this.noInvoice,
+    returnCartItems: returnCartItems ?? this.returnCartItems,
+    newCartItems: newCartItems ?? this.newCartItems,
+    salesman: clearSalesman ? null : salesman ?? this.salesman,
+    printer: clearPrinter ? null : printer ?? this.printer,
+    bankEntry: clearBankEntry ? null : bankEntry ?? this.bankEntry,
+    paymentType: paymentType ?? this.paymentType,
+    cashAmount: cashAmount ?? this.cashAmount,
+    note: note ?? this.note,
+    isSaving: isSaving ?? this.isSaving,
+    error: clearError ? null : error ?? this.error,
+    lastSavedExchange: lastSavedExchange ?? this.lastSavedExchange,
+  );
 }
 
 class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
@@ -128,7 +141,7 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
   final String _branchId;
 
   SaleExchangeNotifier(this._ref, this._repo, this._branchId)
-      : super(const SaleExchangeState()) {
+    : super(const SaleExchangeState()) {
     _loadExchangeNumber();
     _loadBranchPrinter();
   }
@@ -151,10 +164,14 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     state = state.copyWith(numberLoading: true);
     try {
       final number = await _repo.generateExchangeNumber();
-      if (mounted) state = state.copyWith(exchangeNumber: number, numberLoading: false);
+      if (mounted)
+        state = state.copyWith(exchangeNumber: number, numberLoading: false);
     } catch (_) {
       if (mounted) {
-        state = state.copyWith(exchangeNumber: 'EXC-000001', numberLoading: false);
+        state = state.copyWith(
+          exchangeNumber: 'EXC-000001',
+          numberLoading: false,
+        );
       }
     }
   }
@@ -168,42 +185,44 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     if (!mounted) return;
     state = state.copyWith(originalInvoiceLoading: true, clearError: true);
     try {
-      final detail =
-          await _ref.read(saleInvoiceRepositoryProvider).getInvoiceDetail(summary.id);
+      final detail = await _ref
+          .read(saleInvoiceRepositoryProvider)
+          .getInvoiceDetail(summary.id);
       // Pehle se return/exchange hua stock dobara return na ho sake.
       final returned = await _ref
           .read(saleInvoiceRepositoryProvider)
           .getReturnedQuantities(detail);
 
       final invoiceReturnItems = detail.items
-          .map((i) => ReturnCartItem(
-                originalItemId: i.id,
-                branchStockId: i.branchStockId,
-                barcode: i.barcode ?? '',
-                productId: i.productId,
-                productName: i.productName ?? '',
-                sizeId: i.sizeId ?? '',
-                sizeName: i.sizeName ?? '',
-                colorId: i.colorId ?? '',
-                colorName: i.colorName ?? '',
-                brandId: i.brandId ?? '',
-                brandName: i.brandName ?? '',
-                categoryId: i.categoryId ?? '',
-                categoryName: i.categoryName ?? '',
-                typeId: i.typeId ?? '',
-                typeName: i.typeName ?? '',
-                maxQuantity: i.isB1g1
-                    ? 0
-                    : (i.quantity - (returned[i.id] ?? 0))
-                    .clamp(0, i.quantity),
-                soldQuantity: i.quantity,
-                quantity: 0,
-                salePrice: i.salePrice,
-                purchasePrice: i.purchasePrice,
-                // Invoice-wise discount bhi shamil — wahi raqam wapas jo di thi.
-                discountPct: detail.effectiveDiscountPct(i.discountPct),
-                isB1g1: i.isB1g1,
-              ))
+          .map(
+            (i) => ReturnCartItem(
+              originalItemId: i.id,
+              branchStockId: i.branchStockId,
+              barcode: i.barcode ?? '',
+              productId: i.productId,
+              productName: i.productName ?? '',
+              sizeId: i.sizeId ?? '',
+              sizeName: i.sizeName ?? '',
+              colorId: i.colorId ?? '',
+              colorName: i.colorName ?? '',
+              brandId: i.brandId ?? '',
+              brandName: i.brandName ?? '',
+              categoryId: i.categoryId ?? '',
+              categoryName: i.categoryName ?? '',
+              typeId: i.typeId ?? '',
+              typeName: i.typeName ?? '',
+              maxQuantity: i.isB1g1
+                  ? 0
+                  : (i.quantity - (returned[i.id] ?? 0)).clamp(0, i.quantity),
+              soldQuantity: i.quantity,
+              quantity: 0,
+              salePrice: i.salePrice,
+              purchasePrice: i.purchasePrice,
+              // Invoice-wise discount bhi shamil — wahi raqam wapas jo di thi.
+              discountPct: detail.effectiveDiscountPct(i.discountPct),
+              isB1g1: i.isB1g1,
+            ),
+          )
           .toList();
 
       // Pichle exchanges mein customer ko jo naye items mile (aur wapas nahi
@@ -232,12 +251,91 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     }
   }
 
+  /// Bina invoice exchange shuru — wapas aane wali items stock se add hongi.
+  void startNoInvoiceExchange() {
+    if (!mounted) return;
+    _manualMaxPrice.clear();
+    state = state.copyWith(
+      noInvoice: true,
+      clearOriginalInvoice: true,
+      returnCartItems: const [],
+      newCartItems: const [],
+      clearError: true,
+    );
+  }
+
+  /// Manual line ki qeemat is se zyada nahi ho sakti (article ki sale price).
+  final Map<String, double> _manualMaxPrice = {};
+
+  /// Bina invoice: customer jo item wapas de raha hai usay stock variant se
+  /// add karta hai. Stock 0 bhi ho sakta hai (sab bik chuka ho) — wapsi par
+  /// stock barh jata hai. Qeemat default article ki sale price (edit ho sakti).
+  void addManualReturnItem(BranchStockModel stock, {int quantity = 1}) {
+    final key = '${ReturnCartItem.manualPrefix}${stock.id}';
+    final list = List<ReturnCartItem>.from(state.returnCartItems);
+    final i = list.indexWhere((x) => x.key == key);
+    if (i != -1) {
+      list[i] = list[i].copyWith(quantity: list[i].quantity + quantity);
+    } else {
+      _manualMaxPrice[key] = stock.salePrice;
+      list.add(
+        ReturnCartItem(
+          originalItemId: key,
+          branchStockId: stock.id,
+          barcode: stock.barcode,
+          productId: stock.productId,
+          productName: stock.productName ?? '',
+          sizeId: stock.sizeId,
+          sizeName: stock.sizeName ?? '',
+          colorId: stock.colorId,
+          colorName: stock.colorName ?? '',
+          brandId: stock.brandId,
+          brandName: stock.brandName ?? '',
+          categoryId: stock.categoryId,
+          categoryName: stock.categoryName ?? '',
+          typeId: stock.typeId,
+          typeName: stock.typeName ?? '',
+          maxQuantity: 9999,
+          quantity: quantity,
+          salePrice: stock.salePrice,
+          purchasePrice: stock.purchasePrice,
+          // Qeemat seedhi wapsi ki raqam hai (discount alag nahi).
+          discountPct: 0,
+        ),
+      );
+    }
+    state = state.copyWith(returnCartItems: list, clearError: true);
+  }
+
+  /// Manual line ki wapsi qeemat (0 .. article ki sale price).
+  void setManualReturnPrice(String itemKey, double price) {
+    final cap = _manualMaxPrice[itemKey];
+    final p = price < 0 ? 0.0 : (cap != null && price > cap ? cap : price);
+    state = state.copyWith(
+      returnCartItems: [
+        for (final i in state.returnCartItems)
+          i.key == itemKey ? i.copyWith(salePrice: p) : i,
+      ],
+      clearError: true,
+    );
+  }
+
   /// [itemKey] = [ReturnCartItem.key] (invoice item id ya exchange item id).
   void toggleReturnItem(String itemKey, bool selected) {
     setReturnQuantity(itemKey, selected ? 1 : 0);
   }
 
   void setReturnQuantity(String itemKey, int quantity) {
+    // Manual line 0 qty par list se hat jati hai.
+    if (quantity <= 0 && itemKey.startsWith(ReturnCartItem.manualPrefix)) {
+      state = state.copyWith(
+        returnCartItems: state.returnCartItems
+            .where((i) => i.key != itemKey)
+            .toList(),
+        clearError: true,
+      );
+      return;
+    }
     final updated = state.returnCartItems.map((i) {
       if (i.key != itemKey) return i;
       final capped = quantity.clamp(0, i.maxQuantity);
@@ -249,20 +347,25 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
   /// Requested quantity ko available stock tak clamp karta hai — bilkul
   /// SaleInvoiceNotifier.addCartItem jaisa.
   int addNewCartItem(BranchStockModel stock, {int quantity = 1}) {
-    final existing =
-        state.newCartItems.indexWhere((c) => c.branchStockId == stock.id);
+    final existing = state.newCartItems.indexWhere(
+      (c) => c.branchStockId == stock.id,
+    );
     if (existing != -1) {
       final updated = List<SaleCartItem>.from(state.newCartItems);
       final current = updated[existing];
       final maxAllowed = current.availableStock;
-      final newQty =
-          (current.quantity + quantity).clamp(1, maxAllowed <= 0 ? current.quantity : maxAllowed);
+      final newQty = (current.quantity + quantity).clamp(
+        1,
+        maxAllowed <= 0 ? current.quantity : maxAllowed,
+      );
       updated[existing] = current.copyWith(quantity: newQty);
       state = state.copyWith(newCartItems: updated, clearError: true);
       return newQty - current.quantity;
     }
 
-    final cappedQty = stock.quantity <= 0 ? 0 : quantity.clamp(1, stock.quantity);
+    final cappedQty = stock.quantity <= 0
+        ? 0
+        : quantity.clamp(1, stock.quantity);
     if (cappedQty <= 0) return 0;
 
     final item = SaleCartItem(
@@ -288,7 +391,10 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
       discountPct: stock.discount,
     );
 
-    state = state.copyWith(newCartItems: [...state.newCartItems, item], clearError: true);
+    state = state.copyWith(
+      newCartItems: [...state.newCartItems, item],
+      clearError: true,
+    );
     return cappedQty;
   }
 
@@ -299,7 +405,9 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
     }
     final updated = state.newCartItems.map((i) {
       if (i.branchStockId != branchStockId) return i;
-      final capped = i.availableStock > 0 ? quantity.clamp(1, i.availableStock) : quantity;
+      final capped = i.availableStock > 0
+          ? quantity.clamp(1, i.availableStock)
+          : quantity;
       return i.copyWith(quantity: capped);
     }).toList();
     state = state.copyWith(newCartItems: updated);
@@ -307,7 +415,9 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
 
   void removeNewItem(String branchStockId) {
     state = state.copyWith(
-      newCartItems: state.newCartItems.where((c) => c.branchStockId != branchStockId).toList(),
+      newCartItems: state.newCartItems
+          .where((c) => c.branchStockId != branchStockId)
+          .toList(),
     );
   }
 
@@ -328,11 +438,12 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
   }
 
   void selectPaymentType(String type) => state = state.copyWith(
-        paymentType: type,
-        cashAmount: type == 'cash_card' ? state.cashAmount : 0,
-      );
+    paymentType: type,
+    cashAmount: type == 'cash_card' ? state.cashAmount : 0,
+  );
 
-  void setCashAmount(double amount) => state = state.copyWith(cashAmount: amount);
+  void setCashAmount(double amount) =>
+      state = state.copyWith(cashAmount: amount);
 
   void setNote(String note) => state = state.copyWith(note: note);
 
@@ -344,21 +455,45 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
       case 'card':
         return [
           ExchangePaymentInput(
-              direction: direction, type: 'card', amount: state.absDifference, bankEntryId: state.bankEntry?.id)
+            direction: direction,
+            type: 'card',
+            amount: state.absDifference,
+            bankEntryId: state.bankEntry?.id,
+          ),
         ];
       case 'cash_card':
         return [
-          ExchangePaymentInput(direction: direction, type: 'cash', amount: state.cashAmount),
           ExchangePaymentInput(
-              direction: direction, type: 'card', amount: state.cardAmount, bankEntryId: state.bankEntry?.id),
+            direction: direction,
+            type: 'cash',
+            amount: state.cashAmount,
+          ),
+          ExchangePaymentInput(
+            direction: direction,
+            type: 'card',
+            amount: state.cardAmount,
+            bankEntryId: state.bankEntry?.id,
+          ),
         ];
       default:
-        return [ExchangePaymentInput(direction: direction, type: 'cash', amount: state.absDifference)];
+        return [
+          ExchangePaymentInput(
+            direction: direction,
+            type: 'cash',
+            amount: state.absDifference,
+          ),
+        ];
     }
   }
 
   Future<String?> saveExchange() async {
-    if (state.originalInvoice == null) return 'Select an invoice to exchange from';
+    if (state.originalInvoice == null && !state.noInvoice) {
+      return 'Select an invoice to exchange from';
+    }
+    if (state.noInvoice &&
+        state.returnCartItems.any((i) => i.quantity > 0 && i.salePrice <= 0)) {
+      return 'Enter the return price for every returned item';
+    }
     if (!state.returnCartItems.any((i) => i.quantity > 0)) {
       return 'Select at least one item the customer is returning';
     }
@@ -369,7 +504,8 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
         return 'Select a bank account';
       }
       if (state.paymentType == 'cash_card') {
-        if (state.bankEntry == null) return 'Select a bank account for the card portion';
+        if (state.bankEntry == null)
+          return 'Select a bank account for the card portion';
         if (state.cashAmount <= 0 || state.cashAmount >= state.absDifference) {
           return 'Enter a cash amount between 0 and the difference amount';
         }
@@ -385,36 +521,40 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
 
     final cashierId = _ref.read(authProvider).user?.id;
     final salesmanCommissionPercent = state.salesman?.commissionPercent ?? 0;
-    final salesmanCommissionAmount = roundMoney(state.differenceAmount * salesmanCommissionPercent / 100);
-    final returnItems = state.returnCartItems.where((i) => i.quantity > 0).toList();
+    final salesmanCommissionAmount = roundMoney(
+      state.differenceAmount * salesmanCommissionPercent / 100,
+    );
+    final returnItems = state.returnCartItems
+        .where((i) => i.quantity > 0)
+        .toList();
 
     Future<SaleExchangeModel> attemptSave(String number) => _repo.saveExchange(
-          exchangeNumber: number,
-          branchId: _branchId,
-          cashBranchId: state.originalInvoice!.branchId,
-          originalInvoiceId: state.originalInvoice!.id,
-          printerId: state.printer?.id,
-          cashierId: cashierId,
-          customerId: state.originalInvoice!.customerId,
-          salesmanId: state.salesman?.id,
-          returnSubtotal: state.returnSubtotal,
-          returnDiscount: state.returnDiscount,
-          returnTotal: state.returnTotal,
-          newSubtotal: state.newSubtotal,
-          newDiscount: state.newDiscount,
-          newTotal: state.newTotal,
-          differenceAmount: state.differenceAmount,
-          salesmanCommissionPercent: salesmanCommissionPercent,
-          salesmanCommissionAmount: salesmanCommissionAmount,
-          note: state.note.trim().isEmpty ? null : state.note.trim(),
-          returnItems: returnItems,
-          newItems: state.newCartItems,
-          payments: _buildPayments(),
-        );
+      exchangeNumber: number,
+      branchId: _branchId,
+      originalInvoiceId: state.originalInvoice?.id,
+      printerId: state.printer?.id,
+      cashierId: cashierId,
+      customerId: state.originalInvoice?.customerId,
+      salesmanId: state.salesman?.id,
+      returnSubtotal: state.returnSubtotal,
+      returnDiscount: state.returnDiscount,
+      returnTotal: state.returnTotal,
+      newSubtotal: state.newSubtotal,
+      newDiscount: state.newDiscount,
+      newTotal: state.newTotal,
+      differenceAmount: state.differenceAmount,
+      salesmanCommissionPercent: salesmanCommissionPercent,
+      salesmanCommissionAmount: salesmanCommissionAmount,
+      note: state.note.trim().isEmpty ? null : state.note.trim(),
+      returnItems: returnItems,
+      newItems: state.newCartItems,
+      payments: _buildPayments(),
+    );
 
     try {
       final saved = await attemptSave(state.exchangeNumber);
-      if (mounted) state = state.copyWith(isSaving: false, lastSavedExchange: saved);
+      if (mounted)
+        state = state.copyWith(isSaving: false, lastSavedExchange: saved);
       return null;
     } catch (e) {
       final errMsg = friendlyError(e);
@@ -431,7 +571,8 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
           }
           return null;
         } catch (e2) {
-          if (mounted) state = state.copyWith(isSaving: false, error: e2.toString());
+          if (mounted)
+            state = state.copyWith(isSaving: false, error: e2.toString());
           return e2.toString();
         }
       }
@@ -450,9 +591,9 @@ class SaleExchangeNotifier extends StateNotifier<SaleExchangeState> {
 
 final saleExchangeProvider =
     StateNotifierProvider<SaleExchangeNotifier, SaleExchangeState>(
-  (ref) => SaleExchangeNotifier(
-    ref,
-    ref.read(saleExchangeRepositoryProvider),
-    ref.watch(currentBranchIdProvider),
-  ),
-);
+      (ref) => SaleExchangeNotifier(
+        ref,
+        ref.read(saleExchangeRepositoryProvider),
+        ref.watch(currentBranchIdProvider),
+      ),
+    );

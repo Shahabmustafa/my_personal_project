@@ -50,10 +50,16 @@ class BranchPaymentDatasource {
   }
 
   Future<void> acceptPayment(String paymentId) async {
-    await _client.rpc('accept_branch_payment', params: {'p_payment_id': paymentId});
+    await _client.rpc(
+      'accept_branch_payment',
+      params: {'p_payment_id': paymentId},
+    );
   }
 
   Future<void> rejectPayment(String paymentId) async {
-    await _client.rpc('reject_branch_payment', params: {'p_payment_id': paymentId});
+    await _client.rpc(
+      'reject_branch_payment',
+      params: {'p_payment_id': paymentId},
+    );
   }
 }

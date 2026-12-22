@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -272,7 +273,7 @@ class _HoAssignStockListScreenState
               children: [
                 Positioned.fill(
                   child: listState.isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const AppLoading()
                       : listState.error != null
                           ? _ErrorView(
                               message: listState.error!,
@@ -427,7 +428,7 @@ class _AssignmentDetailBody extends ConsumerWidget {
     return detail.when(
       loading: () => const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        child: AppLoading(),
       ),
       error: (e, _) =>
           ErrorView(error: e, onRetry: () => ref.invalidate(hoAssignmentDetailProvider)),

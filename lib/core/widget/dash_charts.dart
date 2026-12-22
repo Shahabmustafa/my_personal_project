@@ -171,6 +171,70 @@ FlGridData _gridData(double interval) => FlGridData(
 );
 
 /// Ek rang ke bars (Sales, Pairs, Hourly, Discount…).
+/// Chart screen par dikhte hi (scroll karke neeche aane par bhi) 0 se poori
+/// lambai tak barhta hai (t: 0 → 1). Dikhne se pehle t = 0 rehta hai, ek hi
+/// baar chalta hai.
+class _Grow extends StatefulWidget {
+  final Widget Function(double t) builder;
+  const _Grow({required this.builder});
+
+  @override
+  State<_Grow> createState() => _GrowState();
+}
+
+class _GrowState extends State<_Grow> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+  late final Animation<double> _anim =
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+  ScrollPosition? _pos;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pos?.removeListener(_check);
+    _pos = Scrollable.maybeOf(context)?.position;
+    _pos?.addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_started || !mounted) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final scrollable = Scrollable.maybeOf(context);
+    var visible = true;
+    if (scrollable != null) {
+      final vp = scrollable.context.findRenderObject();
+      if (vp is RenderBox && vp.attached) {
+        final top = box.localToGlobal(Offset.zero, ancestor: vp).dy;
+        // Viewport ke andar (neeche se thoda andar aane par shuru).
+        visible = top < vp.size.height - 40 && top + box.size.height > 0;
+      }
+    }
+    if (!visible) return;
+    _started = true;
+    _pos?.removeListener(_check);
+    _ctrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _pos?.removeListener(_check);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _anim,
+        builder: (_, __) => widget.builder(_anim.value),
+      );
+}
+
 class DashBarChart extends StatelessWidget {
   final List<String> labels;
   final List<double> values;
@@ -198,9 +262,10 @@ class DashBarChart extends StatelessWidget {
     }
     final sc = _scale(values);
     final few = values.length <= 8;
-    return SizedBox(
+    return _Grow(builder: (t) => SizedBox(
       height: height,
       child: BarChart(
+        duration: Duration.zero,
         BarChartData(
           minY: sc.minY,
           maxY: sc.maxY,
@@ -227,7 +292,7 @@ class DashBarChart extends StatelessWidget {
               fitInsideHorizontally: true,
               fitInsideVertically: true,
               getTooltipItem: (g, gi, rod, ri) => BarTooltipItem(
-                few ? fmt(rod.toY) : '${labels[g.x]}\n${fmt(rod.toY)}',
+                few ? fmt(values[g.x]) : '${labels[g.x]}\n${fmt(values[g.x])}',
                 TextStyle(
                   color: few ? const Color(0xFF374151) : Colors.white,
                   fontWeight: FontWeight.w600,
@@ -240,10 +305,11 @@ class DashBarChart extends StatelessWidget {
             for (var i = 0; i < values.length; i++)
               BarChartGroupData(
                 x: i,
-                showingTooltipIndicators: few && values[i] != 0 ? [0] : [],
+                showingTooltipIndicators:
+                    few && t >= 1 && values[i] != 0 ? [0] : [],
                 barRods: [
                   BarChartRodData(
-                    toY: values[i],
+                    toY: values[i] * t,
                     width: values.length > 120
                         ? 1.5
                         : values.length > 45
@@ -259,7 +325,7 @@ class DashBarChart extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -283,14 +349,17 @@ class DashLineChart extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _Grow(builder: (t) => _chart(t));
+
+  Widget _chart(double t) {
     if (values.isEmpty || values.every((v) => v == 0)) {
       return _Empty(height: height);
     }
     final sc = _scale(values);
     final few = values.length <= 8;
     final spots = [
-      for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i]),
+      for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i] * t),
     ];
     final bar = LineChartBarData(
       spots: spots,
@@ -313,6 +382,7 @@ class DashLineChart extends StatelessWidget {
     return SizedBox(
       height: height,
       child: LineChart(
+        duration: Duration.zero,
         LineChartData(
           minY: sc.minY,
           maxY: sc.maxY,
@@ -342,7 +412,9 @@ class DashLineChart extends StatelessWidget {
               getTooltipItems: (spots) => [
                 for (final s in spots)
                   LineTooltipItem(
-                    few ? fmt(s.y) : '${labels[s.x.round()]}\n${fmt(s.y)}',
+                    few
+                        ? fmt(values[s.x.round()])
+                        : '${labels[s.x.round()]}\n${fmt(values[s.x.round()])}',
                     TextStyle(
                       color: few ? const Color(0xFF374151) : Colors.white,
                       fontWeight: FontWeight.w600,
@@ -352,7 +424,7 @@ class DashLineChart extends StatelessWidget {
               ],
             ),
           ),
-          showingTooltipIndicators: few
+          showingTooltipIndicators: few && t >= 1
               ? [
                   for (var i = 0; i < spots.length; i++)
                     ShowingTooltipIndicators([
@@ -395,7 +467,10 @@ class DashDualBarChart extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _Grow(builder: (t) => _chart(t));
+
+  Widget _chart(double t) {
     if (labels.isEmpty ||
         (a.every((v) => v == 0) && b.every((v) => v == 0))) {
       return _Empty(height: height);
@@ -422,6 +497,7 @@ class DashDualBarChart extends StatelessWidget {
         SizedBox(
           height: height,
           child: BarChart(
+            duration: Duration.zero,
             BarChartData(
               minY: 0,
               maxY: sc.maxY,
@@ -446,7 +522,7 @@ class DashDualBarChart extends StatelessWidget {
                   fitInsideHorizontally: true,
                   fitInsideVertically: true,
                   getTooltipItem: (g, gi, rod, ri) => BarTooltipItem(
-                    '${labels[g.x]}\n${ri == 0 ? labelA : labelB}: ${fmt(rod.toY)}',
+                    '${labels[g.x]}\n${ri == 0 ? labelA : labelB}: ${fmt(ri == 0 ? a[g.x] : b[g.x])}',
                     const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
@@ -462,13 +538,13 @@ class DashDualBarChart extends StatelessWidget {
                     barsSpace: 2,
                     barRods: [
                       BarChartRodData(
-                        toY: a[i],
+                        toY: a[i] * t,
                         width: w,
                         color: colorA,
                         borderRadius: BorderRadius.circular(3),
                       ),
                       BarChartRodData(
-                        toY: b[i],
+                        toY: b[i] * t,
                         width: w,
                         color: colorB,
                         borderRadius: BorderRadius.circular(3),
@@ -567,12 +643,17 @@ class DashHBars extends StatelessWidget {
                         final frac = mx == 0 ? 0.0 : r.value.abs() / mx;
                         return Align(
                           alignment: Alignment.centerLeft,
-                          child: Container(
-                            height: 14,
-                            width: (c.maxWidth * frac).clamp(4.0, c.maxWidth),
-                            decoration: BoxDecoration(
-                              color: r.color ?? color,
-                              borderRadius: BorderRadius.circular(5),
+                          child: _Grow(
+                            builder: (t) => SizedBox(
+                              width: (c.maxWidth * frac * t)
+                                  .clamp(4.0, c.maxWidth),
+                              child: Container(
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: r.color ?? color,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                              ),
                             ),
                           ),
                         );

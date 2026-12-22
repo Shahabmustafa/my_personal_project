@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
@@ -10,20 +11,35 @@ import 'package:safishoe_app/core/widget/error_view.dart';
 import 'package:safishoe_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:safishoe_app/features/branch/shared/current_branch_provider.dart';
 
+import '../../../branch_counters/presentation/branch_counter_providers.dart';
 import '../providers/branch_report_provider.dart';
 
 /// Dashboard graphs ki detail reports — server-side pagination (100 rows per
 /// page), scroll karne par agla page server se load hota hai.
 enum BranchGraphReport {
-  dailySale('Daily Sale Report', 'Sales, pairs, returns, exchanges, claims, discount and cash — day by day', ['daily']),
+  dailySale(
+    'Daily Sale Report',
+    'Sales, pairs, returns, exchanges, claims, discount and cash — day by day',
+    ['daily'],
+  ),
   hourlySale('Hourly Sale Report', 'Sale by hour of the day', ['hourly']),
-  topArticles('Top Selling Articles', 'Best selling articles by pairs sold', ['top_selling']),
-  category('Category Wise Sale', 'Sale by category (Male / Female / Kids…)', ['by_category']),
+  topArticles('Top Selling Articles', 'Best selling articles by pairs sold', [
+    'top_selling',
+  ]),
+  category('Category Wise Sale', 'Sale by category (Male / Female / Kids…)', [
+    'by_category',
+  ]),
   brand('Brand Wise Sale', 'Sale by brand', ['by_brand']),
   size('Size Wise Sale', 'Which sizes sell the most', ['by_size']),
-  stockAlert('Stock Alert Report', 'Fast selling articles with low stock, and dead stock', ['high_sale_low_stock', 'dead_stock']),
+  stockAlert(
+    'Stock Alert Report',
+    'Fast selling articles with low stock, and dead stock',
+    ['high_sale_low_stock', 'dead_stock'],
+  ),
   staff('Staff Wise Sale', 'Sale by cashier', ['staff_wise']),
-  customers('Top Customers', 'Customers with the highest purchases', ['top_customers']);
+  customers('Top Customers', 'Customers with the highest purchases', [
+    'top_customers',
+  ]);
 
   final String title;
   final String subtitle;
@@ -36,8 +52,18 @@ enum BranchGraphReport {
 
 const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _mo = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 const _primary = Color(0xFF6C47E8);
 const _border = Color(0xFFE3E6F0);
@@ -129,13 +155,15 @@ class _BranchGraphReportScreenState
   }
 
   ReportPageQuery _query(String kind) => (
-        _branchId,
-        kind,
-        _start,
-        _end,
-        _search,
-        kind == 'daily' ? _weekday : null,
-      );
+    _branchId,
+    kind,
+    _start,
+    _end,
+    _search,
+    kind == 'daily' ? _weekday : null,
+    // Counter par assign manager ko sirf apne counter ka data.
+    ref.read(myCounterIdProvider),
+  );
 
   void _onScroll() {
     if (!_scroll.hasClients) return;
@@ -176,17 +204,16 @@ class _BranchGraphReportScreenState
   }
 
   String get _searchHint => switch (widget.report) {
-        BranchGraphReport.hourlySale => 'Search hour (e.g. 9 AM)',
-        BranchGraphReport.topArticles ||
-        BranchGraphReport.stockAlert =>
-          'Search article…',
-        BranchGraphReport.category => 'Search category…',
-        BranchGraphReport.brand => 'Search brand…',
-        BranchGraphReport.size => 'Search size…',
-        BranchGraphReport.staff => 'Search staff…',
-        BranchGraphReport.customers => 'Search customer…',
-        BranchGraphReport.dailySale => '',
-      };
+    BranchGraphReport.hourlySale => 'Search hour (e.g. 9 AM)',
+    BranchGraphReport.topArticles ||
+    BranchGraphReport.stockAlert => 'Search article…',
+    BranchGraphReport.category => 'Search category…',
+    BranchGraphReport.brand => 'Search brand…',
+    BranchGraphReport.size => 'Search size…',
+    BranchGraphReport.staff => 'Search staff…',
+    BranchGraphReport.customers => 'Search customer…',
+    BranchGraphReport.dailySale => '',
+  };
 
   void _refresh() {
     for (final k in widget.report.kinds) {
@@ -201,7 +228,10 @@ class _BranchGraphReportScreenState
       for (final k in kinds) k: ref.watch(reportPageProvider(_query(k))),
     };
     final loading = states.values.any((s) => s.isLoading && s.rows.isEmpty);
-    final error = states.values.map((s) => s.error).whereType<String>().firstOrNull;
+    final error = states.values
+        .map((s) => s.error)
+        .whereType<String>()
+        .firstOrNull;
     final loadingMore = states.values.any((s) => s.isLoadingMore);
 
     return Scaffold(
@@ -224,22 +254,30 @@ class _BranchGraphReportScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(widget.report.title,
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
+                      Text(
+                        widget.report.title,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(widget.report.subtitle,
-                          style: const TextStyle(fontSize: 13, color: _muted)),
+                      Text(
+                        widget.report.subtitle,
+                        style: const TextStyle(fontSize: 13, color: _muted),
+                      ),
                     ],
                   ),
                   _DateField(
-                      label: 'Start date',
-                      value: _start,
-                      onTap: () => _pickDate(isStart: true)),
+                    label: 'Start date',
+                    value: _start,
+                    onTap: () => _pickDate(isStart: true),
+                  ),
                   _DateField(
-                      label: 'End date',
-                      value: _end,
-                      onTap: () => _pickDate(isStart: false)),
+                    label: 'End date',
+                    value: _end,
+                    onTap: () => _pickDate(isStart: false),
+                  ),
                   if (widget.report == BranchGraphReport.dailySale)
                     _FilterBox(
                       child: DropdownButtonHideUnderline(
@@ -251,10 +289,14 @@ class _BranchGraphReportScreenState
                           hint: const Text('All days'),
                           items: [
                             const DropdownMenuItem<int?>(
-                                value: null, child: Text('All days')),
+                              value: null,
+                              child: Text('All days'),
+                            ),
                             for (var i = 0; i < 7; i++)
                               DropdownMenuItem<int?>(
-                                  value: i + 1, child: Text(_wd[i])),
+                                value: i + 1,
+                                child: Text(_wd[i]),
+                              ),
                           ],
                           onChanged: (v) => setState(() => _weekday = v),
                         ),
@@ -297,8 +339,11 @@ class _BranchGraphReportScreenState
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: _border),
                         ),
-                        child: const Icon(Icons.refresh_rounded,
-                            size: 20, color: _primary),
+                        child: const Icon(
+                          Icons.refresh_rounded,
+                          size: 20,
+                          color: _primary,
+                        ),
                       ),
                     ),
                   ),
@@ -308,7 +353,7 @@ class _BranchGraphReportScreenState
               if (loading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 60),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: AppLoading(),
                 )
               else if (error != null)
                 Padding(
@@ -318,31 +363,35 @@ class _BranchGraphReportScreenState
                   ),
                 )
               else
-                Builder(builder: (_) {
-                  final (kpis, sections) = _build(widget.report, states);
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _KpiRow(kpis),
-                      const SizedBox(height: 16),
-                      for (final s in sections) ...[
-                        _TableCard(section: s),
+                Builder(
+                  builder: (_) {
+                    final (kpis, sections) = _build(widget.report, states);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _KpiRow(kpis),
                         const SizedBox(height: 16),
-                      ],
-                      if (loadingMore)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                        for (final s in sections) ...[
+                          _TableCard(section: s),
+                          const SizedBox(height: 16),
+                        ],
+                        if (loadingMore)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Center(
+                              child: SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                }),
+                      ],
+                    );
+                  },
+                ),
             ],
           ),
         ),
@@ -356,7 +405,9 @@ class _BranchGraphReportScreenState
 // data ke hain (server-side), is liye cards aur footer hamesha poore hote hain.
 
 (List<_Kpi>, List<_Section>) _build(
-    BranchGraphReport r, Map<String, ReportPageState> st) {
+  BranchGraphReport r,
+  Map<String, ReportPageState> st,
+) {
   const hash = '#';
   const green = Color(0xFF2E7D32), blue = AppColors.lightPrimary;
   const amber = Color(0xFFE08A00), pink = Color(0xFFC2185B);
@@ -366,8 +417,11 @@ class _BranchGraphReportScreenState
 
   // Name / pairs / amount / avg / share — category, brand, size, top articles.
   (List<_Kpi>, List<_Section>) salesList(
-      String title, String what, ReportPageState s,
-      {String Function(String)? label}) {
+    String title,
+    String what,
+    ReportPageState s, {
+    String Function(String)? label,
+  }) {
     final amount = s.t('amount'), pairs = s.t('quantity');
     return (
       [
@@ -378,7 +432,14 @@ class _BranchGraphReportScreenState
       [
         _Section(
           title: '$title (${shown(s)})',
-          columns: [hash, what.replaceAll(RegExp(r's$'), ''), 'Pairs Sold', 'Amount', 'Avg Price / Pair', 'Share'],
+          columns: [
+            hash,
+            what.replaceAll(RegExp(r's$'), ''),
+            'Pairs Sold',
+            'Amount',
+            'Avg Price / Pair',
+            'Share',
+          ],
           rows: [
             for (var i = 0; i < s.rows.length; i++)
               [
@@ -386,15 +447,21 @@ class _BranchGraphReportScreenState
                 label?.call('${s.rows[i]['name']}') ?? '${s.rows[i]['name']}',
                 fullNum(_n(s.rows[i], 'quantity')),
                 _rs(_n(s.rows[i], 'amount')),
-                _rs(_n(s.rows[i], 'quantity') <= 0
-                    ? 0
-                    : _n(s.rows[i], 'amount') / _n(s.rows[i], 'quantity')),
+                _rs(
+                  _n(s.rows[i], 'quantity') <= 0
+                      ? 0
+                      : _n(s.rows[i], 'amount') / _n(s.rows[i], 'quantity'),
+                ),
                 _pct(_n(s.rows[i], 'amount'), amount),
               ],
           ],
           footer: [
-            '', 'Total', fullNum(pairs), _rs(amount),
-            _rs(pairs <= 0 ? 0 : amount / pairs), s.total == 0 ? '' : '100%',
+            '',
+            'Total',
+            fullNum(pairs),
+            _rs(amount),
+            _rs(pairs <= 0 ? 0 : amount / pairs),
+            s.total == 0 ? '' : '100%',
           ],
           textCols: const {0, 1},
         ),
@@ -421,9 +488,20 @@ class _BranchGraphReportScreenState
           _Section(
             title: 'Day by Day (newest first) — ${shown(s)}',
             columns: const [
-              'Date', 'Day', 'Invoices', 'Pairs', 'Free Pairs (B1G1)',
-              'Discount', 'Return Amt', 'Returns', 'Exchanges', 'Claims',
-              'Cash In', 'Cash Out', 'Net Sale', 'Avg / Invoice',
+              'Date',
+              'Day',
+              'Invoices',
+              'Pairs',
+              'Free Pairs (B1G1)',
+              'Discount',
+              'Return Amt',
+              'Returns',
+              'Exchanges',
+              'Claims',
+              'Cash In',
+              'Cash Out',
+              'Net Sale',
+              'Avg / Invoice',
             ],
             rows: [
               for (final p in s.rows)
@@ -449,7 +527,8 @@ class _BranchGraphReportScreenState
                 }(),
             ],
             footer: [
-              'Total', '',
+              'Total',
+              '',
               fullNum(inv),
               fullNum(s.t('pairs')),
               fullNum(s.t('b1g1_pairs')),
@@ -476,8 +555,16 @@ class _BranchGraphReportScreenState
       return (
         [
           _Kpi('Total Sale', _rs(total), green),
-          _Kpi('Peak Hour', hasPeak ? '${_hh(peak)} - ${_hh(peak + 1)}' : '—', blue),
-          _Kpi('Peak Hour Sale', hasPeak ? _rs(s.t('peak_amount')) : '—', amber),
+          _Kpi(
+            'Peak Hour',
+            hasPeak ? '${_hh(peak)} - ${_hh(peak + 1)}' : '—',
+            blue,
+          ),
+          _Kpi(
+            'Peak Hour Sale',
+            hasPeak ? _rs(s.t('peak_amount')) : '—',
+            amber,
+          ),
         ],
         [
           _Section(
@@ -507,8 +594,12 @@ class _BranchGraphReportScreenState
       return salesList('Brand Wise Sale', 'Brands', st['by_brand']!);
 
     case BranchGraphReport.size:
-      return salesList('Size Wise Sale', 'Sizes', st['by_size']!,
-          label: (n) => 'Size $n');
+      return salesList(
+        'Size Wise Sale',
+        'Sizes',
+        st['by_size']!,
+        label: (n) => 'Size $n',
+      );
 
     case BranchGraphReport.stockAlert:
       final low = st['high_sale_low_stock']!, dead = st['dead_stock']!;
@@ -521,7 +612,13 @@ class _BranchGraphReportScreenState
         [
           _Section(
             title: 'High Sale, Low Stock — restock these (${shown(low)})',
-            columns: const [hash, 'Article', 'Pairs Sold', 'Stock Left', 'Status'],
+            columns: const [
+              hash,
+              'Article',
+              'Pairs Sold',
+              'Stock Left',
+              'Status',
+            ],
             rows: [
               for (var i = 0; i < low.rows.length; i++)
                 [
@@ -546,7 +643,12 @@ class _BranchGraphReportScreenState
                   _rs(_n(dead.rows[i], 'amount')),
                 ],
             ],
-            footer: ['', 'Total', fullNum(dead.t('stock')), _rs(dead.t('amount'))],
+            footer: [
+              '',
+              'Total',
+              fullNum(dead.t('stock')),
+              _rs(dead.t('amount')),
+            ],
             textCols: const {0, 1},
           ),
         ],
@@ -566,8 +668,16 @@ class _BranchGraphReportScreenState
         ],
         [
           _Section(
-            title: '${isStaff ? 'Sale by Staff' : 'Top Customers'} (${shown(s)})',
-            columns: [hash, isStaff ? 'Staff' : 'Customer', 'Invoices', 'Amount', 'Avg / Invoice', 'Share'],
+            title:
+                '${isStaff ? 'Sale by Staff' : 'Top Customers'} (${shown(s)})',
+            columns: [
+              hash,
+              isStaff ? 'Staff' : 'Customer',
+              'Invoices',
+              'Amount',
+              'Avg / Invoice',
+              'Share',
+            ],
             rows: [
               for (var i = 0; i < s.rows.length; i++)
                 [
@@ -575,15 +685,21 @@ class _BranchGraphReportScreenState
                   '${s.rows[i]['name']}',
                   fullNum(_n(s.rows[i], 'invoices')),
                   _rs(_n(s.rows[i], 'amount')),
-                  _rs(_n(s.rows[i], 'invoices') <= 0
-                      ? 0
-                      : _n(s.rows[i], 'amount') / _n(s.rows[i], 'invoices')),
+                  _rs(
+                    _n(s.rows[i], 'invoices') <= 0
+                        ? 0
+                        : _n(s.rows[i], 'amount') / _n(s.rows[i], 'invoices'),
+                  ),
                   _pct(_n(s.rows[i], 'amount'), amount),
                 ],
             ],
             footer: [
-              '', 'Total', fullNum(inv), _rs(amount),
-              _rs(inv <= 0 ? 0 : amount / inv), s.total == 0 ? '' : '100%',
+              '',
+              'Total',
+              fullNum(inv),
+              _rs(amount),
+              _rs(inv <= 0 ? 0 : amount / inv),
+              s.total == 0 ? '' : '100%',
             ],
             textCols: const {0, 1},
           ),
@@ -600,42 +716,49 @@ class _KpiRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (ctx, c) {
-      final cols = c.maxWidth > 1100 ? 4 : (c.maxWidth > 560 ? 2 : 1);
-      const gap = 14.0;
-      final w = (c.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final k in kpis)
-            SizedBox(
-              width: w,
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border(left: BorderSide(color: k.color, width: 4)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(k.label,
-                        style: const TextStyle(fontSize: 12, color: _muted)),
-                    const SizedBox(height: 4),
-                    Text(k.value,
+    return LayoutBuilder(
+      builder: (ctx, c) {
+        final cols = c.maxWidth > 1100 ? 4 : (c.maxWidth > 560 ? 2 : 1);
+        const gap = 14.0;
+        final w = (c.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final k in kpis)
+              SizedBox(
+                width: w,
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border(left: BorderSide(color: k.color, width: 4)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        k.label,
+                        style: const TextStyle(fontSize: 12, color: _muted),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        k.value,
                         style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: k.color)),
-                  ],
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: k.color,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -645,17 +768,21 @@ class _TableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TableRow row(List<String> cells,
-        {bool header = false, bool total = false, bool zebra = false}) {
+    TableRow row(
+      List<String> cells, {
+      bool header = false,
+      bool total = false,
+      bool zebra = false,
+    }) {
       return TableRow(
         decoration: BoxDecoration(
           color: header
               ? const Color(0xFFF1F2F8)
               : total
-                  ? const Color(0xFFEDE9FD)
-                  : zebra
-                      ? const Color(0xFFFAFAFD)
-                      : Colors.white,
+              ? const Color(0xFFEDE9FD)
+              : zebra
+              ? const Color(0xFFFAFAFD)
+              : Colors.white,
         ),
         children: [
           for (var i = 0; i < cells.length; i++)
@@ -668,7 +795,9 @@ class _TableCard extends StatelessWidget {
                     : TextAlign.right,
                 style: TextStyle(
                   fontSize: header ? 12 : 13,
-                  fontWeight: header || total ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: header || total
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                   color: header ? const Color(0xFF4B5160) : _ink,
                 ),
               ),
@@ -688,9 +817,14 @@ class _TableCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(section.title,
-              style: const TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
+          Text(
+            section.title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: _ink,
+            ),
+          ),
           const SizedBox(height: 12),
           if (section.rows.isEmpty)
             const Padding(
@@ -700,41 +834,48 @@ class _TableCard extends StatelessWidget {
               ),
             )
           else
-            LayoutBuilder(builder: (context, c) {
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: c.maxWidth),
-                  child: Table(
-                    defaultColumnWidth: const IntrinsicColumnWidth(),
-                    border: const TableBorder(
-                      horizontalInside: BorderSide(color: _border, width: 0.6),
-                      bottom: BorderSide(color: _border),
+            LayoutBuilder(
+              builder: (context, c) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: c.maxWidth),
+                    child: Table(
+                      defaultColumnWidth: const IntrinsicColumnWidth(),
+                      border: const TableBorder(
+                        horizontalInside: BorderSide(
+                          color: _border,
+                          width: 0.6,
+                        ),
+                        bottom: BorderSide(color: _border),
+                      ),
+                      children: [
+                        row(section.columns, header: true),
+                        for (var i = 0; i < section.rows.length; i++)
+                          row(section.rows[i], zebra: i.isOdd),
+                        if (section.footer != null)
+                          row(section.footer!, total: true),
+                      ],
                     ),
-                    children: [
-                      row(section.columns, header: true),
-                      for (var i = 0; i < section.rows.length; i++)
-                        row(section.rows[i], zebra: i.isOdd),
-                      if (section.footer != null)
-                        row(section.footer!, total: true),
-                    ],
                   ),
-                ),
-              );
-            }),
+                );
+              },
+            ),
         ],
       ),
     );
   }
 }
 
-
 class _DateField extends StatelessWidget {
   final String label;
   final DateTime value;
   final VoidCallback onTap;
-  const _DateField(
-      {required this.label, required this.value, required this.onTap});
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -749,8 +890,11 @@ class _DateField extends StatelessWidget {
             isDense: true,
             filled: true,
             fillColor: Colors.white,
-            suffixIcon:
-                const Icon(Icons.calendar_today_outlined, size: 16, color: _primary),
+            suffixIcon: const Icon(
+              Icons.calendar_today_outlined,
+              size: 16,
+              color: _primary,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(color: _border),

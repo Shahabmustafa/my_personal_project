@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +30,7 @@ class MyExchangesScreen extends ConsumerWidget {
           await ref.read(myExchangesProvider.future);
         },
         child: exchangesAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoading(),
           error: (e, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             children: [

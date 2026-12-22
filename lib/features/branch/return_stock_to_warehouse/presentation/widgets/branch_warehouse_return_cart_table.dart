@@ -260,7 +260,8 @@ class _QtyRowStepperState extends State<_QtyRowStepper> {
         border: Border.all(color: color.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: TextField(cursorHeight: 16, 
+      child: TextField(
+        cursorHeight: 16,
         controller: _ctrl,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -404,42 +405,45 @@ class _MobileList extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Wrap(
- spacing: 12,
- runSpacing: 4,
- children: [_lbl('S.Price', item.salePrice.toStringAsFixed(0)), _lbl(
-                      'Stock',
-                      '${item.availableStock}',
-                      color: item.availableStock <= 0
-                          ? Colors.red
-                          : Colors.grey.shade700,
-                    )],
- ),
- const SizedBox(height: 8),
- Row(
- children: [
- _QtyRowStepper(
-                      value: item.quantity,
-                      maxValue: item.availableStock,
-                      primaryColor: _primary,
-                      onChanged: (v) =>
-                          notifier.updateItemQuantity(item.stockId, v),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        _lbl('S.Price', item.salePrice.toStringAsFixed(0)),
+                        _lbl(
+                          'Stock',
+                          '${item.availableStock}',
+                          color: item.availableStock <= 0
+                              ? Colors.red
+                              : Colors.grey.shade700,
+                        ),
+                      ],
                     ),
- const Spacer(),
- Text(
-                      item.lineTotal.toStringAsFixed(0),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: _primary,
-                      ),
-                    )
- ],
- ),
- ],
- ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _QtyRowStepper(
+                          value: item.quantity,
+                          maxValue: item.availableStock,
+                          primaryColor: _primary,
+                          onChanged: (v) =>
+                              notifier.updateItemQuantity(item.stockId, v),
+                        ),
+                        const Spacer(),
+                        Text(
+                          item.lineTotal.toStringAsFixed(0),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: _primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

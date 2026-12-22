@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -145,9 +146,11 @@ class _BranchWarehouseReturnProductSelectorState
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.
       skipLoadingOnReload: true,
       loading: () =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      error: (e, _) =>
-          ErrorView(error: e, onRetry: () => ref.invalidate(branchStockCacheProvider)),
+          const AppLoading(),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(branchStockCacheProvider),
+      ),
       data: (allStock) {
         // Taza list se selected article — sale/return ke baad qty purani na rahe.
         final sel = _selectedStock;
@@ -159,7 +162,8 @@ class _BranchWarehouseReturnProductSelectorState
 
         final isMobile = Responsive(context).isMobile;
 
-        final field0 = TextField(cursorHeight: 16, 
+        final field0 = TextField(
+          cursorHeight: 16,
           controller: _barcodeCtrl,
           focusNode: _barcodeFocus,
           autofocus: true,
@@ -210,7 +214,8 @@ class _BranchWarehouseReturnProductSelectorState
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: const BoxConstraints(maxHeight: 320),
-            searchFieldProps: const TextFieldProps(cursorHeight: 16, 
+            searchFieldProps: const TextFieldProps(
+              cursorHeight: 16,
               decoration: InputDecoration(
                 hintText: 'Search article, color, size, category...',
                 prefixIcon: TextFieldIcon(AppIcons.search, size: 18),

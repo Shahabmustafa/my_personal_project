@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,7 @@ class _ZakatReportScreenState extends ConsumerState<ZakatReportScreen> {
               async.when(
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 80),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: AppLoading(),
                 ),
                 error: (e, _) => ErrorView(
                   error: friendlyError(e),

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../superadmin/shared/current_head_office_provider.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 import '../../../shared/current_branch_provider.dart';
 import '../../data/datasource/sale_claim_datasource.dart';
 import '../../data/model/sale_claim_model.dart';
@@ -17,7 +19,10 @@ final branchSaleClaimsProvider = FutureProvider<List<SaleClaimModel>>((ref) {
   ref.watch(tableChangesProvider('sale_claims'));
   final branchId = ref.watch(currentBranchIdProvider);
   if (branchId.isEmpty) return const [];
-  return ref.watch(saleClaimRepositoryProvider).getBranchClaims(branchId);
+  // Counter par assign manager ko sirf apne counter ke claims.
+  return ref
+      .watch(saleClaimRepositoryProvider)
+      .getBranchClaims(branchId, counterId: ref.watch(myCounterIdProvider));
 });
 
 /// Head Office ko sab branches se aaye claims.

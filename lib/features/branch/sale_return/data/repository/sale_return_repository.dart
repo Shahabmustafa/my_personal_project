@@ -21,29 +21,31 @@ class SaleReturnRepository {
     String? note,
     required List<SaleCartItem> cartItems,
     required List<PaymentInput> payments,
-  }) =>
-      _datasource.saveSaleReturn(
-        returnNumber: returnNumber,
-        branchId: branchId,
-        originalInvoiceId: originalInvoiceId,
-        printerId: printerId,
-        cashierId: cashierId,
-        customerId: customerId,
-        salesmanId: salesmanId,
-        subtotal: subtotal,
-        totalDiscount: totalDiscount,
-        totalAmount: totalAmount,
-        note: note,
-        cartItems: cartItems,
-        payments: payments,
-      );
+  }) => _datasource.saveSaleReturn(
+    returnNumber: returnNumber,
+    branchId: branchId,
+    originalInvoiceId: originalInvoiceId,
+    printerId: printerId,
+    cashierId: cashierId,
+    customerId: customerId,
+    salesmanId: salesmanId,
+    subtotal: subtotal,
+    totalDiscount: totalDiscount,
+    totalAmount: totalAmount,
+    note: note,
+    cartItems: cartItems,
+    payments: payments,
+  );
 
-  Future<List<SaleReturnModel>> getReturns(String branchId) =>
-      _datasource.fetchReturns(branchId);
+  Future<List<SaleReturnModel>> getReturns(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.fetchReturns(branchId, counterId: counterId);
 
   Future<List<SaleReturnModel>> getReturnsBySalesman(
-          String branchId, String salesmanId) =>
-      _datasource.fetchReturnsBySalesman(branchId, salesmanId);
+    String branchId,
+    String salesmanId,
+  ) => _datasource.fetchReturnsBySalesman(branchId, salesmanId);
 
   Future<String?> getCounterName(String id) => _datasource.fetchCounterName(id);
 }

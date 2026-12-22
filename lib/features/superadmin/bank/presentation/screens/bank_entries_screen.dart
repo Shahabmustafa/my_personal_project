@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -41,7 +42,7 @@ class _BankEntriesScreenState extends ConsumerState<BankEntriesScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
       body: entriesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoading(),
         error: (e, _) => _ErrorView(
           message: friendlyError(e),
           onRetry: () => ref.invalidate(bankEntriesProvider),

@@ -10,9 +10,10 @@ class SaleInvoiceRepository {
   Future<List<EmployeeLookupItem>> getSalesmen(String branchId) =>
       _datasource.fetchEmployees(branchId, 'salesman');
 
-  Future<EmployeeLookupItem?> getBranchManager(String branchId,
-          {String? preferUserId}) =>
-      _datasource.fetchBranchManager(branchId, preferUserId: preferUserId);
+  Future<EmployeeLookupItem?> getBranchManager(
+    String branchId, {
+    String? preferUserId,
+  }) => _datasource.fetchBranchManager(branchId, preferUserId: preferUserId);
 
   Future<String?> getAssignedManagerName(String branchId) =>
       _datasource.fetchAssignedManagerName(branchId);
@@ -20,9 +21,10 @@ class SaleInvoiceRepository {
   Future<List<BankEntryLookupItem>> getBankEntries(String branchId) =>
       _datasource.fetchBankEntries(branchId);
 
-  Future<List<PrinterLookupItem>> getPrinters(String branchId,
-          {String? counterId}) =>
-      _datasource.fetchPrinters(branchId, counterId: counterId);
+  Future<List<PrinterLookupItem>> getPrinters(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.fetchPrinters(branchId, counterId: counterId);
 
   Future<SaleInvoiceModel> saveSaleInvoice({
     required String invoiceNumber,
@@ -66,23 +68,29 @@ class SaleInvoiceRepository {
     payments: payments,
   );
 
-  Future<List<SaleInvoiceModel>> getInvoices(String branchId) =>
-      _datasource.fetchInvoices(branchId);
+  Future<List<SaleInvoiceModel>> getInvoices(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.fetchInvoices(branchId, counterId: counterId);
 
   Future<List<SaleInvoiceModel>> getAllBranchInvoices() =>
       _datasource.fetchAllBranchInvoices();
 
   Future<List<SaleInvoiceModel>> getAllBranchInvoicesByDate(
-          DateTime from, DateTime to, {String search = ''}) =>
-      _datasource.fetchAllBranchInvoicesByDate(from, to, search: search);
+    DateTime from,
+    DateTime to, {
+    String search = '',
+  }) => _datasource.fetchAllBranchInvoicesByDate(from, to, search: search);
 
   Future<List<SaleInvoiceModel>> getInvoicesBySalesman(
-          String branchId, String salesmanId) =>
-      _datasource.fetchInvoicesBySalesman(branchId, salesmanId);
+    String branchId,
+    String salesmanId,
+  ) => _datasource.fetchInvoicesBySalesman(branchId, salesmanId);
 
   Future<List<SaleInvoiceModel>> getInvoicesByManager(
-          String branchId, String managerId) =>
-      _datasource.fetchInvoicesByManager(branchId, managerId);
+    String branchId,
+    String managerId,
+  ) => _datasource.fetchInvoicesByManager(branchId, managerId);
 
   Future<SaleInvoiceModel> getInvoiceDetail(String invoiceId) =>
       _datasource.fetchInvoiceDetail(invoiceId);

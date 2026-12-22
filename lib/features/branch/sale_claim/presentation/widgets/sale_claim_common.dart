@@ -92,9 +92,10 @@ class SaleClaimConditionChip extends StatelessWidget {
         color: c.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(claim.shoeConditionLabel,
-          style: TextStyle(
-              fontSize: 11, fontWeight: FontWeight.w600, color: c)),
+      child: Text(
+        claim.shoeConditionLabel,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c),
+      ),
     );
   }
 }
@@ -111,12 +112,17 @@ class SaleClaimSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(cursorHeight: 16, 
+    return TextField(
+      cursorHeight: 16,
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(fontSize: 13),
-        prefixIcon: const TextFieldIcon(AppIcons.search, size: 18, color: Color(0xFF8A8FA3)),
+        prefixIcon: const TextFieldIcon(
+          AppIcons.search,
+          size: 18,
+          color: Color(0xFF8A8FA3),
+        ),
         isDense: true,
         filled: true,
         fillColor: Colors.white,
@@ -132,7 +138,6 @@ class SaleClaimSearchField extends StatelessWidget {
     );
   }
 }
-
 
 /// Mobile par table ki jagah card.
 class SaleClaimCard extends StatelessWidget {
@@ -174,19 +179,26 @@ class SaleClaimCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(c.claimNumber,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'monospace',
-                            color: saleClaimAccent)),
+                    child: Text(
+                      c.claimNumber,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'monospace',
+                        color: saleClaimAccent,
+                      ),
+                    ),
                   ),
                   SaleClaimStatusChip(c.status),
                 ],
               ),
               const SizedBox(height: 8),
-              Text(claimProductLabel(c, showBrand: showBranch),
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(
+                claimProductLabel(c, showBrand: showBranch),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(
                 'Size ${c.sizeName ?? '—'} · ${c.colorName ?? '—'} · Qty ${c.quantity}',
@@ -195,18 +207,20 @@ class SaleClaimCard extends StatelessWidget {
               if (sub.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(sub,
-                      style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  child: Text(
+                    sub,
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
                 ),
               const SizedBox(height: 8),
               Row(
                 children: [
                   SaleClaimConditionChip(c),
                   const SizedBox(width: 8),
-                  Text(claimFmtDate(c.claimDate),
-                      style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  Text(
+                    claimFmtDate(c.claimDate),
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
                   const Spacer(),
                   if (trailing != null) trailing!,
                 ],
@@ -228,50 +242,59 @@ Future<void> showSaleClaimDetail(
   List<Widget> Function(BuildContext ctx)? actions,
 }) {
   Widget kv(String k, String? v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 120,
-              child: Text(k,
-                  style:
-                      const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
-            ),
-            Expanded(
-              child: Text(
-                (v == null || v.trim().isEmpty) ? '—' : v,
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(
+            k,
+            style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
+          ),
         ),
-      );
+        Expanded(
+          child: Text(
+            (v == null || v.trim().isEmpty) ? '—' : v,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
   Widget section(String t) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Text(t,
-            style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF8A8FA3),
-                letterSpacing: 0.5)),
-      );
+    padding: const EdgeInsets.only(top: 12, bottom: 4),
+    child: Text(
+      t,
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF8A8FA3),
+        letterSpacing: 0.5,
+      ),
+    ),
+  );
 
   return showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Row(
         children: [
-          const AppIcon(AppIcons.warningAmberOutlined,
-              color: saleClaimAccent, size: 22),
+          const AppIcon(
+            AppIcons.warningAmberOutlined,
+            color: saleClaimAccent,
+            size: 22,
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(c.claimNumber,
-                style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'monospace')),
+            child: Text(
+              c.claimNumber,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'monospace',
+              ),
+            ),
           ),
           SaleClaimStatusChip(c.status),
         ],
@@ -302,14 +325,18 @@ Future<void> showSaleClaimDetail(
               section('AMOUNT'),
               kv('Quantity', '${c.quantity}'),
               if (showBranch)
-                kv('Purchase Price',
-                    'Rs. ${c.purchasePrice.toStringAsFixed(0)}'),
+                kv(
+                  'Purchase Price',
+                  'Rs. ${c.purchasePrice.toStringAsFixed(0)}',
+                ),
               kv('Sale Price', 'Rs. ${c.salePrice.toStringAsFixed(0)}'),
               kv('Total', 'Rs. ${c.totalPrice.toStringAsFixed(0)}'),
               if (c.status != 'pending') ...[
                 section('REVIEW'),
-                kv('Reviewed At',
-                    c.reviewedAt == null ? null : claimFmtDate(c.reviewedAt!)),
+                kv(
+                  'Reviewed At',
+                  c.reviewedAt == null ? null : claimFmtDate(c.reviewedAt!),
+                ),
                 kv('HO Remarks', c.reviewRemarks),
               ],
             ],

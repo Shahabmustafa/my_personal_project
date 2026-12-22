@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
           // Content
           Expanded(
             child: branchState.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 // A failed add/edit/delete only shows the snackbar; keep the list.
                 : branchState.status == BranchStatus.error && branchState.branches.isEmpty
                     ? _ErrorView(

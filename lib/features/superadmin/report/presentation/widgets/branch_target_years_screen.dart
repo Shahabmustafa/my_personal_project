@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../branch_target/data/branch_target_datasource.dart';
@@ -168,7 +169,7 @@ class _BranchTargetYearsScreenState
   }
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const AppLoading();
     if (_error != null) {
       return ErrorView(error: _error, onRetry: _load);
     }

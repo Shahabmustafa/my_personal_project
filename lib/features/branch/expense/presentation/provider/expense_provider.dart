@@ -44,14 +44,13 @@ class ExpenseState {
     bool? isSaving,
     String? error,
     bool clearError = false,
-  }) =>
-      ExpenseState(
-        entries: entries ?? this.entries,
-        heads: heads ?? this.heads,
-        isLoading: isLoading ?? this.isLoading,
-        isSaving: isSaving ?? this.isSaving,
-        error: clearError ? null : error ?? this.error,
-      );
+  }) => ExpenseState(
+    entries: entries ?? this.entries,
+    heads: heads ?? this.heads,
+    isLoading: isLoading ?? this.isLoading,
+    isSaving: isSaving ?? this.isSaving,
+    error: clearError ? null : error ?? this.error,
+  );
 }
 
 /// Kis ka expense — ek branch ka (`expense_entries`) ya head office ka apna
@@ -63,15 +62,15 @@ class ExpenseScope {
   /// Superadmin ka "All Branches" view — saari branches ki entries.
   final bool isAllBranches;
   const ExpenseScope.branch(this.id)
-      : isHeadOffice = false,
-        isAllBranches = false;
+    : isHeadOffice = false,
+      isAllBranches = false;
   const ExpenseScope.headOffice(this.id)
-      : isHeadOffice = true,
-        isAllBranches = false;
+    : isHeadOffice = true,
+      isAllBranches = false;
   const ExpenseScope.allBranches()
-      : id = '',
-        isHeadOffice = false,
-        isAllBranches = true;
+    : id = '',
+      isHeadOffice = false,
+      isAllBranches = true;
 
   @override
   bool operator ==(Object other) =>
@@ -111,10 +110,7 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
         heads: results[1] as List<ExpenseHeadModel>,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: friendlyError(e),
-      );
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }
 
@@ -138,8 +134,10 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
         state = state.copyWith(isSaving: false);
         return null;
       }
-      final cashRowId =
-          await _repo.getTodaysCashCounterId(_branchId, counterId: counterId);
+      final cashRowId = await _repo.getTodaysCashCounterId(
+        _branchId,
+        counterId: counterId,
+      );
       if (cashRowId == null) {
         state = state.copyWith(isSaving: false);
         return "Today's cash counter not found for this branch yet.";
@@ -158,6 +156,30 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
     } catch (e) {
       // Error sirf return hota hai (dialog snackbar dikhata hai) — state.error
       // set karne se poori list "Something went wrong" ban jati thi.
+      state = state.copyWith(isSaving: false);
+      return friendlyError(e);
+    }
+  }
+
+  /// Salary advance — expense ban jata hai aur employee ki agli salary se
+  /// minus hota hai. Head office admin ho to HO cash se, manager ho to branch
+  /// counter se (DB function role dekh kar khud tay karta hai).
+  Future<String?> giveSalaryAdvance({
+    required String employeeSalaryId,
+    required double amount,
+    String? note,
+  }) async {
+    state = state.copyWith(isSaving: true, clearError: true);
+    try {
+      await Supabase.instance.client.rpc('give_salary_advance', params: {
+        'p_employee_salary_id': employeeSalaryId,
+        'p_amount': amount,
+        'p_note': note,
+      });
+      await load();
+      state = state.copyWith(isSaving: false);
+      return null;
+    } catch (e) {
       state = state.copyWith(isSaving: false);
       return friendlyError(e);
     }
@@ -222,12 +244,41 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
   }
 }
 
-final expenseProvider = StateNotifierProvider.family<ExpenseNotifier,
-    ExpenseState, ExpenseScope>(
-  (ref, scope) => ExpenseNotifier(ref.read(expenseRepositoryProvider), scope),
-);
+final expenseProvider =
+    StateNotifierProvider.family<ExpenseNotifier, ExpenseState, ExpenseScope>(
+      (ref, scope) =>
+          ExpenseNotifier(ref.read(expenseRepositoryProvider), scope),
+    );
 
 /// Branch user ka apna scope (logged-in branch).
 final currentBranchExpenseScopeProvider = Provider<ExpenseScope>(
   (ref) => ExpenseScope.branch(ref.watch(currentBranchIdProvider)),
 );
+
+/// Salary advance dete waqt chunne wala employee.
+class AdvanceEmployee {
+  final String id; // employee_salary id
+  final String name;
+  final String role;
+  const AdvanceEmployee(this.id, this.name, this.role);
+}
+
+/// Is branch ke employees (advance ke liye).
+final advanceEmployeesProvider = FutureProvider.autoDispose
+    .family<List<AdvanceEmployee>, String>((ref, branchId) async {
+  if (branchId.isEmpty) return const [];
+  final res = await Supabase.instance.client
+      .from('employee_salary')
+      .select('id, users(username, role)')
+      .eq('branch_id', branchId)
+      .isFilter('deleted_at', null);
+  final list = [
+    for (final r in res as List)
+      AdvanceEmployee(
+        (r as Map)['id'] as String,
+        ((r['users'] as Map?)?['username'] as String?) ?? '—',
+        ((r['users'] as Map?)?['role'] as String?) ?? '',
+      ),
+  ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  return list;
+});

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
@@ -71,21 +72,24 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
       _snack('No branch assigned to your account', _red);
       return;
     }
-    _run(() => ref.read(attendanceDatasourceProvider).checkIn(branchId),
-        'Checked in');
+    _run(
+      () => ref.read(attendanceDatasourceProvider).checkIn(branchId),
+      'Checked in',
+    );
   }
 
   void _checkOut() => _run(
-      () => ref.read(attendanceDatasourceProvider).checkOut(), 'Checked out');
+    () => ref.read(attendanceDatasourceProvider).checkOut(),
+    'Checked out',
+  );
 
   void _snack(String text, Color color) {
     if (!mounted) return;
     color == _red ? AppToast.error(text) : AppToast.success(text);
   }
 
-  static String _message(Object e) => e is PostgrestException
-      ? e.message
-      : friendlyError(e);
+  static String _message(Object e) =>
+      e is PostgrestException ? e.message : friendlyError(e);
 
   @override
   Widget build(BuildContext context) {
@@ -96,21 +100,24 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
       padding: const EdgeInsets.all(20),
       child: async.when(
         skipLoadingOnReload: true,
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoading(),
         error: (e, _) => Center(
-            child: ErrorView(error: e, onRetry: () => ref.invalidate(myAttendanceProvider))),
+          child: ErrorView(
+            error: e,
+            onRetry: () => ref.invalidate(myAttendanceProvider),
+          ),
+        ),
         data: (records) {
           final today = pakistanToday();
           // Khula record (check out baqi) — kal raat ka bhi ho sakta hai.
           final open = records.where((r) => r.isOpen).firstOrNull;
-          final todayRec =
-              records.where((r) => r.date == today).firstOrNull;
+          final todayRec = records.where((r) => r.date == today).firstOrNull;
           final month = records
-              .where((r) =>
-                  r.date.year == today.year && r.date.month == today.month)
+              .where(
+                (r) => r.date.year == today.year && r.date.month == today.month,
+              )
               .toList();
-          final monthHours =
-              month.fold(Duration.zero, (s, r) => s + r.worked);
+          final monthHours = month.fold(Duration.zero, (s, r) => s + r.worked);
 
           final cards = [
             ReportSummaryCard(
@@ -132,17 +139,24 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('My Attendance',
-                        style: TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'My Attendance',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                   RefreshIconButton(
-                      onRefresh: () => ref.invalidate(myAttendanceProvider)),
+                    onRefresh: () => ref.invalidate(myAttendanceProvider),
+                  ),
                 ],
               ),
               const SizedBox(height: 2),
-              const Text('Check In when you arrive for duty, Check Out when you leave',
-                  style: TextStyle(fontSize: 13, color: _grey)),
+              const Text(
+                'Check In when you arrive for duty, Check Out when you leave',
+                style: TextStyle(fontSize: 13, color: _grey),
+              ),
               const SizedBox(height: 16),
               _TodayCard(
                 today: today,
@@ -154,27 +168,37 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
               ),
               const SizedBox(height: 16),
               isMobile
-                  ? Column(children: [
-                      for (final c in cards)
-                        Padding(
+                  ? Column(
+                      children: [
+                        for (final c in cards)
+                          Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: c),
-                    ])
-                  : Row(children: [
-                      Expanded(child: cards[0]),
-                      const SizedBox(width: 14),
-                      Expanded(child: cards[1]),
-                    ]),
+                            child: c,
+                          ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(child: cards[0]),
+                        const SizedBox(width: 14),
+                        Expanded(child: cards[1]),
+                      ],
+                    ),
               const SizedBox(height: 20),
-              const Text('History',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const Text(
+                'History',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 10),
               if (records.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 30),
                   child: Center(
-                      child: Text('No attendance yet',
-                          style: TextStyle(color: _grey))),
+                    child: Text(
+                      'No attendance yet',
+                      style: TextStyle(color: _grey),
+                    ),
+                  ),
                 )
               else
                 ReportTableShell(
@@ -186,19 +210,36 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                   ],
                   rows: [
                     for (final r in records)
-                      DataRow(cells: [
-                        DataCell(Text(fmtDay(r.date),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600))),
-                        DataCell(Text(fmtTime(r.checkInAt),
-                            style: const TextStyle(color: _green))),
-                        DataCell(r.checkOutAt == null
-                            ? const Text('Not checked out',
-                                style: TextStyle(color: Color(0xFFE56A00)))
-                            : Text(fmtTime(r.checkOutAt!),
-                                style: const TextStyle(color: _red))),
-                        DataCell(Text(fmtDuration(r.worked))),
-                      ]),
+                      DataRow(
+                        cells: [
+                          DataCell(
+                            Text(
+                              fmtDay(r.date),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          DataCell(
+                            Text(
+                              fmtTime(r.checkInAt),
+                              style: const TextStyle(color: _green),
+                            ),
+                          ),
+                          DataCell(
+                            r.checkOutAt == null
+                                ? const Text(
+                                    'Not checked out',
+                                    style: TextStyle(color: Color(0xFFE56A00)),
+                                  )
+                                : Text(
+                                    fmtTime(r.checkOutAt!),
+                                    style: const TextStyle(color: _red),
+                                  ),
+                          ),
+                          DataCell(Text(fmtDuration(r.worked))),
+                        ],
+                      ),
                   ],
                 ),
             ],
@@ -254,29 +295,38 @@ class _TodayCard extends StatelessWidget {
           color: green.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          AppIcon(AppIcons.checkCircleOutline, color: green, size: 18),
-          SizedBox(width: 6),
-          Text('Completed',
-              style: TextStyle(color: green, fontWeight: FontWeight.w600)),
-        ]),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIcon(AppIcons.checkCircleOutline, color: green, size: 18),
+            SizedBox(width: 6),
+            Text(
+              'Completed',
+              style: TextStyle(color: green, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       );
     } else {
       title = 'Not checked in yet';
       subtitle = 'Tap Check In when your duty starts';
-      action = _bigButton('Check In', green, AppIcons.accessTimeOutlined,
-          onCheckIn);
+      action = _bigButton(
+        'Check In',
+        green,
+        AppIcons.accessTimeOutlined,
+        onCheckIn,
+      );
     }
 
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(fmtDay(today),
-            style: const TextStyle(fontSize: 12, color: grey)),
+        Text(fmtDay(today), style: const TextStyle(fontSize: 12, color: grey)),
         const SizedBox(height: 4),
-        Text(title,
-            style:
-                const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 2),
         Text(subtitle, style: const TextStyle(fontSize: 13, color: grey)),
       ],
@@ -300,25 +350,32 @@ class _TodayCard extends StatelessWidget {
   }
 
   Widget _bigButton(
-          String label, Color color, String icon, VoidCallback onTap) =>
-      FilledButton.icon(
-        onPressed: busy ? null : onTap,
-        icon: busy
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white))
-            : AppIcon(icon, color: Colors.white, size: 20),
-        label: Text(label,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        style: FilledButton.styleFrom(
-          backgroundColor: color,
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      );
+    String label,
+    Color color,
+    String icon,
+    VoidCallback onTap,
+  ) => FilledButton.icon(
+    onPressed: busy ? null : onTap,
+    icon: busy
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          )
+        : AppIcon(icon, color: Colors.white, size: 20),
+    label: Text(
+      label,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    ),
+    style: FilledButton.styleFrom(
+      backgroundColor: color,
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+  );
 }
 
 // ── Formatting (attendance screens) ───────────────────────────────────────

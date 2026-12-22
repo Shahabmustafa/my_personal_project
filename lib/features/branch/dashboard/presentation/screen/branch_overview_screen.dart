@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -135,7 +136,7 @@ class _BranchOverviewScreenState extends ConsumerState<BranchOverviewScreen> {
             else if (data == null || charts == null)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 60),
-                child: Center(child: CircularProgressIndicator()),
+                child: AppLoading(),
               )
             else
               _Content(data: data, charts: charts, range: range),

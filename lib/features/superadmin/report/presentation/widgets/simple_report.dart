@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
@@ -367,7 +368,7 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
         const SizedBox(height: 14),
         Expanded(
           child: _loading && data == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const AppLoading()
               : _error != null
                   ? Center(
                       child: ErrorView(error: _error, onRetry: _load))
@@ -462,7 +463,7 @@ class _DetailPanelState extends State<_DetailPanel> {
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+              return const AppLoading();
             }
             if (snap.hasError) {
               return Column(children: [

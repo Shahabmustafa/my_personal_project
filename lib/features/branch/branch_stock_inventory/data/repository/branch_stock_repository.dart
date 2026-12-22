@@ -21,10 +21,8 @@ class BranchStockRepository {
     BranchStockView view,
   ) => _datasource.fetchQtyPrice(branchId, view);
 
-  Future<void> updateStock(
-    BranchStockModel item, {
-    required int quantity,
-  }) => _datasource.updateStock(item, quantity: quantity);
+  Future<void> updateStock(BranchStockModel item, {required int quantity}) =>
+      _datasource.updateStock(item, quantity: quantity);
 
   Future<List<BranchStockModel>> fetchVariants(
     BranchStockModel s, {

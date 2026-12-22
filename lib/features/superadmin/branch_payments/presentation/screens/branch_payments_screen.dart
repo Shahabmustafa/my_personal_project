@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -263,7 +264,7 @@ class _BranchPaymentsScreenState extends ConsumerState<BranchPaymentsScreen> {
               children: [
                 Positioned.fill(
                   child: paymentsAsync.isLoading && !paymentsAsync.hasValue
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const AppLoading()
                       : paymentsAsync.hasError && !paymentsAsync.hasValue
                       ? _ErrorView(
                           message: '${paymentsAsync.error}',

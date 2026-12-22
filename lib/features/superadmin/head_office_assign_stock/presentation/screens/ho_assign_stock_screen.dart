@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -234,10 +235,10 @@ class _AssignFooter extends ConsumerWidget {
     final submitButtonDesktop = state.isSaving
         ? const SizedBox(
             width: 180,
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+            child: AppLoading())
         : submitFilledButton;
     final submitButtonMobile = state.isSaving
-        ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+        ? const AppLoading()
         : submitFilledButton;
 
     return Container(

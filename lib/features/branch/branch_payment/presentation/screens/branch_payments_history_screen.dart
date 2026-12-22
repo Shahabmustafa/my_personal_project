@@ -45,12 +45,20 @@ class _BranchPaymentsHistoryScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Branch Payments',
-                          style: TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
-                      Text('Payments sent to Head Office',
-                          style:
-                              TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
+                      Text(
+                        'Branch Payments',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Payments sent to Head Office',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF8A8FA3),
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -193,7 +194,7 @@ class _IncomingSaleClaimsScreenState
           const SizedBox(height: 16),
           Expanded(
             child: claimsAsync.isLoading && !claimsAsync.hasValue
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : claimsAsync.hasError && !claimsAsync.hasValue
                     ? ErrorView(
                         error: claimsAsync.error,

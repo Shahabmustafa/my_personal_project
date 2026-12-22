@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -110,7 +111,7 @@ class SizeGroupsDialog extends ConsumerWidget {
               child: groupsAsync.when(
                 loading: () => const Padding(
                     padding: EdgeInsets.all(40),
-                    child: Center(child: CircularProgressIndicator())),
+                    child: AppLoading()),
                 error: (e, _) => Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(friendlyError(e),

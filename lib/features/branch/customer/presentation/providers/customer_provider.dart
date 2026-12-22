@@ -7,12 +7,14 @@ import '../../data/model/customer_model.dart';
 import '../../data/repository/customer_repository.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
-final customerRemoteDatasourceProvider =
-    Provider<CustomerRemoteDatasource>((_) => CustomerRemoteDatasource());
+final customerRemoteDatasourceProvider = Provider<CustomerRemoteDatasource>(
+  (_) => CustomerRemoteDatasource(),
+);
 
 final customerRepositoryProvider = Provider<CustomerRepository>((ref) {
   return CustomerRepository(
-      remoteDatasource: ref.read(customerRemoteDatasourceProvider));
+    remoteDatasource: ref.read(customerRemoteDatasourceProvider),
+  );
 });
 
 /// Server-paginated customers. Scope is resolved from the signed-in user:
@@ -61,11 +63,15 @@ class CustomerNotifier extends PaginatedListNotifier<CustomerModel> {
     }
   }
 
-  Future<String?> addLoyaltyPoints(
-      {required String customerId, required int points}) async {
+  Future<String?> addLoyaltyPoints({
+    required String customerId,
+    required int points,
+  }) async {
     try {
       final updated = await _repo.addLoyaltyPoints(
-          customerId: customerId, points: points);
+        customerId: customerId,
+        points: points,
+      );
       replaceRow((c) => c.id == updated.id, updated);
       return null;
     } catch (e) {
@@ -73,11 +79,15 @@ class CustomerNotifier extends PaginatedListNotifier<CustomerModel> {
     }
   }
 
-  Future<String?> redeemLoyaltyPoints(
-      {required String customerId, required int points}) async {
+  Future<String?> redeemLoyaltyPoints({
+    required String customerId,
+    required int points,
+  }) async {
     try {
       final updated = await _repo.redeemLoyaltyPoints(
-          customerId: customerId, points: points);
+        customerId: customerId,
+        points: points,
+      );
       replaceRow((c) => c.id == updated.id, updated);
       return null;
     } catch (e) {
@@ -85,11 +95,15 @@ class CustomerNotifier extends PaginatedListNotifier<CustomerModel> {
     }
   }
 
-  Future<String?> toggleActive(
-      {required String customerId, required bool isActive}) async {
+  Future<String?> toggleActive({
+    required String customerId,
+    required bool isActive,
+  }) async {
     try {
       final updated = await _repo.toggleActive(
-          customerId: customerId, isActive: isActive);
+        customerId: customerId,
+        isActive: isActive,
+      );
       replaceRow((c) => c.id == updated.id, updated);
       return null;
     } catch (e) {
@@ -98,11 +112,13 @@ class CustomerNotifier extends PaginatedListNotifier<CustomerModel> {
   }
 }
 
-final customerProvider = StateNotifierProvider<CustomerNotifier,
-    PaginatedListState<CustomerModel>>((ref) {
-  final user = ref.watch(authProvider).user;
-  final scope = (user?.canManageBranches ?? false)
-      ? null
-      : (user?.branchIds ?? const <String>[]);
-  return CustomerNotifier(ref.read(customerRepositoryProvider), scope);
-});
+final customerProvider =
+    StateNotifierProvider<CustomerNotifier, PaginatedListState<CustomerModel>>((
+      ref,
+    ) {
+      final user = ref.watch(authProvider).user;
+      final scope = (user?.canManageBranches ?? false)
+          ? null
+          : (user?.branchIds ?? const <String>[]);
+      return CustomerNotifier(ref.read(customerRepositoryProvider), scope);
+    });

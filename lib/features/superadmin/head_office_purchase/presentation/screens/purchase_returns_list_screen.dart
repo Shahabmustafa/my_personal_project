@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,7 +80,7 @@ class _PurchaseReturnsListScreenState
           // ── Content ───────────────────────────────────────────────────
           if (state.isLoading)
             const Expanded(
-                child: Center(child: CircularProgressIndicator()))
+                child: AppLoading())
           else if (state.error != null)
             Expanded(
               child: Center(

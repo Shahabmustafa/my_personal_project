@@ -32,8 +32,17 @@ class ReportPageState {
   double t(String key) => totals[key] ?? 0;
 }
 
-/// (branchId, kind, from, to, search, weekday) — record, is liye value-equality.
-typedef ReportPageQuery = (String, String, DateTime, DateTime, String, int?);
+/// (branchId, kind, from, to, search, weekday, counterId) — record, is liye
+/// value-equality. counterId null = poori branch.
+typedef ReportPageQuery = (
+  String,
+  String,
+  DateTime,
+  DateTime,
+  String,
+  int?,
+  String?,
+);
 
 class ReportPageNotifier extends StateNotifier<ReportPageState> {
   final BranchReportDatasource _ds;
@@ -44,14 +53,15 @@ class ReportPageNotifier extends StateNotifier<ReportPageState> {
   }
 
   Future<ReportPage> _fetch(int page) => _ds.fetchPage(
-        branchId: _q.$1,
-        kind: _q.$2,
-        from: _q.$3,
-        to: _q.$4,
-        search: _q.$5,
-        weekday: _q.$6,
-        page: page,
-      );
+    branchId: _q.$1,
+    kind: _q.$2,
+    from: _q.$3,
+    to: _q.$4,
+    search: _q.$5,
+    weekday: _q.$6,
+    counterId: _q.$7,
+    page: page,
+  );
 
   Future<void> load() async {
     state = const ReportPageState();
@@ -108,5 +118,6 @@ class ReportPageNotifier extends StateNotifier<ReportPageState> {
 
 final reportPageProvider = StateNotifierProvider.autoDispose
     .family<ReportPageNotifier, ReportPageState, ReportPageQuery>(
-  (ref, q) => ReportPageNotifier(ref.read(branchReportDatasourceProvider), q),
-);
+      (ref, q) =>
+          ReportPageNotifier(ref.read(branchReportDatasourceProvider), q),
+    );

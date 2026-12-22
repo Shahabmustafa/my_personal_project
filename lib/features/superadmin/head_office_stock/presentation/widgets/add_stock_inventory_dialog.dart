@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'dart:math';
@@ -441,7 +442,7 @@ class _AddStockInventoryDialogState
               onClose: () => Navigator.pop(context),
             ),
             if (isLoading)
-              const Expanded(child: Center(child: CircularProgressIndicator()))
+              const Expanded(child: AppLoading())
             else
               Expanded(
                 child: SingleChildScrollView(

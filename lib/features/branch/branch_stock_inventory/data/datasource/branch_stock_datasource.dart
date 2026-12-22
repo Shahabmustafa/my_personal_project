@@ -13,8 +13,7 @@ enum BranchStockView {
   const BranchStockView(this.title);
 
   /// Is view ka data kis table/view se aata hai.
-  String get source =>
-      this == b1g1 ? 'v_branch_stock_b1g1' : 'v_branch_stock';
+  String get source => this == b1g1 ? 'v_branch_stock_b1g1' : 'v_branch_stock';
 }
 
 class BranchStockDatasource {
@@ -47,8 +46,11 @@ class BranchStockDatasource {
           .order('created_at', ascending: false)
           .order('id', ascending: true)
           .range(from, from + size - 1);
-      out.addAll((page as List)
-          .map((e) => BranchStockModel.fromJson(e as Map<String, dynamic>)));
+      out.addAll(
+        (page as List).map(
+          (e) => BranchStockModel.fromJson(e as Map<String, dynamic>),
+        ),
+      );
       if (page.length < size) return out;
     }
   }

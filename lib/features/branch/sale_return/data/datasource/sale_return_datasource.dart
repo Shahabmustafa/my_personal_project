@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../branch_counters/data/counter_filter.dart';
 import '../model/sale_return_model.dart';
 
 class SaleReturnDatasource {
@@ -51,37 +52,43 @@ class SaleReturnDatasource {
     final saleReturn = SaleReturnModel.fromJson(returnRes);
 
     final itemsPayload = cartItems
-        .map((item) => {
-              'sale_return_id': saleReturn.id,
-              'branch_id': branchId,
-              'branch_stock_id': item.branchStockId,
-              'product_id': item.productId,
-              'size_id': item.sizeId,
-              'color_id': item.colorId,
-              'brand_id': item.brandId,
-              'category_id': item.categoryId,
-              'type_id': item.typeId,
-              'barcode': item.barcode,
-              'quantity': item.quantity,
-              'sale_price': item.salePrice,
-              'purchase_price': item.purchasePrice,
-              'discount_pct': item.discountPct,
-              'discount': item.discountAmount * item.quantity,
-              'total_price': item.lineTotal,
-            })
+        .map(
+          (item) => {
+            'sale_return_id': saleReturn.id,
+            'branch_id': branchId,
+            'branch_stock_id': item.branchStockId,
+            'product_id': item.productId,
+            'size_id': item.sizeId,
+            'color_id': item.colorId,
+            'brand_id': item.brandId,
+            'category_id': item.categoryId,
+            'type_id': item.typeId,
+            'barcode': item.barcode,
+            'quantity': item.quantity,
+            'sale_price': item.salePrice,
+            'purchase_price': item.purchasePrice,
+            'discount_pct': item.discountPct,
+            'discount': item.discountAmount * item.quantity,
+            'total_price': item.lineTotal,
+          },
+        )
         .toList();
 
     await _client.from('sale_return_items').insert(itemsPayload);
 
-    await _client.from('sale_return_payments').insert(
+    await _client
+        .from('sale_return_payments')
+        .insert(
           payments
-              .map((p) => {
-                    'sale_return_id': saleReturn.id,
-                    'branch_id': branchId,
-                    'bank_entry_id': p.bankEntryId,
-                    'payment_type': p.type,
-                    'amount': p.amount,
-                  })
+              .map(
+                (p) => {
+                  'sale_return_id': saleReturn.id,
+                  'branch_id': branchId,
+                  'bank_entry_id': p.bankEntryId,
+                  'payment_type': p.type,
+                  'amount': p.amount,
+                },
+              )
               .toList(),
         );
 
@@ -94,12 +101,18 @@ class SaleReturnDatasource {
       '*, sale_return_payments(payment_type, amount), customers(name), '
       'branch_counters(name), sale_invoices(invoice_number, branch_counters(name))';
 
-  Future<List<SaleReturnModel>> fetchReturns(String branchId) async {
-    final res = await _client
+  Future<List<SaleReturnModel>> fetchReturns(
+    String branchId, {
+    String? counterId,
+  }) async {
+    var query = _client
         .from('sale_returns')
         .select(_returnSelect)
-        .eq('branch_id', branchId)
-        .order('created_at', ascending: false);
+        .eq('branch_id', branchId);
+    if (counterId != null) {
+      query = query.or(await counterOrFilter(_client, branchId, counterId));
+    }
+    final res = await query.order('created_at', ascending: false);
 
     return (res as List)
         .map((e) => SaleReturnModel.fromJson(e as Map<String, dynamic>))
@@ -109,7 +122,9 @@ class SaleReturnDatasource {
   /// Sirf logged-in salesman ke apne returns — salesman dashboard ki
   /// "My Returns" screen ke liye.
   Future<List<SaleReturnModel>> fetchReturnsBySalesman(
-      String branchId, String salesmanId) async {
+    String branchId,
+    String salesmanId,
+  ) async {
     final res = await _client
         .from('sale_returns')
         .select(_returnSelect)

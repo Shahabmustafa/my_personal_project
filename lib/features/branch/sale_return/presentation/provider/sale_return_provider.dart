@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../shared/current_branch_provider.dart';
 import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
 import '../../../customer/data/model/customer_model.dart';
-import '../../../sale_exchange/data/model/sale_exchange_model.dart' show ReturnCartItem;
-import '../../../sale_invoice/data/model/sale_invoice_model.dart' show SaleInvoiceModel;
+import '../../../sale_exchange/data/model/sale_exchange_model.dart'
+    show ReturnCartItem;
+import '../../../sale_invoice/data/model/sale_invoice_model.dart'
+    show SaleInvoiceModel;
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
     show
         printersForSaleProvider,
@@ -31,8 +35,8 @@ final saleReturnRepositoryProvider = Provider<SaleReturnRepository>(
 /// Return ke invoice dropdown ke liye sab branches ki invoices.
 final returnInvoiceOptionsProvider =
     FutureProvider.autoDispose<List<SaleInvoiceModel>>(
-  (ref) => ref.read(saleInvoiceRepositoryProvider).getAllBranchInvoices(),
-);
+      (ref) => ref.read(saleInvoiceRepositoryProvider).getAllBranchInvoices(),
+    );
 
 // ── Return list ───────────────────────────────────────────────────────────
 
@@ -54,41 +58,42 @@ class SaleReturnListState {
     bool? isLoading,
     String? error,
     bool clearError = false,
-  }) =>
-      SaleReturnListState(
-        returns: returns ?? this.returns,
-        isLoading: isLoading ?? this.isLoading,
-        error: clearError ? null : error ?? this.error,
-      );
+  }) => SaleReturnListState(
+    returns: returns ?? this.returns,
+    isLoading: isLoading ?? this.isLoading,
+    error: clearError ? null : error ?? this.error,
+  );
 }
 
 class SaleReturnListNotifier extends StateNotifier<SaleReturnListState> {
   final SaleReturnRepository _repo;
   final String _branchId;
+  final String? _counterId;
 
-  SaleReturnListNotifier(this._repo, this._branchId)
-      : super(const SaleReturnListState());
+  SaleReturnListNotifier(this._repo, this._branchId, [this._counterId])
+    : super(const SaleReturnListState());
 
   Future<void> loadReturns() async {
     if (_branchId.isEmpty) return;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final list = await _repo.getReturns(_branchId);
+      // Counter par assign manager ko sirf apne counter ke returns.
+      final list = await _repo.getReturns(_branchId, counterId: _counterId);
       state = state.copyWith(returns: list, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-          isLoading: false, error: friendlyError(e));
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }
 }
 
 final saleReturnListProvider =
     StateNotifierProvider<SaleReturnListNotifier, SaleReturnListState>(
-  (ref) => SaleReturnListNotifier(
-    ref.read(saleReturnRepositoryProvider),
-    ref.watch(currentBranchIdProvider),
-  ),
-);
+      (ref) => SaleReturnListNotifier(
+        ref.read(saleReturnRepositoryProvider),
+        ref.watch(currentBranchIdProvider),
+        ref.watch(myCounterIdProvider),
+      ),
+    );
 
 // ── Cart / active return state ───────────────────────────────────────────
 
@@ -135,13 +140,19 @@ class SaleReturnState {
   bool get isInvoiceLinked => originalInvoice != null;
 
   double get subtotal => isInvoiceLinked
-      ? invoiceReturnItems.where((i) => i.quantity > 0).fold(0.0, (s, i) => s + (i.salePrice * i.quantity))
+      ? invoiceReturnItems
+            .where((i) => i.quantity > 0)
+            .fold(0.0, (s, i) => s + (i.salePrice * i.quantity))
       : cartItems.fold(0, (sum, i) => sum + (i.salePrice * i.quantity));
   double get totalDiscount => isInvoiceLinked
-      ? invoiceReturnItems.where((i) => i.quantity > 0).fold(0.0, (s, i) => s + (i.discountAmount * i.quantity))
+      ? invoiceReturnItems
+            .where((i) => i.quantity > 0)
+            .fold(0.0, (s, i) => s + (i.discountAmount * i.quantity))
       : cartItems.fold(0, (sum, i) => sum + (i.discountAmount * i.quantity));
   double get totalAmount => isInvoiceLinked
-      ? invoiceReturnItems.where((i) => i.quantity > 0).fold(0.0, (s, i) => s + i.lineTotal)
+      ? invoiceReturnItems
+            .where((i) => i.quantity > 0)
+            .fold(0.0, (s, i) => s + i.lineTotal)
       : cartItems.fold(0, (sum, i) => sum + i.lineTotal);
   int get totalQuantity => isInvoiceLinked
       ? invoiceReturnItems.fold(0, (s, i) => s + i.quantity)
@@ -173,25 +184,27 @@ class SaleReturnState {
     String? error,
     bool clearError = false,
     SaleReturnModel? lastSavedReturn,
-  }) =>
-      SaleReturnState(
-        returnNumber: returnNumber ?? this.returnNumber,
-        numberLoading: numberLoading ?? this.numberLoading,
-        paymentType: paymentType ?? this.paymentType,
-        cashAmount: cashAmount ?? this.cashAmount,
-        customer: clearCustomer ? null : customer ?? this.customer,
-        salesman: clearSalesman ? null : salesman ?? this.salesman,
-        bankEntry: clearBankEntry ? null : bankEntry ?? this.bankEntry,
-        printer: clearPrinter ? null : printer ?? this.printer,
-        note: note ?? this.note,
-        cartItems: cartItems ?? this.cartItems,
-        originalInvoice: clearOriginalInvoice ? null : originalInvoice ?? this.originalInvoice,
-        originalInvoiceLoading: originalInvoiceLoading ?? this.originalInvoiceLoading,
-        invoiceReturnItems: invoiceReturnItems ?? this.invoiceReturnItems,
-        isSaving: isSaving ?? this.isSaving,
-        error: clearError ? null : error ?? this.error,
-        lastSavedReturn: lastSavedReturn ?? this.lastSavedReturn,
-      );
+  }) => SaleReturnState(
+    returnNumber: returnNumber ?? this.returnNumber,
+    numberLoading: numberLoading ?? this.numberLoading,
+    paymentType: paymentType ?? this.paymentType,
+    cashAmount: cashAmount ?? this.cashAmount,
+    customer: clearCustomer ? null : customer ?? this.customer,
+    salesman: clearSalesman ? null : salesman ?? this.salesman,
+    bankEntry: clearBankEntry ? null : bankEntry ?? this.bankEntry,
+    printer: clearPrinter ? null : printer ?? this.printer,
+    note: note ?? this.note,
+    cartItems: cartItems ?? this.cartItems,
+    originalInvoice: clearOriginalInvoice
+        ? null
+        : originalInvoice ?? this.originalInvoice,
+    originalInvoiceLoading:
+        originalInvoiceLoading ?? this.originalInvoiceLoading,
+    invoiceReturnItems: invoiceReturnItems ?? this.invoiceReturnItems,
+    isSaving: isSaving ?? this.isSaving,
+    error: clearError ? null : error ?? this.error,
+    lastSavedReturn: lastSavedReturn ?? this.lastSavedReturn,
+  );
 }
 
 class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
@@ -205,7 +218,7 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
   double _branchDiscountPct = 0;
 
   SaleReturnNotifier(this._ref, this._repo, this._branchId)
-      : super(const SaleReturnState()) {
+    : super(const SaleReturnState()) {
     _loadReturnNumber();
     _loadDefaultCustomer();
     _loadBranchPrinter();
@@ -252,7 +265,10 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       }
     } catch (_) {
       if (mounted) {
-        state = state.copyWith(returnNumber: 'RET-000001', numberLoading: false);
+        state = state.copyWith(
+          returnNumber: 'RET-000001',
+          numberLoading: false,
+        );
       }
     }
   }
@@ -267,43 +283,45 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     if (!mounted) return;
     state = state.copyWith(originalInvoiceLoading: true, clearError: true);
     try {
-      final detail =
-          await _ref.read(saleInvoiceRepositoryProvider).getInvoiceDetail(summary.id);
+      final detail = await _ref
+          .read(saleInvoiceRepositoryProvider)
+          .getInvoiceDetail(summary.id);
       // Pehle se return/exchange hua stock dobara return na ho sake.
       final returned = await _ref
           .read(saleInvoiceRepositoryProvider)
           .getReturnedQuantities(detail);
 
       final returnItems = detail.items
-          .map((i) => ReturnCartItem(
-                originalItemId: i.id,
-                branchStockId: i.branchStockId,
-                barcode: i.barcode ?? '',
-                productId: i.productId,
-                productName: i.productName ?? '',
-                sizeId: i.sizeId ?? '',
-                sizeName: i.sizeName ?? '',
-                colorId: i.colorId ?? '',
-                colorName: i.colorName ?? '',
-                brandId: i.brandId ?? '',
-                brandName: i.brandName ?? '',
-                categoryId: i.categoryId ?? '',
-                categoryName: i.categoryName ?? '',
-                typeId: i.typeId ?? '',
-                typeName: i.typeName ?? '',
-                maxQuantity: i.isB1g1
-                    ? 0
-                    : (i.quantity - (returned[i.id] ?? 0))
-                    .clamp(0, i.quantity),
-                soldQuantity: i.quantity,
-                quantity: 0,
-                salePrice: i.salePrice,
-                purchasePrice: i.purchasePrice,
-                // Invoice-wise discount (branch %, bulk tier) bhi shamil — customer
-                // ko wahi raqam wapas jo us ne asal mein di thi.
-                discountPct: detail.effectiveDiscountPct(i.discountPct),
-                isB1g1: i.isB1g1,
-              ))
+          .map(
+            (i) => ReturnCartItem(
+              originalItemId: i.id,
+              branchStockId: i.branchStockId,
+              barcode: i.barcode ?? '',
+              productId: i.productId,
+              productName: i.productName ?? '',
+              sizeId: i.sizeId ?? '',
+              sizeName: i.sizeName ?? '',
+              colorId: i.colorId ?? '',
+              colorName: i.colorName ?? '',
+              brandId: i.brandId ?? '',
+              brandName: i.brandName ?? '',
+              categoryId: i.categoryId ?? '',
+              categoryName: i.categoryName ?? '',
+              typeId: i.typeId ?? '',
+              typeName: i.typeName ?? '',
+              maxQuantity: i.isB1g1
+                  ? 0
+                  : (i.quantity - (returned[i.id] ?? 0)).clamp(0, i.quantity),
+              soldQuantity: i.quantity,
+              quantity: 0,
+              salePrice: i.salePrice,
+              purchasePrice: i.purchasePrice,
+              // Invoice-wise discount (branch %, bulk tier) bhi shamil — customer
+              // ko wahi raqam wapas jo us ne asal mein di thi.
+              discountPct: detail.effectiveDiscountPct(i.discountPct),
+              isB1g1: i.isB1g1,
+            ),
+          )
           .toList();
 
       CustomerModel? resolvedCustomer;
@@ -360,11 +378,12 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
   }
 
   void selectPaymentType(String type) => state = state.copyWith(
-        paymentType: type,
-        cashAmount: type == 'cash_card' ? state.cashAmount : 0,
-      );
+    paymentType: type,
+    cashAmount: type == 'cash_card' ? state.cashAmount : 0,
+  );
 
-  void setCashAmount(double amount) => state = state.copyWith(cashAmount: amount);
+  void setCashAmount(double amount) =>
+      state = state.copyWith(cashAmount: amount);
 
   void selectCustomer(CustomerModel? customer) {
     if (customer == null) {
@@ -395,8 +414,9 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
   /// Return ke liye stock limit nahi lagta — jitni bhi qty return karni ho
   /// utni add ho sakti hai (sale ka bilkul vice versa).
   void addCartItem(BranchStockModel stock, {int quantity = 1}) {
-    final existing =
-        state.cartItems.indexWhere((c) => c.branchStockId == stock.id);
+    final existing = state.cartItems.indexWhere(
+      (c) => c.branchStockId == stock.id,
+    );
     final qty = quantity > 0 ? quantity : 1;
     if (existing != -1) {
       final updated = List<SaleCartItem>.from(state.cartItems);
@@ -441,15 +461,20 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       return;
     }
     final updated = state.cartItems
-        .map((i) => i.branchStockId == branchStockId ? i.copyWith(quantity: quantity) : i)
+        .map(
+          (i) => i.branchStockId == branchStockId
+              ? i.copyWith(quantity: quantity)
+              : i,
+        )
         .toList();
     state = state.copyWith(cartItems: updated);
   }
 
   void removeItem(String branchStockId) {
     state = state.copyWith(
-      cartItems:
-          state.cartItems.where((c) => c.branchStockId != branchStockId).toList(),
+      cartItems: state.cartItems
+          .where((c) => c.branchStockId != branchStockId)
+          .toList(),
     );
   }
 
@@ -472,11 +497,21 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
   List<PaymentInput> _buildPayments() {
     switch (state.paymentType) {
       case 'card':
-        return [PaymentInput(type: 'card', amount: state.totalAmount, bankEntryId: state.bankEntry?.id)];
+        return [
+          PaymentInput(
+            type: 'card',
+            amount: state.totalAmount,
+            bankEntryId: state.bankEntry?.id,
+          ),
+        ];
       case 'cash_card':
         return [
           PaymentInput(type: 'cash', amount: state.cashAmount),
-          PaymentInput(type: 'card', amount: state.cardAmount, bankEntryId: state.bankEntry?.id),
+          PaymentInput(
+            type: 'card',
+            amount: state.cardAmount,
+            bankEntryId: state.bankEntry?.id,
+          ),
         ];
       default:
         return [PaymentInput(type: 'cash', amount: state.totalAmount)];
@@ -513,13 +548,10 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     }).toList();
   }
 
-  /// Invoice-linked return usi branch ka hota hai jis ki invoice hai —
-  /// stock (branch_stock_id) aur refund (cash counter) dono wahin jate hain,
-  /// chahe return kisi bhi branch se kiya ja raha ho.
-  String get _returnBranchId {
-    final invBranch = state.originalInvoice?.branchId;
-    return invBranch != null && invBranch.isNotEmpty ? invBranch : _branchId;
-  }
+  /// Return hamesha us branch ka hota hai jahan customer wapis aaya (current
+  /// branch), chahe invoice kisi aur branch ki ho — stock aur refund (cash
+  /// counter) yahin jate hain. Stock row remap DB trigger karta hai.
+  String get _returnBranchId => _branchId;
 
   Future<String?> saveReturn() async {
     if (state.isInvoiceLinked) {
@@ -535,7 +567,8 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       return 'Select a bank account for card refund';
     }
     if (state.paymentType == 'cash_card') {
-      if (state.bankEntry == null) return 'Select a bank account for the card portion';
+      if (state.bankEntry == null)
+        return 'Select a bank account for the card portion';
       if (state.cashAmount <= 0 || state.cashAmount >= state.totalAmount) {
         return 'Enter a cash amount between 0 and the net amount';
       }
@@ -547,26 +580,29 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     final cartItemsPayload = _buildCartItemsPayload();
 
     Future<SaleReturnModel> attemptSave(String number) => _repo.saveSaleReturn(
-          returnNumber: number,
-          branchId: _returnBranchId,
-          originalInvoiceId: state.originalInvoice?.id,
-          printerId: state.printer?.id,
-          cashierId: cashierId,
-          customerId: state.customer!.id,
-          salesmanId: state.salesman?.id,
-          subtotal: state.subtotal,
-          totalDiscount: state.totalDiscount,
-          totalAmount: state.totalAmount,
-          note: state.note.trim().isEmpty ? null : state.note.trim(),
-          cartItems: cartItemsPayload,
-          payments: _buildPayments(),
-        );
+      returnNumber: number,
+      branchId: _returnBranchId,
+      originalInvoiceId: state.originalInvoice?.id,
+      printerId: state.printer?.id,
+      cashierId: cashierId,
+      customerId: state.customer!.id,
+      salesmanId: state.salesman?.id,
+      subtotal: state.subtotal,
+      totalDiscount: state.totalDiscount,
+      totalAmount: state.totalAmount,
+      note: state.note.trim().isEmpty ? null : state.note.trim(),
+      cartItems: cartItemsPayload,
+      payments: _buildPayments(),
+    );
 
     try {
       final saved = await attemptSave(state.returnNumber);
       final counterName = await _repo.getCounterName(saved.id);
       if (mounted) {
-        state = state.copyWith(isSaving: false, lastSavedReturn: _withReceiptDetails(saved, counterName));
+        state = state.copyWith(
+          isSaving: false,
+          lastSavedReturn: _withReceiptDetails(saved, counterName),
+        );
       }
       return null;
     } catch (e) {
@@ -585,7 +621,8 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
           }
           return null;
         } catch (e2) {
-          if (mounted) state = state.copyWith(isSaving: false, error: e2.toString());
+          if (mounted)
+            state = state.copyWith(isSaving: false, error: e2.toString());
           return e2.toString();
         }
       }
@@ -594,44 +631,51 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     }
   }
 
-  SaleReturnModel _withReceiptDetails(SaleReturnModel saved, String? counterName) {
+  SaleReturnModel _withReceiptDetails(
+    SaleReturnModel saved,
+    String? counterName,
+  ) {
     final items = _buildCartItemsPayload()
-        .map((c) => SaleReturnItemModel(
-              id: '',
-              saleReturnId: saved.id,
-              branchStockId: c.branchStockId,
-              productId: c.productId,
-              sizeId: c.sizeId,
-              colorId: c.colorId,
-              brandId: c.brandId,
-              categoryId: c.categoryId,
-              typeId: c.typeId,
-              barcode: c.barcode,
-              quantity: c.quantity,
-              salePrice: c.salePrice,
-              purchasePrice: c.purchasePrice,
-              discountPct: c.discountPct,
-              discount: c.discountAmount * c.quantity,
-              totalPrice: c.lineTotal,
-              productName: c.productName,
-              sizeName: c.sizeName,
-              colorName: c.colorName,
-              brandName: c.brandName,
-              categoryName: c.categoryName,
-              typeName: c.typeName,
-            ))
+        .map(
+          (c) => SaleReturnItemModel(
+            id: '',
+            saleReturnId: saved.id,
+            branchStockId: c.branchStockId,
+            productId: c.productId,
+            sizeId: c.sizeId,
+            colorId: c.colorId,
+            brandId: c.brandId,
+            categoryId: c.categoryId,
+            typeId: c.typeId,
+            barcode: c.barcode,
+            quantity: c.quantity,
+            salePrice: c.salePrice,
+            purchasePrice: c.purchasePrice,
+            discountPct: c.discountPct,
+            discount: c.discountAmount * c.quantity,
+            totalPrice: c.lineTotal,
+            productName: c.productName,
+            sizeName: c.sizeName,
+            colorName: c.colorName,
+            brandName: c.brandName,
+            categoryName: c.categoryName,
+            typeName: c.typeName,
+          ),
+        )
         .toList();
 
     final payments = _buildPayments()
-        .map((p) => SaleReturnPaymentModel(
-              id: '',
-              saleReturnId: saved.id,
-              branchId: _returnBranchId,
-              bankEntryId: p.bankEntryId,
-              paymentType: p.type,
-              amount: p.amount,
-              createdAt: saved.createdAt,
-            ))
+        .map(
+          (p) => SaleReturnPaymentModel(
+            id: '',
+            saleReturnId: saved.id,
+            branchId: _returnBranchId,
+            bankEntryId: p.bankEntryId,
+            paymentType: p.type,
+            amount: p.amount,
+            createdAt: saved.createdAt,
+          ),
+        )
         .toList();
 
     return SaleReturnModel(
@@ -668,16 +712,16 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
 
 final saleReturnProvider =
     StateNotifierProvider<SaleReturnNotifier, SaleReturnState>((ref) {
-  final notifier = SaleReturnNotifier(
-    ref,
-    ref.read(saleReturnRepositoryProvider),
-    ref.watch(currentBranchIdProvider),
-  );
-  // Admin ka branch discount % — load hote hi aur badalne par (realtime).
-  ref.listen(
-    currentBranchMaxInvoiceDiscountPctProvider,
-    (_, next) => notifier.setBranchDiscountPct(next.value ?? 0),
-    fireImmediately: true,
-  );
-  return notifier;
-});
+      final notifier = SaleReturnNotifier(
+        ref,
+        ref.read(saleReturnRepositoryProvider),
+        ref.watch(currentBranchIdProvider),
+      );
+      // Admin ka branch discount % — load hote hi aur badalne par (realtime).
+      ref.listen(
+        currentBranchMaxInvoiceDiscountPctProvider,
+        (_, next) => notifier.setBranchDiscountPct(next.value ?? 0),
+        fireImmediately: true,
+      );
+      return notifier;
+    });

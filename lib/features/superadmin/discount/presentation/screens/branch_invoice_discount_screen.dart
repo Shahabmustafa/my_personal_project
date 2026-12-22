@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -105,7 +106,7 @@ class _BranchInvoiceDiscountScreenState
           ),
           Expanded(
             child: branchState.isLoading && branchState.branches.isEmpty
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : filtered.isEmpty
                     ? const Center(
                         child: Text('No branches found',

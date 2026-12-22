@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/widget/qty_stepper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,8 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(saleExchangeProvider).returnCartItems;
+    final exState = ref.watch(saleExchangeProvider);
+    final items = exState.returnCartItems;
     final isMobile = Responsive(context).isMobile;
     final returnable = items.where((i) => i.maxQuantity > 0).toList();
     final selectedCount = items.where((i) => i.quantity > 0).length;
@@ -27,8 +29,12 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
         padding: const EdgeInsets.all(24),
         alignment: Alignment.center,
         decoration: _box(),
-        child: Text('This invoice has no items',
-            style: TextStyle(color: Colors.grey.shade500)),
+        child: Text(
+          exState.noInvoice
+              ? 'Add the items the customer is returning'
+              : 'This invoice has no items',
+          style: TextStyle(color: Colors.grey.shade500),
+        ),
       );
     }
 
@@ -44,35 +50,55 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
             child: Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: selectedCount > 0
                         ? _red.withValues(alpha: 0.12)
                         : Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text('$selectedCount of ${items.length} selected',
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color:
-                              selectedCount > 0 ? _red : Colors.grey.shade600)),
+                  child: Text(
+                    exState.noInvoice
+                        ? '${items.length} item${items.length == 1 ? '' : 's'} · '
+                              'Rs. ${exState.returnTotal.toStringAsFixed(0)}'
+                        : '$selectedCount of ${items.length} selected',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: selectedCount > 0 ? _red : Colors.grey.shade600,
+                    ),
+                  ),
                 ),
                 const Spacer(),
                 if (returnable.isNotEmpty)
                   TextButton(
                     onPressed: () {
                       final notifier = ref.read(saleExchangeProvider.notifier);
+                      if (exState.noInvoice) {
+                        // Manual lines hat jati hain (qty 0 par remove).
+                        for (final i in [...items]) {
+                          notifier.setReturnQuantity(i.key, 0);
+                        }
+                        return;
+                      }
                       for (final i in returnable) {
                         // Select all par pehle se selected lines ki qty na badlo.
                         if (!allSelected && i.quantity > 0) continue;
                         notifier.toggleReturnItem(i.key, !allSelected);
                       }
                     },
-                    child: Text(allSelected ? 'Clear all' : 'Select all',
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      exState.noInvoice || allSelected
+                          ? 'Clear all'
+                          : 'Select all',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -91,11 +117,19 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
                   const SizedBox(width: 40),
                   Expanded(flex: 4, child: _th('Product')),
                   Expanded(flex: 2, child: _th('Size · Color')),
-                  Expanded(flex: 3, child: _th('Sold')),
-                  Expanded(flex: 2, child: _th('Price')),
+                  Expanded(
+                    flex: 3,
+                    child: _th(exState.noInvoice ? 'Status' : 'Sold'),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: _th(exState.noInvoice ? 'Return Price' : 'Price'),
+                  ),
                   SizedBox(width: 130, child: _th('Return Qty')),
                   SizedBox(
-                      width: 90, child: _th('Amount', align: TextAlign.end)),
+                    width: 90,
+                    child: _th('Amount', align: TextAlign.end),
+                  ),
                 ],
               ),
             ),
@@ -107,21 +141,21 @@ class SaleExchangeReturnItemsPicker extends ConsumerWidget {
 }
 
 BoxDecoration _box() => BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Colors.grey.shade200),
-    );
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(14),
+  border: Border.all(color: Colors.grey.shade200),
+);
 
 Widget _th(String t, {TextAlign align = TextAlign.start}) => Text(
-      t,
-      textAlign: align,
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        color: Colors.grey.shade600,
-        letterSpacing: 0.3,
-      ),
-    );
+  t,
+  textAlign: align,
+  style: TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    color: Colors.grey.shade600,
+    letterSpacing: 0.3,
+  ),
+);
 
 class _ReturnItemRow extends ConsumerWidget {
   final ReturnCartItem item;
@@ -129,38 +163,45 @@ class _ReturnItemRow extends ConsumerWidget {
 
   /// "Sold" column ka chip / text.
   Widget _status() {
+    if (item.isManual) {
+      return _chip('No invoice', Colors.deepOrange.shade400);
+    }
     if (item.isB1g1) {
       return _chip('Buy 1 Get 1 — not returnable', Colors.orange.shade700);
     }
     if (item.isFromExchange) {
       return _chip(
-          'From exchange ${item.sourceLabel ?? ''} · Left ${item.maxQuantity}',
-          Colors.blueGrey.shade600);
+        'From exchange ${item.sourceLabel ?? ''} · Left ${item.maxQuantity}',
+        Colors.blueGrey.shade600,
+      );
     }
     if (item.maxQuantity == 0) {
       return _chip('Already returned', Colors.red.shade400);
     }
     if (item.alreadyReturned > 0) {
-      return _chip('Sold ${item.soldQuantity} · Left ${item.maxQuantity}',
-          Colors.grey.shade700);
+      return _chip(
+        'Sold ${item.soldQuantity} · Left ${item.maxQuantity}',
+        Colors.grey.shade700,
+      );
     }
     return _chip('Sold ${item.soldQuantity}', Colors.grey.shade700);
   }
 
   Widget _chip(String t, Color c) => Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: c.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(t,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w600, color: c)),
-        ),
-      );
+    alignment: Alignment.centerLeft,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        t,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,19 +225,28 @@ class _ReturnItemRow extends ConsumerWidget {
       onChanged: (v) => notifier.setReturnQuantity(item.key, v),
     );
 
+    // Bina invoice line: wapsi ki qeemat manager likhta hai.
+    final priceField = _PriceField(
+      key: ValueKey('price-${item.key}'),
+      value: item.salePrice,
+      onChanged: (v) => notifier.setManualReturnPrice(item.key, v),
+    );
+
     final amount = Text(
       selected ? 'Rs. ${item.lineTotal.toStringAsFixed(0)}' : '—',
       textAlign: TextAlign.end,
       style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-          color: selected ? _red : Colors.grey.shade400),
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
+        color: selected ? _red : Colors.grey.shade400,
+      ),
     );
 
     final nameStyle = TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: disabled ? Colors.grey.shade400 : Colors.black87);
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: disabled ? Colors.grey.shade400 : Colors.black87,
+    );
 
     return InkWell(
       onTap: disabled
@@ -204,13 +254,17 @@ class _ReturnItemRow extends ConsumerWidget {
           : () => notifier.toggleReturnItem(item.key, !selected),
       child: Container(
         padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 10 : 14, vertical: isMobile ? 8 : 6),
+          horizontal: isMobile ? 10 : 14,
+          vertical: isMobile ? 8 : 6,
+        ),
         decoration: BoxDecoration(
           color: selected ? _red.withValues(alpha: 0.05) : null,
           border: Border(
             top: BorderSide(color: Colors.grey.shade100),
             left: BorderSide(
-                color: selected ? _red : Colors.transparent, width: 3),
+              color: selected ? _red : Colors.transparent,
+              width: 3,
+            ),
           ),
         ),
         child: isMobile
@@ -224,22 +278,34 @@ class _ReturnItemRow extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(item.productName,
-                                style: nameStyle,
-                                overflow: TextOverflow.ellipsis),
+                            Text(
+                              item.productName,
+                              style: nameStyle,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             const SizedBox(height: 2),
-                            Text('${item.sizeName} · ${item.colorName}',
-                                style: TextStyle(
-                                    fontSize: 12, color: Colors.grey.shade600)),
+                            Text(
+                              '${item.sizeName} · ${item.colorName}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             _status(),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
-                          style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w600)),
+                      item.isManual
+                          ? SizedBox(width: 90, child: priceField)
+                          : Text(
+                              'Rs. ${item.salePrice.toStringAsFixed(0)}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ],
                   ),
                   if (selected)
@@ -260,29 +326,46 @@ class _ReturnItemRow extends ConsumerWidget {
                   SizedBox(width: 40, child: checkbox),
                   Expanded(
                     flex: 4,
-                    child: Text(item.productName,
-                        style: nameStyle, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      item.productName,
+                      style: nameStyle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   Expanded(
                     flex: 2,
-                    child: Text('${item.sizeName} · ${item.colorName}',
-                        style: TextStyle(
-                            fontSize: 12, color: Colors.grey.shade600),
-                        overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      '${item.sizeName} · ${item.colorName}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   Expanded(flex: 3, child: _status()),
                   Expanded(
                     flex: 2,
-                    child: Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: item.isManual
+                        ? Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: priceField,
+                          )
+                        : Text(
+                            'Rs. ${item.salePrice.toStringAsFixed(0)}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                   SizedBox(
                     width: 130,
                     child: selected
                         ? Padding(
                             padding: const EdgeInsets.only(right: 10),
-                            child: stepper)
+                            child: stepper,
+                          )
                         : const SizedBox(),
                   ),
                   SizedBox(width: 90, child: amount),
@@ -291,4 +374,47 @@ class _ReturnItemRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Compact qeemat field (Rs) — sirf bina-invoice lines ke liye.
+class _PriceField extends StatefulWidget {
+  final double value;
+  final ValueChanged<double> onChanged;
+  const _PriceField({super.key, required this.value, required this.onChanged});
+
+  @override
+  State<_PriceField> createState() => _PriceFieldState();
+}
+
+class _PriceFieldState extends State<_PriceField> {
+  late final TextEditingController _c = TextEditingController(
+    text: widget.value.toStringAsFixed(0),
+  );
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _c,
+    keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+    decoration: InputDecoration(
+      isDense: true,
+      prefixText: 'Rs ',
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+    ),
+    onChanged: (t) => widget.onChanged(double.tryParse(t) ?? 0),
+    // Cap lagne par (article price se zyada) field bhi wahi dikhaye.
+    onEditingComplete: () {
+      _c.text = widget.value.toStringAsFixed(0);
+      FocusScope.of(context).nextFocus();
+    },
+    onTapOutside: (_) => _c.text = widget.value.toStringAsFixed(0),
+  );
 }

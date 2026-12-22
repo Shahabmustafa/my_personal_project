@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -298,7 +299,7 @@ class _BranchTargetScreenState extends ConsumerState<BranchTargetScreen> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
+              child: AppLoading(),
             )
           else if (_dayCtrls.isNotEmpty)
             _buildDays(),

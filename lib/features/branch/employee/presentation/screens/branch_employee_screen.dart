@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 import 'package:safishoe_app/core/widget/error_view.dart' as shared;
+
 const _primary = AppColors.lightPrimary;
 
 /// Widths screen ki nahi, sidebar ke baad bachi jagah ki hain.
@@ -34,7 +36,8 @@ class BranchEmployeeScreen extends ConsumerStatefulWidget {
   const BranchEmployeeScreen({super.key});
 
   @override
-  ConsumerState<BranchEmployeeScreen> createState() => _BranchEmployeeScreenState();
+  ConsumerState<BranchEmployeeScreen> createState() =>
+      _BranchEmployeeScreenState();
 }
 
 class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
@@ -58,7 +61,9 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
   String get _rangeLabel {
     String f(DateTime d) =>
         '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-    return _isThisMonth ? 'This month' : '${f(_range.start)} - ${f(_range.end)}';
+    return _isThisMonth
+        ? 'This month'
+        : '${f(_range.start)} - ${f(_range.end)}';
   }
 
   Future<void> _openFilterDialog() async {
@@ -68,7 +73,12 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
       allLabel: 'This branch',
       branches: const {},
       showBranch: false,
-      current: (branch: null, branch2: null, from: _range.start, to: _range.end),
+      current: (
+        branch: null,
+        branch2: null,
+        from: _range.start,
+        to: _range.end,
+      ),
     );
     if (r == null || !mounted) return;
     final today = _day(DateTime.now());
@@ -87,14 +97,16 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
   }
 
   void _resetRange() => setState(() {
-        _range = _thisMonth();
-        _selected = null;
-      });
+    _range = _thisMonth();
+    _selected = null;
+  });
 
   /// Default (this month) mein employee_salary ke stored totals; doosri
   /// range mein transactions se nikale gaye totals.
   EmployeeSalaryModel _forRange(
-      EmployeeSalaryModel e, Map<String, EmployeeRangeTotals>? totals) {
+    EmployeeSalaryModel e,
+    Map<String, EmployeeRangeTotals>? totals,
+  ) {
     if (_isThisMonth || totals == null) return e;
     final t = totals[e.id] ?? (sales: 0.0, returns: 0.0);
     return EmployeeSalaryModel(
@@ -120,13 +132,20 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
         isScrollControlled: true,
         backgroundColor: Colors.white,
         shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
         builder: (_) => DraggableScrollableSheet(
           expand: false,
           initialChildSize: 0.85,
           maxChildSize: 0.95,
           builder: (_, c) => SingleChildScrollView(
-              controller: c, child: _EmployeeDetailPanel(employee: e, from: _range.start, to: _range.end)),
+            controller: c,
+            child: _EmployeeDetailPanel(
+              employee: e,
+              from: _range.start,
+              to: _range.end,
+            ),
+          ),
         ),
       );
     } else {
@@ -136,49 +155,56 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
 
   /// Chune hue employee ki detail ka card (close button ke saath).
   Widget _panel(EmployeeSalaryModel sel) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
-          border: Border.all(color: const Color(0xFFE7E9F0)),
-          boxShadow: const [
-            BoxShadow(
-                color: Color(0x1A1B1F3B),
-                blurRadius: 20,
-                offset: Offset(-4, 0)),
-          ],
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.zero,
+      border: Border.all(color: const Color(0xFFE7E9F0)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x1A1B1F3B),
+          blurRadius: 20,
+          offset: Offset(-4, 0),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.zero,
-          child: Stack(children: [
-            SingleChildScrollView(
-                child: _EmployeeDetailPanel(
-                    key: ValueKey('${sel.userId}${_range.start}${_range.end}'),
-                    employee: sel,
-                    from: _range.start,
-                    to: _range.end)),
-            Positioned(
-              top: 6,
-              right: 6,
-              child: IconButton(
-                tooltip: 'Close',
-                icon: const Icon(Icons.close, size: 20),
-                onPressed: () => setState(() => _selected = null),
-              ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.zero,
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            child: _EmployeeDetailPanel(
+              key: ValueKey('${sel.userId}${_range.start}${_range.end}'),
+              employee: sel,
+              from: _range.start,
+              to: _range.end,
             ),
-          ]),
-        ),
-      );
+          ),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: IconButton(
+              tooltip: 'Close',
+              icon: const Icon(Icons.close, size: 20),
+              onPressed: () => setState(() => _selected = null),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final salariesAsync = ref.watch(employeeSalariesForBranchProvider);
     final totalsAsync = _isThisMonth
         ? null
-        : ref.watch(employeeRangeTotalsProvider((
-            branchId: ref.watch(currentBranchIdProvider),
-            from: _range.start,
-            to: _range.end,
-          )));
+        : ref.watch(
+            employeeRangeTotalsProvider((
+              branchId: ref.watch(currentBranchIdProvider),
+              from: _range.start,
+              to: _range.end,
+            )),
+          );
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
@@ -192,15 +218,25 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
               children: [
                 Expanded(
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Employees',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                    Text(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Employees',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
                         '${salariesAsync.value?.length ?? 0} employee${(salariesAsync.value?.length ?? 0) == 1 ? '' : 's'} in this branch · $_rangeLabel',
-                        style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3))),
-                  ],
-                )),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF8A8FA3),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -217,7 +253,8 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                 Tooltip(
                   message: 'Refresh',
                   child: InkWell(
-                    onTap: () => ref.invalidate(employeeSalariesForBranchProvider),
+                    onTap: () =>
+                        ref.invalidate(employeeSalariesForBranchProvider),
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
                       padding: const EdgeInsets.all(10),
@@ -226,7 +263,11 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFE7E9F0)),
                       ),
-                      child: const AppIcon(AppIcons.refresh, color: _primary, size: 20),
+                      child: const AppIcon(
+                        AppIcons.refresh,
+                        color: _primary,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ),
@@ -244,7 +285,8 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360),
-                  child: TextField(cursorHeight: 16,
+                  child: TextField(
+                    cursorHeight: 16,
                     onChanged: (v) => setState(() => _searchQuery = v),
                     decoration: _searchDecor('Search by name or role...'),
                   ),
@@ -256,86 +298,107 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
           // ── Content ─────────────────────────────────────────────────
           Expanded(
             child: (totalsAsync?.isLoading ?? false)
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : (totalsAsync?.hasError ?? false)
-                    ? _ErrorView(
-                        message: friendlyError(totalsAsync!.error),
-                        onRetry: () => ref.invalidate(employeeRangeTotalsProvider),
-                      )
-                    : salariesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => _ErrorView(
-                message: friendlyError(e),
-                onRetry: () => ref.invalidate(employeeSalariesForBranchProvider),
-              ),
-              data: (salaries) {
-                // Har employee ki is branch ki sab se recent salary entry
-                // (create hone par history rakhi ja sakti hai — yahan
-                // sirf current/latest snapshot dikhana hai).
-                final latestByUser = <String, EmployeeSalaryModel>{};
-                for (final s in salaries) {
-                  latestByUser.putIfAbsent(s.userId, () => s);
-                }
-
-                final q = _searchQuery.toLowerCase();
-                final totals = totalsAsync?.value;
-                final filtered = latestByUser.values
-                    .map((e) => _forRange(e, totals))
-                    .where((s) {
-                  return s.userName.toLowerCase().contains(q) ||
-                      s.userRole.toLowerCase().contains(q);
-                }).toList();
-
-                if (filtered.isEmpty) return const _EmptyView();
-                return LayoutBuilder(builder: (context, box) {
-                  if (box.maxWidth < _cardsBelow) {
-                    return _MobileList(entries: filtered, onTap: _select);
-                  }
-                  final sel = _selected;
-                  final table = _DesktopTable(
-                      entries: filtered,
-                      selectedUserId: sel?.userId,
-                      onTap: _select);
-                  if (sel == null) return table;
-                  if (box.maxWidth >= _sideBySideFrom) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: table),
-                        Container(
-                          width: _panelWidth,
-                          margin: const EdgeInsets.fromLTRB(0, 0, 24, 24),
-                          child: _panel(sel),
-                        ),
-                      ],
-                    );
-                  }
-                  // Jagah kam: table apni width par rehti hai, panel upar.
-                  return Stack(children: [
-                    Positioned.fill(child: table),
-                    Positioned.fill(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selected = null),
-                        child: Container(
-                          margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                          decoration: BoxDecoration(
-                            color: const Color(0x33101223),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
+                ? _ErrorView(
+                    message: friendlyError(totalsAsync!.error),
+                    onRetry: () => ref.invalidate(employeeRangeTotalsProvider),
+                  )
+                : salariesAsync.when(
+                    loading: () =>
+                        const AppLoading(),
+                    error: (e, _) => _ErrorView(
+                      message: friendlyError(e),
+                      onRetry: () =>
+                          ref.invalidate(employeeSalariesForBranchProvider),
                     ),
-                    Positioned(
-                      top: 0,
-                      bottom: 24,
-                      right: 24,
-                      width: _panelWidth,
-                      child: _panel(sel),
-                    ),
-                  ]);
-                });
-              },
-            ),
+                    data: (salaries) {
+                      // Har employee ki is branch ki sab se recent salary entry
+                      // (create hone par history rakhi ja sakti hai — yahan
+                      // sirf current/latest snapshot dikhana hai).
+                      final latestByUser = <String, EmployeeSalaryModel>{};
+                      for (final s in salaries) {
+                        latestByUser.putIfAbsent(s.userId, () => s);
+                      }
+
+                      final q = _searchQuery.toLowerCase();
+                      final totals = totalsAsync?.value;
+                      final filtered = latestByUser.values
+                          .map((e) => _forRange(e, totals))
+                          .where((s) {
+                            return s.userName.toLowerCase().contains(q) ||
+                                s.userRole.toLowerCase().contains(q);
+                          })
+                          .toList();
+
+                      if (filtered.isEmpty) return const _EmptyView();
+                      return LayoutBuilder(
+                        builder: (context, box) {
+                          if (box.maxWidth < _cardsBelow) {
+                            return _MobileList(
+                              entries: filtered,
+                              onTap: _select,
+                            );
+                          }
+                          final sel = _selected;
+                          final table = _DesktopTable(
+                            entries: filtered,
+                            selectedUserId: sel?.userId,
+                            onTap: _select,
+                          );
+                          if (sel == null) return table;
+                          if (box.maxWidth >= _sideBySideFrom) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: table),
+                                Container(
+                                  width: _panelWidth,
+                                  margin: const EdgeInsets.fromLTRB(
+                                    0,
+                                    0,
+                                    24,
+                                    24,
+                                  ),
+                                  child: _panel(sel),
+                                ),
+                              ],
+                            );
+                          }
+                          // Jagah kam: table apni width par rehti hai, panel upar.
+                          return Stack(
+                            children: [
+                              Positioned.fill(child: table),
+                              Positioned.fill(
+                                child: GestureDetector(
+                                  onTap: () => setState(() => _selected = null),
+                                  child: Container(
+                                    margin: const EdgeInsets.fromLTRB(
+                                      24,
+                                      0,
+                                      24,
+                                      24,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x33101223),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                top: 0,
+                                bottom: 24,
+                                right: 24,
+                                width: _panelWidth,
+                                child: _panel(sel),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -349,8 +412,11 @@ class _DesktopTable extends StatefulWidget {
   final List<EmployeeSalaryModel> entries;
   final String? selectedUserId;
   final void Function(EmployeeSalaryModel) onTap;
-  const _DesktopTable(
-      {required this.entries, required this.onTap, this.selectedUserId});
+  const _DesktopTable({
+    required this.entries,
+    required this.onTap,
+    this.selectedUserId,
+  });
 
   @override
   State<_DesktopTable> createState() => _DesktopTableState();
@@ -405,15 +471,17 @@ class _DesktopTableState extends State<_DesktopTable> {
       children: [
         Container(
           color: AppColors.lightPrimary,
-          child: const Row(children: [
-            _TH('Name', flex: _fName),
-            _TH('Role', flex: _fRole),
-            _TH('Salary', flex: _fSalary, alignEnd: true),
-            _TH('Comm %', flex: _fPct, alignEnd: true),
-            _TH('Commission', flex: _fCommission, alignEnd: true),
-            _TH('Sale', flex: _fSale, alignEnd: true),
-            _TH('Net Salary', flex: _fNet, alignEnd: true),
-          ]),
+          child: const Row(
+            children: [
+              _TH('Name', flex: _fName),
+              _TH('Role', flex: _fRole),
+              _TH('Salary', flex: _fSalary, alignEnd: true),
+              _TH('Comm %', flex: _fPct, alignEnd: true),
+              _TH('Commission', flex: _fCommission, alignEnd: true),
+              _TH('Sale', flex: _fSale, alignEnd: true),
+              _TH('Net Salary', flex: _fNet, alignEnd: true),
+            ],
+          ),
         ),
         Expanded(
           child: ListView.separated(
@@ -426,51 +494,69 @@ class _DesktopTableState extends State<_DesktopTable> {
                 color: e.userId == widget.selectedUserId
                     ? const Color(0xFFEAEFFD)
                     : i.isEven
-                        ? Colors.white
-                        : const Color(0xFFFAFAFC),
+                    ? Colors.white
+                    : const Color(0xFFFAFAFC),
                 child: InkWell(
                   onTap: () => widget.onTap(e),
-                  child: Row(children: [
-                    Expanded(
-                      flex: _fName,
-                      child: _TD(
-                        child: Row(children: [
-                          CircleAvatar(
-                            radius: 15,
-                            backgroundColor: const Color(0xFFE6E9F2),
-                            child: Text(
-                              e.userName.isNotEmpty
-                                  ? e.userName[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(
-                                  color: _primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12),
-                            ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: _fName,
+                        child: _TD(
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 15,
+                                backgroundColor: const Color(0xFFE6E9F2),
+                                child: Text(
+                                  e.userName.isNotEmpty
+                                      ? e.userName[0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    color: _primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  e.userName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(e.userName,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600, fontSize: 13),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
-                          ),
-                        ]),
+                        ),
                       ),
-                    ),
-                    Expanded(
+                      Expanded(
                         flex: _fRole,
                         child: _TD(
-                            child: _RoleBadge(role: _roleLabel(e.userRole)))),
-                    _amount(_fSalary, _rs(e.salary)),
-                    _amount(_fPct, '${_fmtAmt(e.commissionPercent)}%',
-                        color: const Color(0xFF8A8FA3)),
-                    _amount(_fCommission, _rs(e.commissionAmount)),
-                    _amount(_fSale, _rs(e.netSale), weight: FontWeight.w600),
-                    _amount(_fNet, _rs(e.netSalary),
-                        weight: FontWeight.w700, color: _primary),
-                  ]),
+                          child: _RoleBadge(role: _roleLabel(e.userRole)),
+                        ),
+                      ),
+                      _amount(_fSalary, _rs(e.salary)),
+                      _amount(
+                        _fPct,
+                        '${_fmtAmt(e.commissionPercent)}%',
+                        color: const Color(0xFF8A8FA3),
+                      ),
+                      _amount(_fCommission, _rs(e.commissionAmount)),
+                      _amount(_fSale, _rs(e.netSale), weight: FontWeight.w600),
+                      _amount(
+                        _fNet,
+                        _rs(e.netSalary),
+                        weight: FontWeight.w700,
+                        color: _primary,
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -481,21 +567,25 @@ class _DesktopTableState extends State<_DesktopTable> {
   }
 
   /// Raqam hamesha ek line mein — jagah kam ho to font chhota ho jata hai.
-  Widget _amount(int flex, String text,
-          {FontWeight weight = FontWeight.w400, Color? color}) =>
-      Expanded(
-        flex: flex,
-        child: _TD(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: Text(text,
-                maxLines: 1,
-                style: TextStyle(
-                    fontSize: 13, fontWeight: weight, color: color)),
-          ),
+  Widget _amount(
+    int flex,
+    String text, {
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+  }) => Expanded(
+    flex: flex,
+    child: _TD(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(fontSize: 13, fontWeight: weight, color: color),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 // ── Mobile List ───────────────────────────────────────────────────────────
@@ -516,69 +606,101 @@ class _MobileList extends StatelessWidget {
           onTap: () => onTap(e),
           borderRadius: BorderRadius.circular(12),
           child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE7E9F0)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: const Color(0xFFEAEFFD),
-                    child: Text(e.userName.isNotEmpty ? e.userName[0].toUpperCase() : '?',
-                        style: const TextStyle(color: _primary, fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(e.userName,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                        const SizedBox(height: 6),
-                        _RoleBadge(role: _roleLabel(e.userRole)),
-                      ],
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE7E9F0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: const Color(0xFFEAEFFD),
+                      child: Text(
+                        e.userName.isNotEmpty
+                            ? e.userName[0].toUpperCase()
+                            : '?',
+                        style: const TextStyle(
+                          color: _primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                  _statColumn('Salary', _rs(e.salary), const Color(0xFF2D2D3A)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Divider(height: 1, color: Color(0xFFE7E9F0)),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 24,
-                runSpacing: 10,
-                children: [
-                  _statColumn(
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.userName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _RoleBadge(role: _roleLabel(e.userRole)),
+                        ],
+                      ),
+                    ),
+                    _statColumn(
+                      'Salary',
+                      _rs(e.salary),
+                      const Color(0xFF2D2D3A),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: Color(0xFFE7E9F0)),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 24,
+                  runSpacing: 10,
+                  children: [
+                    _statColumn(
                       'Commission (${_fmtAmt(e.commissionPercent)}%)',
                       _rs(e.commissionAmount),
-                      const Color(0xFF2D2D3A)),
-                  _statColumn('Sale', _rs(e.netSale), const Color(0xFF2D2D3A)),
-                  _statColumn('Net Salary', _rs(e.netSalary), _primary),
-                ],
-              ),
-            ],
+                      const Color(0xFF2D2D3A),
+                    ),
+                    _statColumn(
+                      'Sale',
+                      _rs(e.netSale),
+                      const Color(0xFF2D2D3A),
+                    ),
+                    _statColumn('Net Salary', _rs(e.netSalary), _primary),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ));
+        );
       },
     );
   }
 
   Widget _statColumn(String label, String value, Color color) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3))),
-          const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color)),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3)),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        value,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    ],
+  );
 }
 
 // ── Shared widgets ──────────────────────────────────────────────────────────
@@ -591,20 +713,23 @@ class _TH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        flex: flex,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-          child: Text(text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: alignEnd ? TextAlign.right : TextAlign.left,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: 0.3)),
+    flex: flex,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: alignEnd ? TextAlign.right : TextAlign.left,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+          letterSpacing: 0.3,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _TD extends StatelessWidget {
@@ -612,8 +737,10 @@ class _TD extends StatelessWidget {
   const _TD({required this.child});
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14), child: child);
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    child: child,
+  );
 }
 
 class _RoleBadge extends StatelessWidget {
@@ -630,12 +757,21 @@ class _RoleBadge extends StatelessWidget {
       heightFactor: 1,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: const Color(0xFFEAEFFD), borderRadius: BorderRadius.circular(20)),
-        child: Text(role,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            style: const TextStyle(color: _primary, fontSize: 11, fontWeight: FontWeight.w600),
-            overflow: TextOverflow.ellipsis),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAEFFD),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          role,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          style: const TextStyle(
+            color: _primary,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }
@@ -657,14 +793,22 @@ class _EmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        AppIcon(AppIcons.peopleOutline, size: 48, color: Colors.grey[300]),
-        const SizedBox(height: 12),
-        const Text('No employees found for this branch', style: TextStyle(color: Color(0xFF8A8FA3))),
-        const SizedBox(height: 4),
-        Text('Add a salary record for an employee to see them here.',
-            style: TextStyle(color: Colors.grey[400], fontSize: 12)),
-      ]),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AppIcon(AppIcons.peopleOutline, size: 48, color: Colors.grey[300]),
+          const SizedBox(height: 12),
+          const Text(
+            'No employees found for this branch',
+            style: TextStyle(color: Color(0xFF8A8FA3)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Add a salary record for an employee to see them here.',
+            style: TextStyle(color: Colors.grey[400], fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -687,28 +831,38 @@ String _fmtAmt(double v) {
   final text = v.abs().toStringAsFixed(v == v.truncate() ? 0 : 2);
   final parts = text.split('.');
   final whole = parts.first.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+$)'), (_) => ',');
+    RegExp(r'\B(?=(\d{3})+$)'),
+    (_) => ',',
+  );
   return '${v < 0 ? '-' : ''}$whole${parts.length > 1 ? '.${parts[1]}' : ''}';
 }
 
 String _rs(double v) => 'Rs. ${_fmtAmt(v)}';
 
 InputDecoration _searchDecor(String hint) => InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
-      prefixIcon: const TextFieldIcon(AppIcons.search, size: 18, color: Color(0xFF8A8FA3)),
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-      border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-      enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
-      focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: _primary, width: 1.5)),
-    );
-
+  hintText: hint,
+  hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
+  prefixIcon: const TextFieldIcon(
+    AppIcons.search,
+    size: 18,
+    color: Color(0xFF8A8FA3),
+  ),
+  filled: true,
+  fillColor: Colors.white,
+  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: _primary, width: 1.5),
+  ),
+);
 
 // ── Employee detail panel (right slider / bottom sheet) ─────────────────────
 
@@ -716,20 +870,25 @@ class _EmployeeDetailPanel extends ConsumerWidget {
   final EmployeeSalaryModel employee;
   final DateTime from;
   final DateTime to;
-  const _EmployeeDetailPanel(
-      {super.key, required this.employee, required this.from, required this.to});
+  const _EmployeeDetailPanel({
+    super.key,
+    required this.employee,
+    required this.from,
+    required this.to,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final e = employee;
-    final detailAsync =
-        ref.watch(employeeDetailProvider((
-      userId: e.userId,
-      employeeSalaryId: e.id,
-      branchId: e.branchId,
-      from: from,
-      to: to,
-    )));
+    final detailAsync = ref.watch(
+      employeeDetailProvider((
+        userId: e.userId,
+        employeeSalaryId: e.id,
+        branchId: e.branchId,
+        from: from,
+        to: to,
+      )),
+    );
     final d = detailAsync.value;
     String f(DateTime d) =>
         '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -741,31 +900,49 @@ class _EmployeeDetailPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 8),
-          Row(children: [
-            CircleAvatar(
-              radius: 26,
-              backgroundColor: const Color(0xFFEAEFFD),
-              child: Text(e.userName.isNotEmpty ? e.userName[0].toUpperCase() : '?',
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: const Color(0xFFEAEFFD),
+                child: Text(
+                  e.userName.isNotEmpty ? e.userName[0].toUpperCase() : '?',
                   style: const TextStyle(
-                      color: _primary, fontWeight: FontWeight.bold, fontSize: 20)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(e.userName,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                _RoleBadge(role: _roleLabel(e.userRole)),
-              ]),
-            ),
-            const SizedBox(width: 28),
-          ]),
+                    color: _primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      e.userName,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _RoleBadge(role: _roleLabel(e.userRole)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 28),
+            ],
+          ),
           const SizedBox(height: 20),
           _section('Contact'),
           _row('Email', d == null ? '…' : (d.email.isEmpty ? '—' : d.email)),
           _row('Phone', d == null ? '…' : (d.phone.isEmpty ? '—' : d.phone)),
           _row('Branch', e.branchName.isEmpty ? '—' : e.branchName),
-          _row('Status', d == null ? '…' : (d.isActive ? 'Active' : 'Inactive')),
+          _row(
+            'Status',
+            d == null ? '…' : (d.isActive ? 'Active' : 'Inactive'),
+          ),
           const SizedBox(height: 16),
           _section('Salary'),
           _row('Base Salary', 'Rs. ${_fmtAmt(e.salary)}'),
@@ -774,16 +951,24 @@ class _EmployeeDetailPanel extends ConsumerWidget {
           _row('Sale Return', 'Rs. ${_fmtAmt(e.totalSalesReturn)}'),
           _row('Net Sale', 'Rs. ${_fmtAmt(e.netSale)}'),
           _row('Commission Amount', 'Rs. ${_fmtAmt(e.commissionAmount)}'),
-          _row('Net Salary', 'Rs. ${_fmtAmt(e.netSalary)}', bold: true, color: _primary),
+          _row(
+            'Net Salary',
+            'Rs. ${_fmtAmt(e.netSalary)}',
+            bold: true,
+            color: _primary,
+          ),
           const SizedBox(height: 16),
           _section('Activity ($month)'),
           if (detailAsync.isLoading)
             const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: AppLoading(),
+            )
           else if (detailAsync.hasError)
-            Text(friendlyError(detailAsync.error),
-                style: const TextStyle(color: Colors.redAccent, fontSize: 12))
+            Text(
+              friendlyError(detailAsync.error),
+              style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            )
           else if (d != null) ...[
             _row('Pairs Sold', '${d.pairs}', bold: true),
             _row('Invoices', '${d.invoices}'),
@@ -796,30 +981,43 @@ class _EmployeeDetailPanel extends ConsumerWidget {
   }
 
   Widget _section(String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(t.toUpperCase(),
-            style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-                color: Color(0xFF8A8FA3))),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      t.toUpperCase(),
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.6,
+        color: Color(0xFF8A8FA3),
+      ),
+    ),
+  );
 
-  Widget _row(String label, String value, {bool bold = false, Color? color}) => Padding(
+  Widget _row(String label, String value, {bool bold = false, Color? color}) =>
+      Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-              child: Text(label,
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)))),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(value,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                value,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                    color: color ?? const Color(0xFF2D2D3A))),
-          ),
-        ]),
+                  fontSize: 13,
+                  fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                  color: color ?? const Color(0xFF2D2D3A),
+                ),
+              ),
+            ),
+          ],
+        ),
       );
 }

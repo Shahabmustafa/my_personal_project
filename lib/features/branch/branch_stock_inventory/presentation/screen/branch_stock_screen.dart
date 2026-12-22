@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -270,7 +271,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
     if (state.showInitialLoader) {
       status = const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator()),
+        child: AppLoading(),
       );
     } else if (state.showFirstError) {
       status = Padding(
@@ -445,14 +446,17 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
         ),
         if (widget.allBranches) ...[
           const SizedBox(height: 10),
-          Row(children: [
-            _SummaryCard(
-              label: 'Total Purchase Price',
-              value: 'Rs. ${groupThousands(stats.totalPurchasePrice.round())}',
-              icon: AppIcons.sellOutlined,
-              color: Colors.teal.shade700,
-            ),
-          ]),
+          Row(
+            children: [
+              _SummaryCard(
+                label: 'Total Purchase Price',
+                value:
+                    'Rs. ${groupThousands(stats.totalPurchasePrice.round())}',
+                icon: AppIcons.sellOutlined,
+                color: Colors.teal.shade700,
+              ),
+            ],
+          ),
         ],
         const SizedBox(height: 10),
         Row(
@@ -476,12 +480,13 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
             ),
             const SizedBox(width: 12),
             if (widget.allBranches) ...[
-            _SummaryCard(
-              label: 'Total Purchase Price',
-              value: 'Rs. ${groupThousands(stats.totalPurchasePrice.round())}',
-              icon: AppIcons.sellOutlined,
-              color: Colors.teal.shade700,
-            ),
+              _SummaryCard(
+                label: 'Total Purchase Price',
+                value:
+                    'Rs. ${groupThousands(stats.totalPurchasePrice.round())}',
+                icon: AppIcons.sellOutlined,
+                color: Colors.teal.shade700,
+              ),
               const SizedBox(width: 12),
             ],
             _SummaryCard(
@@ -494,144 +499,113 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
         ),
       const SizedBox(height: 16),
 
-      // ── Search Bar ────────────────────────────────────────────────
+      // ── Filters ───────────────────────────────────────────────────
       ...[
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isMobile ? double.infinity : 230,
-              ),
-              child: TextField(cursorHeight: 16, 
-                controller: _searchCtrl,
-                onChanged: notifier.setSearch,
-                decoration: InputDecoration(
-                  hintText: 'Search by article, barcode, size, color...',
-                  hintStyle: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF8A8FA3),
-                  ),
-                  prefixIcon: const TextFieldIcon(
-                    AppIcons.search,
-                    color: Color(0xFF8A8FA3),
-                    size: 18,
-                  ),
-                  suffixIcon: _searchCtrl.text.isNotEmpty
-                      ? IconButton(
-                          icon: const AppIcon(
-                            AppIcons.clear,
-                            size: 18,
-                            color: Color(0xFF8A8FA3),
-                          ),
-                          onPressed: () {
-                            _searchCtrl.clear();
-                            notifier.setSearch('');
-                          },
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: _primary, width: 1.5),
-                  ),
+        if (isMobile)
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isMobile ? double.infinity : 230,
                 ),
-              ),
-            ),
-            if (widget.allBranches)
-              BranchFilterDropdown(
-                label: 'Branch',
-                allLabel: 'All Branches',
-                options: branchNames,
-                value: state.filters['branch_id'] as String?,
-                onChanged: (v) {
-                  setState(() => _selected = null);
-                  notifier.setFilters({'branch_id': v});
-                },
-              ),
-            StockLevelFilter(
-              level: state.filters['stock_level'] as String?,
-              lowCount: stats.lowCount,
-              outCount: stats.outCount,
-              onChanged: (v) => notifier.setFilters({'stock_level': v}),
-            ),
-            StockFilterDropdown(
-              label: 'Category',
-              options: options.categories,
-              value: state.filters['category_id'] as String?,
-              onChanged: (v) => notifier.setFilters({'category_id': v}),
-            ),
-            StockFilterDropdown(
-              label: 'Type',
-              options: options.types,
-              value: state.filters['type_id'] as String?,
-              onChanged: (v) => notifier.setFilters({'type_id': v}),
-            ),
-            OutlinedButton.icon(
-              onPressed: _printing ? null : () => _print(options),
-              icon: _printing
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const AppIcon(
-                      AppIcons.printOutlined,
-                      size: 18,
-                      color: _primary,
+                child: TextField(
+                  cursorHeight: 16,
+                  controller: _searchCtrl,
+                  onChanged: notifier.setSearch,
+                  decoration: InputDecoration(
+                    hintText: 'Search by article, barcode, size, color...',
+                    hintStyle: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF8A8FA3),
                     ),
-              label: const Text('Print'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _primary,
-                side: const BorderSide(color: Color(0xFFE7E9F0)),
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 16,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                    prefixIcon: const TextFieldIcon(
+                      AppIcons.search,
+                      color: Color(0xFF8A8FA3),
+                      size: 18,
+                    ),
+                    suffixIcon: _searchCtrl.text.isNotEmpty
+                        ? IconButton(
+                            icon: const AppIcon(
+                              AppIcons.clear,
+                              size: 18,
+                              color: Color(0xFF8A8FA3),
+                            ),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              notifier.setSearch('');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: _primary, width: 1.5),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            if (hasFilters)
-              OutlinedButton.icon(
-                onPressed: () {
-                  _searchCtrl.clear();
-                  notifier.setSearch('');
-                  notifier.setFilters({
-                    'branch_id': null,
-                    'category_id': null,
-                    'type_id': null,
-                    'brand_id': null,
-                    'size_id': null,
-                    'stock_level': null,
-                  });
-                },
-                icon: const AppIcon(
-                  AppIcons.clear,
-                  size: 18,
-                  color: Colors.red,
+              if (widget.allBranches)
+                BranchFilterDropdown(
+                  label: 'Branch',
+                  allLabel: 'All Branches',
+                  options: branchNames,
+                  value: state.filters['branch_id'] as String?,
+                  onChanged: (v) {
+                    setState(() => _selected = null);
+                    notifier.setFilters({'branch_id': v});
+                  },
                 ),
-                label: const Text('Clear'),
+              StockLevelFilter(
+                level: state.filters['stock_level'] as String?,
+                lowCount: stats.lowCount,
+                outCount: stats.outCount,
+                onChanged: (v) => notifier.setFilters({'stock_level': v}),
+              ),
+              StockFilterDropdown(
+                label: 'Category',
+                options: options.categories,
+                value: state.filters['category_id'] as String?,
+                onChanged: (v) => notifier.setFilters({'category_id': v}),
+              ),
+              StockFilterDropdown(
+                label: 'Type',
+                options: options.types,
+                value: state.filters['type_id'] as String?,
+                onChanged: (v) => notifier.setFilters({'type_id': v}),
+              ),
+              OutlinedButton.icon(
+                onPressed: _printing ? null : () => _print(options),
+                icon: _printing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const AppIcon(
+                        AppIcons.printOutlined,
+                        size: 18,
+                        color: _primary,
+                      ),
+                label: const Text('Print'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red.shade600,
-                  side: BorderSide(color: Colors.red.shade200),
+                  foregroundColor: _primary,
+                  side: const BorderSide(color: Color(0xFFE7E9F0)),
                   backgroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -642,8 +616,206 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                   ),
                 ),
               ),
-          ],
-        ),
+              if (hasFilters)
+                OutlinedButton.icon(
+                  onPressed: () {
+                    _searchCtrl.clear();
+                    notifier.setSearch('');
+                    notifier.setFilters({
+                      'branch_id': null,
+                      'category_id': null,
+                      'type_id': null,
+                      'brand_id': null,
+                      'size_id': null,
+                      'stock_level': null,
+                    });
+                  },
+                  icon: const AppIcon(
+                    AppIcons.clear,
+                    size: 18,
+                    color: Colors.red,
+                  ),
+                  label: const Text('Clear'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red.shade600,
+                    side: BorderSide(color: Colors.red.shade200),
+                    backgroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+            ],
+          )
+        else ...[
+          // Row 1: search + dropdown filters (ek line mein).
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: SizedBox(
+                  child: TextField(
+                    cursorHeight: 16,
+                    controller: _searchCtrl,
+                    onChanged: notifier.setSearch,
+                    decoration: InputDecoration(
+                      hintText: 'Search by article, barcode, size, color...',
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF8A8FA3),
+                      ),
+                      prefixIcon: const TextFieldIcon(
+                        AppIcons.search,
+                        color: Color(0xFF8A8FA3),
+                        size: 18,
+                      ),
+                      suffixIcon: _searchCtrl.text.isNotEmpty
+                          ? IconButton(
+                              icon: const AppIcon(
+                                AppIcons.clear,
+                                size: 18,
+                                color: Color(0xFF8A8FA3),
+                              ),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                notifier.setSearch('');
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: _primary,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (widget.allBranches) ...[
+                const SizedBox(width: 12),
+                BranchFilterDropdown(
+                  width: 220,
+                  label: 'Branch',
+                  allLabel: 'All Branches',
+                  options: branchNames,
+                  value: state.filters['branch_id'] as String?,
+                  onChanged: (v) {
+                    setState(() => _selected = null);
+                    notifier.setFilters({'branch_id': v});
+                  },
+                ),
+              ],
+              const SizedBox(width: 12),
+              StockFilterDropdown(
+                label: 'Category',
+                options: options.categories,
+                value: state.filters['category_id'] as String?,
+                onChanged: (v) => notifier.setFilters({'category_id': v}),
+              ),
+              const SizedBox(width: 12),
+              StockFilterDropdown(
+                label: 'Type',
+                options: options.types,
+                value: state.filters['type_id'] as String?,
+                onChanged: (v) => notifier.setFilters({'type_id': v}),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          // Row 2: stock level chips (left), Clear + Print (right).
+          Row(
+            children: [
+              StockLevelFilter(
+                level: state.filters['stock_level'] as String?,
+                lowCount: stats.lowCount,
+                outCount: stats.outCount,
+                onChanged: (v) => notifier.setFilters({'stock_level': v}),
+              ),
+              const Spacer(),
+              if (hasFilters)
+                OutlinedButton.icon(
+                  onPressed: () {
+                    _searchCtrl.clear();
+                    notifier.setSearch('');
+                    notifier.setFilters({
+                      'branch_id': null,
+                      'category_id': null,
+                      'type_id': null,
+                      'brand_id': null,
+                      'size_id': null,
+                      'stock_level': null,
+                    });
+                  },
+                  icon: const AppIcon(
+                    AppIcons.clear,
+                    size: 18,
+                    color: Colors.red,
+                  ),
+                  label: const Text('Clear'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red.shade600,
+                    side: BorderSide(color: Colors.red.shade200),
+                    backgroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              const SizedBox(width: 10),
+              OutlinedButton.icon(
+                onPressed: _printing ? null : () => _print(options),
+                icon: _printing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const AppIcon(
+                        AppIcons.printOutlined,
+                        size: 18,
+                        color: _primary,
+                      ),
+                label: const Text('Print'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _primary,
+                  side: const BorderSide(color: Color(0xFFE7E9F0)),
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
 
         const SizedBox(height: 14),
       ],
@@ -696,23 +868,47 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                                           flex: 3,
                                           child: _TH('Branch'),
                                         ),
-                                      const Expanded(flex: 3, child: _TH('Barcode')),
-                                      const Expanded(flex: 3, child: _TH('Article')),
-                                      const Expanded(flex: 2, child: _TH('Size')),
-                                      const Expanded(flex: 2, child: _TH('Color')),
-                                      const Expanded(flex: 2, child: _TH('Category')),
-                                      const Expanded(flex: 2, child: _TH('Type')),
-                                      const Expanded(flex: 2, child: _TH('Stock')),
+                                      const Expanded(
+                                        flex: 3,
+                                        child: _TH('Barcode'),
+                                      ),
+                                      const Expanded(
+                                        flex: 3,
+                                        child: _TH('Article'),
+                                      ),
+                                      const Expanded(
+                                        flex: 2,
+                                        child: _TH('Size'),
+                                      ),
+                                      const Expanded(
+                                        flex: 2,
+                                        child: _TH('Color'),
+                                      ),
+                                      const Expanded(
+                                        flex: 2,
+                                        child: _TH('Category'),
+                                      ),
+                                      const Expanded(
+                                        flex: 2,
+                                        child: _TH('Type'),
+                                      ),
+                                      const Expanded(
+                                        flex: 2,
+                                        child: _TH('Stock'),
+                                      ),
                                       if (widget.allBranches)
                                         const Expanded(
-                                          flex: 2,
+                                          flex: 3,
                                           child: _TH('Purchase Price'),
                                         ),
                                       const Expanded(
                                         flex: 2,
                                         child: _TH('Sale Price'),
                                       ),
-                                      const Expanded(flex: 2, child: _TH('Discount')),
+                                      const Expanded(
+                                        flex: 2,
+                                        child: _TH('Discount'),
+                                      ),
                                       if (widget.allBranches)
                                         const SizedBox(
                                           width: 44,
@@ -788,8 +984,11 @@ class _StockRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        color: index.isEven ? const Color(0xFFFAFBFF) : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
             // #
@@ -807,14 +1006,27 @@ class _StockRow extends StatelessWidget {
             if (branchName != null)
               Expanded(
                 flex: 3,
-                child: Text(
-                  branchName!,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1A1A2E),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF0FA),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      branchName!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF30365E),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             // Barcode
@@ -889,20 +1101,16 @@ class _StockRow extends StatelessWidget {
             // Stock
             Expanded(
               flex: 2,
-              child: Text(
-                '${item.qty}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF1A1A2E),
-                ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _StockPill(qty: item.qty),
               ),
             ),
 
             // Purchase Price (head office only)
             if (branchName != null)
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: Text(
                   'PKR ${item.purchaseText}',
                   style: const TextStyle(
@@ -1218,6 +1426,34 @@ class _SummaryCard extends StatelessWidget {
 }
 
 // ── Table Header Cell ─────────────────────────────────────────────────────────
+
+/// Stock qty ka rang-dar badge: 0 laal, kam (<5) narangi, baqi sabz.
+class _StockPill extends StatelessWidget {
+  final int qty;
+  const _StockPill({required this.qty});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color c = qty <= 0
+        ? Colors.red.shade600
+        : qty < 5
+        ? Colors.orange.shade800
+        : Colors.green.shade700;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 34),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '$qty',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c),
+      ),
+    );
+  }
+}
 
 class _TH extends StatelessWidget {
   final String text;

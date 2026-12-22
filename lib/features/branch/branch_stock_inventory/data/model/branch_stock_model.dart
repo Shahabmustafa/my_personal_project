@@ -93,28 +93,31 @@ class BranchStockModel {
 
   factory BranchStockModel.fromJson(Map<String, dynamic> json) {
     return BranchStockModel(
-      id:          json['id'] as String,
-      branchId:    json['branch_id'] as String,
-      stockId:     json['stock_id'] as String,
-      barcode:     json['barcode'] as String? ?? '',
-      productId:   json['product_id'] as String,
-      sizeId:      json['size_id'] as String,
-      colorId:     json['color_id'] as String,
-      brandId:     json['brand_id'] as String,
-      categoryId:  json['category_id'] as String,
-      typeId:      json['type_id'] as String,
-      quantity:    (json['quantity'] as num? ?? 0).toInt(),
-      salePrice:   _toDouble(json['sale_price']),
+      id: json['id'] as String,
+      branchId: json['branch_id'] as String,
+      stockId: json['stock_id'] as String,
+      barcode: json['barcode'] as String? ?? '',
+      productId: json['product_id'] as String,
+      sizeId: json['size_id'] as String,
+      colorId: json['color_id'] as String,
+      brandId: json['brand_id'] as String,
+      categoryId: json['category_id'] as String,
+      typeId: json['type_id'] as String,
+      quantity: (json['quantity'] as num? ?? 0).toInt(),
+      salePrice: _toDouble(json['sale_price']),
       purchasePrice: _toDouble(json['purchase_price']),
-      discount:    _toDouble(json['discount']),
-      createdAt:   DateTime.parse(json['created_at'] as String),
-      updatedAt:   DateTime.parse(json['updated_at'] as String),
-      productName:  (json['products']   as Map<String, dynamic>?)?['article_name'] as String?,
-      sizeName:     (json['sizes']      as Map<String, dynamic>?)?['number']        as String?,
-      colorName:    (json['colors']     as Map<String, dynamic>?)?['name']          as String?,
-      brandName:    (json['brands']     as Map<String, dynamic>?)?['name']          as String?,
-      categoryName: (json['categories'] as Map<String, dynamic>?)?['name']          as String?,
-      typeName:     (json['types']      as Map<String, dynamic>?)?['name']          as String?,
+      discount: _toDouble(json['discount']),
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      productName:
+          (json['products'] as Map<String, dynamic>?)?['article_name']
+              as String?,
+      sizeName: (json['sizes'] as Map<String, dynamic>?)?['number'] as String?,
+      colorName: (json['colors'] as Map<String, dynamic>?)?['name'] as String?,
+      brandName: (json['brands'] as Map<String, dynamic>?)?['name'] as String?,
+      categoryName:
+          (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
+      typeName: (json['types'] as Map<String, dynamic>?)?['name'] as String?,
     );
   }
 }

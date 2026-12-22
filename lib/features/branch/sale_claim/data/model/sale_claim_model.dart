@@ -110,7 +110,9 @@ class SaleClaimModel {
       saleDate: _date(json['sale_date']),
       claimDate: _date(json['claim_date']),
       status: json['status']?.toString() ?? 'pending',
-      reviewedAt: json['reviewed_at'] == null ? null : _date(json['reviewed_at']),
+      reviewedAt: json['reviewed_at'] == null
+          ? null
+          : _date(json['reviewed_at']),
       reviewRemarks: json['review_remarks']?.toString(),
     );
   }

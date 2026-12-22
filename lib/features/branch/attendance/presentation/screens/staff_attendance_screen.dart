@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'dart:async';
@@ -251,7 +252,7 @@ class _StaffAttendanceScreenState extends ConsumerState<StaffAttendanceScreen> {
                 : async.when(
                     skipLoadingOnReload: true,
                     loading: () =>
-                        const Center(child: CircularProgressIndicator()),
+                        const AppLoading(),
                     error: (e, _) => Center(
                       child: ErrorView(
                         error: e,
@@ -300,7 +301,7 @@ class _StaffAttendanceScreenState extends ConsumerState<StaffAttendanceScreen> {
   /// Admin: har branch ka naam + usi branch ke employees ki table.
   Widget _allBranchesList(List branches, bool isToday) {
     if (branches.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading();
     }
     return ListView(
       children: [
@@ -318,7 +319,7 @@ class _StaffAttendanceScreenState extends ConsumerState<StaffAttendanceScreen> {
                 skipLoadingOnReload: true,
                 loading: () => const Padding(
                   padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: AppLoading(),
                 ),
                 error: (e, _) => ErrorView(
                   error: e,

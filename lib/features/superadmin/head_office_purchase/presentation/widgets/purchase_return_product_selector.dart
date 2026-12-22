@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -104,7 +105,7 @@ class _PurchaseReturnProductSelectorState
     return stockAsync.when(
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.
       skipLoadingOnReload: true,
-      loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      loading: () => const AppLoading(),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(returnWarehouseStockProvider)),
       data: (allStock) {
         // Taza list se selected article — purchase/return/assign ke baad qty purani na rahe.

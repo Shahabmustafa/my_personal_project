@@ -6,6 +6,7 @@ import '../../data/model/customer_model.dart';
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
+
 class CustomerFormDialog extends StatefulWidget {
   final CustomerModel? customer;
   final String branchId;
@@ -39,9 +40,10 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
     _addressCtrl = TextEditingController(text: c?.address ?? '');
     _phoneCtrl = TextEditingController(text: c?.phoneNumber ?? '');
     _balanceCtrl = TextEditingController(
-        text: (c?.openingBalance != null && c!.openingBalance != 0)
-            ? c.openingBalance.toString()
-            : '');
+      text: (c?.openingBalance != null && c!.openingBalance != 0)
+          ? c.openingBalance.toString()
+          : '',
+    );
   }
 
   @override
@@ -60,10 +62,16 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const AppIcon(AppIcons.personOutline, color: AppColors.lightPrimary, size: 20),
+          const AppIcon(
+            AppIcons.personOutline,
+            color: AppColors.lightPrimary,
+            size: 20,
+          ),
           const SizedBox(width: 8),
-          Text(isEdit ? 'Edit Customer' : 'Add Customer',
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
+          Text(
+            isEdit ? 'Edit Customer' : 'Add Customer',
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+          ),
         ],
       ),
       content: SizedBox(
@@ -80,8 +88,9 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
                   label: 'Name *',
                   hint: 'Customer full name',
                   icon: AppIcons.personOutline,
-                  validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Name is required'
+                      : null,
                 ),
                 const SizedBox(height: 14),
                 _Field(
@@ -122,13 +131,16 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
                   label: 'Opening Balance',
                   hint: '0.00',
                   icon: AppIcons.accountBalanceWalletOutlined,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
                   ],
                   validator: (v) {
                     if (v != null && v.isNotEmpty) {
-                      if (double.tryParse(v) == null) return 'Enter a valid amount';
+                      if (double.tryParse(v) == null)
+                        return 'Enter a valid amount';
                     }
                     return null;
                   },
@@ -147,22 +159,26 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           ),
           onPressed: () {
             if (_formKey.currentState?.validate() ?? false) {
-              widget.onSave(CustomerModel(
-                id: widget.customer?.id ?? '',
-                branchId: widget.branchId,
-                name: _nameCtrl.text.trim(),
-                email: _emailCtrl.text.trim(),
-                address: _addressCtrl.text.trim(),
-                phoneNumber: _phoneCtrl.text.trim(),
-                openingBalance:
-                double.tryParse(_balanceCtrl.text.trim()) ?? 0,
-                loyaltyPoints: widget.customer?.loyaltyPoints ?? 0,
-              ));
+              widget.onSave(
+                CustomerModel(
+                  id: widget.customer?.id ?? '',
+                  branchId: widget.branchId,
+                  name: _nameCtrl.text.trim(),
+                  email: _emailCtrl.text.trim(),
+                  address: _addressCtrl.text.trim(),
+                  phoneNumber: _phoneCtrl.text.trim(),
+                  openingBalance:
+                      double.tryParse(_balanceCtrl.text.trim()) ?? 0,
+                  loyaltyPoints: widget.customer?.loyaltyPoints ?? 0,
+                ),
+              );
               Navigator.pop(context);
             }
           },
@@ -196,7 +212,8 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(cursorHeight: 16, 
+    return TextFormField(
+      cursorHeight: 16,
       controller: controller,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
@@ -206,23 +223,35 @@ class _Field extends StatelessWidget {
         labelText: label,
         hintText: hint,
         labelStyle: const TextStyle(fontSize: 13),
-        prefixIcon: TextFieldIcon(icon, size: 18, color: const Color(0xFF8A8FA3)),
+        prefixIcon: TextFieldIcon(
+          icon,
+          size: 18,
+          color: const Color(0xFF8A8FA3),
+        ),
         isDense: true,
-        contentPadding:
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide:
-            const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(
+            color: AppColors.lightPrimary,
+            width: 1.5,
+          ),
+        ),
         errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.redAccent)),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
       ),
     );
   }

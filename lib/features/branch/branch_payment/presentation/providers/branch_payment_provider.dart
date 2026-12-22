@@ -10,12 +10,10 @@ final branchPaymentRepositoryProvider = Provider<BranchPaymentRepository>(
 
 /// Payments one branch has made to Head Office (shown under its cash counter).
 final branchOwnPaymentsProvider =
-    FutureProvider.family<List<BranchPaymentModel>, String>(
-      (ref, branchId) {
-        // Realtime — Head Office accept/reject kare to reload.
-        ref.watch(tableChangesProvider('branch_payments'));
-        return ref
-            .watch(branchPaymentRepositoryProvider)
-            .getBranchPayments(branchId);
-      },
-    );
+    FutureProvider.family<List<BranchPaymentModel>, String>((ref, branchId) {
+      // Realtime — Head Office accept/reject kare to reload.
+      ref.watch(tableChangesProvider('branch_payments'));
+      return ref
+          .watch(branchPaymentRepositoryProvider)
+          .getBranchPayments(branchId);
+    });

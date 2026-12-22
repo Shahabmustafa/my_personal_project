@@ -31,6 +31,7 @@ import '../branch/sale_claim/presentation/screens/sale_claims_screen.dart';
 import '../branch/sale_exchange/presentation/screens/sale_exchange_invoice_picker_screen.dart';
 import '../branch/sale_invoice/presentation/screens/sale_invoice_screen.dart';
 import '../branch/sale_return/presentation/screens/sale_return_screen.dart';
+import '../superadmin/employee_salary/presentation/screens/pay_salary_screen.dart';
 import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
 import '../superadmin/report/presentation/screens/pair_incentive_report_screen.dart';
 import '../superadmin/report/presentation/screens/sale_summary_report_screen.dart';
@@ -152,6 +153,10 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       shortcut: 'N',
     ),
     SidebarItem(
+      icon: AppIcons.accountBalanceWalletOutlined,
+      label: 'Salary & Advance',
+    ),
+    SidebarItem(
       icon: AppIcons.listAlt,
       label: 'Sale Summary',
       group: 'Reports',
@@ -239,6 +244,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
 
   /// Sirf manager (aur supervisor) poori branch ki attendance dekhta hai.
   static const _managerOnly = {
+    'Salary & Advance',
     'Staff Attendance',
     'Pair Incentive',
   };
@@ -268,6 +274,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     BranchStockScreen(key: ValueKey('stock-discount'), view: BranchStockView.discount),
     BranchPaymentsHistoryScreen(),
     ExpenseScreen(),
+    PaySalaryScreen(branchMode: true),
     SaleSummaryReportScreen(restrictToOwnBranch: true),
     BranchGraphReportScreen(report: BranchGraphReport.dailySale),
     BranchGraphReportScreen(report: BranchGraphReport.hourlySale),

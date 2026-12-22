@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -139,9 +140,10 @@ class _BranchStockReturnScreenState
                   icon: const Icon(Icons.arrow_back),
                 ),
                 const SizedBox(width: 4),
-                const Text('New Stock Return',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const Text(
+                  'New Stock Return',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -150,8 +152,9 @@ class _BranchStockReturnScreenState
       );
     }
     final branchOptions = <String, String>{
-      for (final t in ref.watch(sentStockReturnsProvider).value ??
-          const <BranchStockReturnModel>[])
+      for (final t
+          in ref.watch(sentStockReturnsProvider).value ??
+              const <BranchStockReturnModel>[])
         t.toBranchId: t.toBranchName ?? '—',
     };
     final filterButton = Badge(
@@ -164,8 +167,9 @@ class _BranchStockReturnScreenState
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
     );
@@ -273,7 +277,10 @@ class _BranchStockReturnScreenState
           const SizedBox(height: 16),
           returnsAsync.when(
             loading: () => const SizedBox.shrink(),
-            error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(sentStockReturnsProvider)),
+            error: (e, _) => InlineError(
+              e,
+              onRetry: () => ref.invalidate(sentStockReturnsProvider),
+            ),
             data: (returns) {
               final filtered = returns.where((t) {
                 if (!_matchesFilters(t)) return false;
@@ -329,10 +336,15 @@ class _BranchStockReturnScreenState
                   const SizedBox(height: 16),
 
                   // ── Status filter chips ──────────────────────────────
-                  Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(returns, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+                  Builder(
+                    builder: (_) {
+                      _statusOptions = buildStatusOptions(
+                        returns,
+                        (x) => x.status,
+                      );
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ],
               );
             },
@@ -344,11 +356,12 @@ class _BranchStockReturnScreenState
               children: [
                 Positioned.fill(
                   child: returnsAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    loading: () => const AppLoading(),
                     error: (e, _) => Center(
-                      child: ErrorView(error: e, onRetry: () => ref.invalidate(sentStockReturnsProvider)),
+                      child: ErrorView(
+                        error: e,
+                        onRetry: () => ref.invalidate(sentStockReturnsProvider),
+                      ),
                     ),
                     data: (returns) {
                       final filtered = returns.where((t) {
@@ -420,8 +433,6 @@ class _BranchStockReturnScreenState
       ),
     );
   }
-
-  
 }
 
 String _fmtDate(DateTime dt) => dfmt.fmtDateTime(dt);
@@ -646,7 +657,7 @@ class _ReturnDetailBody extends StatelessWidget {
         if (loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           )
         else if (detail == null)
           const Padding(
@@ -739,15 +750,22 @@ class _NewReturnForm extends ConsumerWidget {
                                       ),
                                 const SizedBox(width: 8),
                                 Tooltip(
-                                  message: 'Start a new return (clears the cart)',
+                                  message:
+                                      'Start a new return (clears the cart)',
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(4),
                                     onTap: () => ref
-                                        .read(branchStockReturnProvider.notifier)
+                                        .read(
+                                          branchStockReturnProvider.notifier,
+                                        )
                                         .resetReturn(),
                                     child: const Padding(
                                       padding: EdgeInsets.all(2),
-                                      child: AppIcon(AppIcons.refresh, size: 17, color: Colors.red),
+                                      child: AppIcon(
+                                        AppIcons.refresh,
+                                        size: 17,
+                                        color: Colors.red,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -784,7 +802,11 @@ class _NewReturnForm extends ConsumerWidget {
                         height: 48,
                         child: Center(child: LinearProgressIndicator()),
                       ),
-                      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(otherBranchesForReturnProvider)),
+                      error: (e, _) => ErrorView(
+                        error: e,
+                        onRetry: () =>
+                            ref.invalidate(otherBranchesForReturnProvider),
+                      ),
                       data: (branches) => DropdownSearch<BranchModel>(
                         clickProps: appDropdownClickProps,
                         suffixProps: appDropdownSuffixProps,
@@ -824,7 +846,8 @@ class _NewReturnForm extends ConsumerWidget {
                           fit: FlexFit.loose,
                           showSearchBox: true,
                           constraints: const BoxConstraints(maxHeight: 260),
-                          searchFieldProps: const TextFieldProps(cursorHeight: 16, 
+                          searchFieldProps: const TextFieldProps(
+                            cursorHeight: 16,
                             decoration: InputDecoration(
                               hintText: 'Search branch...',
                               prefixIcon: TextFieldIcon(
@@ -903,7 +926,11 @@ class _NewReturnForm extends ConsumerWidget {
                                     .resetReturn(),
                                 child: const Padding(
                                   padding: EdgeInsets.all(2),
-                                  child: AppIcon(AppIcons.refresh, size: 17, color: Colors.red),
+                                  child: AppIcon(
+                                    AppIcons.refresh,
+                                    size: 17,
+                                    color: Colors.red,
+                                  ),
                                 ),
                               ),
                             ),
@@ -919,7 +946,11 @@ class _NewReturnForm extends ConsumerWidget {
                           height: 48,
                           child: Center(child: LinearProgressIndicator()),
                         ),
-                        error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(otherBranchesForReturnProvider)),
+                        error: (e, _) => ErrorView(
+                          error: e,
+                          onRetry: () =>
+                              ref.invalidate(otherBranchesForReturnProvider),
+                        ),
                         data: (branches) => DropdownSearch<BranchModel>(
                           clickProps: appDropdownClickProps,
                           suffixProps: appDropdownSuffixProps,
@@ -959,7 +990,8 @@ class _NewReturnForm extends ConsumerWidget {
                             fit: FlexFit.loose,
                             showSearchBox: true,
                             constraints: const BoxConstraints(maxHeight: 260),
-                            searchFieldProps: const TextFieldProps(cursorHeight: 16, 
+                            searchFieldProps: const TextFieldProps(
+                              cursorHeight: 16,
                               decoration: InputDecoration(
                                 hintText: 'Search branch...',
                                 prefixIcon: TextFieldIcon(
@@ -1048,29 +1080,30 @@ class _ReturnFooter extends ConsumerWidget {
     final isMobile = Responsive(context).isMobile;
     final state = ref.watch(branchStockReturnProvider);
 
-    Widget stat(String label, String value, {Color color = _primary}) =>
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-          ],
-        );
+    Widget stat(String label, String value, {Color color = _primary}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+      ],
+    );
 
-    final totalValue =
-        state.cartItems.fold<double>(0, (s, i) => s + i.lineTotal);
+    final totalValue = state.cartItems.fold<double>(
+      0,
+      (s, i) => s + i.lineTotal,
+    );
     final pairsBlock = stat('Total Pairs', '${state.totalQuantity}');
     final itemsBlock = stat(
       'Items',
@@ -1137,7 +1170,7 @@ class _ReturnFooter extends ConsumerWidget {
     final sendButton = state.isSaving
         ? const SizedBox(
             width: 180,
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            child: AppLoading(),
           )
         : FilledButton.icon(
             icon: const AppIcon(AppIcons.assignmentReturnOutlined, size: 18),
@@ -1150,8 +1183,9 @@ class _ReturnFooter extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            onPressed:
-                state.cartItems.isEmpty ? null : () => _onSend(context, ref),
+            onPressed: state.cartItems.isEmpty
+                ? null
+                : () => _onSend(context, ref),
           );
 
     return Container(

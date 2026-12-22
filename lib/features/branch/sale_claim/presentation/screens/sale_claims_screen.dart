@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -35,7 +36,8 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
 
   int get _activeFilterCount =>
       (_filterStatus != 'all' ? 1 : 0) +
-      (_fromDate != null ? 1 : 0) + (_toDate != null ? 1 : 0);
+      (_fromDate != null ? 1 : 0) +
+      (_toDate != null ? 1 : 0);
 
   /// Search + date scope. Status chips count within this.
   List<SaleClaimModel> _scope(List<SaleClaimModel> all) {
@@ -105,8 +107,9 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
     );
@@ -132,8 +135,10 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
         AppIcon(AppIcons.warningAmberOutlined, color: _accent, size: 24),
         SizedBox(width: 8),
         Expanded(
-          child: Text('Sale Claims',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Sale Claims',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
@@ -195,47 +200,53 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          SaleClaimSearchField(
-            onChanged: (v) => setState(() => _search = v),
-          ),
+          SaleClaimSearchField(onChanged: (v) => setState(() => _search = v)),
           const SizedBox(height: 12),
-          Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(scoped, (c) => c.status,
-                second: 'approved');
-            return const SizedBox.shrink();
-          }),
+          Builder(
+            builder: (_) {
+              _statusOptions = buildStatusOptions(
+                scoped,
+                (c) => c.status,
+                second: 'approved',
+              );
+              return const SizedBox.shrink();
+            },
+          ),
           const SizedBox(height: 16),
           Expanded(
             child: claimsAsync.isLoading && !claimsAsync.hasValue
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : claimsAsync.hasError && !claimsAsync.hasValue
-                    ? ErrorView(
-                        error: claimsAsync.error,
-                        onRetry: () => ref.invalidate(branchSaleClaimsProvider),
-                      )
-                    : filtered.isEmpty
-                        ? Center(
-                            child: Text(
-                                all.isEmpty
-                                    ? 'No claims yet'
-                                    : 'No claims match the filters',
-                                style: TextStyle(
-                                    color: Colors.grey.shade500, fontSize: 15)),
-                          )
-                        : isMobile
-                            ? LoadMoreListView(
-                                itemCount: filtered.length,
-                                itemBuilder: (_, i) => SaleClaimCard(
-                                  claim: filtered[i],
-                                  showBranch: false,
-                                  onTap: () => showSaleClaimDetail(
-                                    context,
-                                    filtered[i],
-                                    showBranch: false,
-                                  ),
-                                ),
-                              )
-                            : _table(filtered),
+                ? ErrorView(
+                    error: claimsAsync.error,
+                    onRetry: () => ref.invalidate(branchSaleClaimsProvider),
+                  )
+                : filtered.isEmpty
+                ? Center(
+                    child: Text(
+                      all.isEmpty
+                          ? 'No claims yet'
+                          : 'No claims match the filters',
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 15,
+                      ),
+                    ),
+                  )
+                : isMobile
+                ? LoadMoreListView(
+                    itemCount: filtered.length,
+                    itemBuilder: (_, i) => SaleClaimCard(
+                      claim: filtered[i],
+                      showBranch: false,
+                      onTap: () => showSaleClaimDetail(
+                        context,
+                        filtered[i],
+                        showBranch: false,
+                      ),
+                    ),
+                  )
+                : _table(filtered),
           ),
         ],
       ),
@@ -263,11 +274,16 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
             onSelectChanged: (_) =>
                 showSaleClaimDetail(context, c, showBranch: false),
             cells: [
-              DataCell(Text(c.claimNumber,
+              DataCell(
+                Text(
+                  c.claimNumber,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'monospace',
-                      color: _accent))),
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'monospace',
+                    color: _accent,
+                  ),
+                ),
+              ),
               DataCell(Text(c.invoiceNumber ?? '—')),
               DataCell(Text(c.customerName ?? '—')),
               DataCell(Text(claimProductLabel(c, showBrand: false))),

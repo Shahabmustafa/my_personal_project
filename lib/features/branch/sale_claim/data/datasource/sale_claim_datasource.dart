@@ -39,8 +39,9 @@ class SaleClaimDatasource {
   }) async {
     final claimNumber = await generateClaimNumber();
     // Line ki total_price discount ke baad hai — claim ke hisse ki value.
-    final totalPrice =
-        item.quantity == 0 ? 0.0 : item.totalPrice / item.quantity * quantity;
+    final totalPrice = item.quantity == 0
+        ? 0.0
+        : item.totalPrice / item.quantity * quantity;
 
     await _client.from('sale_claims').insert({
       'claim_number': claimNumber,
@@ -69,12 +70,24 @@ class SaleClaimDatasource {
     });
   }
 
-  Future<List<SaleClaimModel>> fetchBranchClaims(String branchId) async {
-    final res = await _client
-        .from('sale_claims')
-        .select(_claimSelect)
-        .eq('branch_id', branchId)
-        .order('created_at', ascending: false);
+  /// [counterId] ho to sirf us counter ki invoices ke claims (invoice par
+  /// counter_id hamesha bhara hota hai).
+  Future<List<SaleClaimModel>> fetchBranchClaims(String branchId,
+      {String? counterId}) async {
+    final res = counterId == null
+        ? await _client
+            .from('sale_claims')
+            .select(_claimSelect)
+            .eq('branch_id', branchId)
+            .order('created_at', ascending: false)
+        : await _client
+            .from('sale_claims')
+            .select(_claimSelect.replaceFirst(
+                'sale_invoices(invoice_number)',
+                'sale_invoices!inner(invoice_number, counter_id)'))
+            .eq('branch_id', branchId)
+            .eq('sale_invoices.counter_id', counterId)
+            .order('created_at', ascending: false);
     return _parse(res);
   }
 
@@ -111,11 +124,14 @@ class SaleClaimDatasource {
     String? reviewedBy,
     String? remarks,
   }) async {
-    await _client.rpc('approve_sale_claim', params: {
-      'p_claim_id': claimId,
-      'p_reviewed_by': reviewedBy,
-      'p_remarks': remarks,
-    });
+    await _client.rpc(
+      'approve_sale_claim',
+      params: {
+        'p_claim_id': claimId,
+        'p_reviewed_by': reviewedBy,
+        'p_remarks': remarks,
+      },
+    );
   }
 
   Future<void> rejectClaim(
@@ -123,11 +139,14 @@ class SaleClaimDatasource {
     String? reviewedBy,
     String? remarks,
   }) async {
-    await _client.rpc('reject_sale_claim', params: {
-      'p_claim_id': claimId,
-      'p_reviewed_by': reviewedBy,
-      'p_remarks': remarks,
-    });
+    await _client.rpc(
+      'reject_sale_claim',
+      params: {
+        'p_claim_id': claimId,
+        'p_reviewed_by': reviewedBy,
+        'p_remarks': remarks,
+      },
+    );
   }
 
   List<SaleClaimModel> _parse(dynamic res) => (res as List)

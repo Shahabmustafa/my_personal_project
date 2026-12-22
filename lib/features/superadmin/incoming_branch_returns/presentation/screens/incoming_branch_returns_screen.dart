@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -247,7 +248,7 @@ class _IncomingBranchReturnsScreenState
               children: [
                 Positioned.fill(
                   child: returnsAsync.isLoading && !returnsAsync.hasValue
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const AppLoading()
                       : returnsAsync.hasError && !returnsAsync.hasValue
                       ? _ErrorView(
                           message: '${returnsAsync.error}',
@@ -502,7 +503,7 @@ class _ReturnDetailBody extends ConsumerWidget {
     return detail.when(
       loading: () => const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        child: AppLoading(),
       ),
       error: (e, _) => ErrorView(
         error: e,

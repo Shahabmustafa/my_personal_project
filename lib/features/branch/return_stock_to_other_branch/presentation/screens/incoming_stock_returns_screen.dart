@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -137,9 +138,11 @@ class _IncomingStockReturnsScreenState
     );
 
     final filtered = all
-        .where((r) =>
-            _matchesFilters(r) &&
-            (_filterStatus == 'all' || r.status == _filterStatus))
+        .where(
+          (r) =>
+              _matchesFilters(r) &&
+              (_filterStatus == 'all' || r.status == _filterStatus),
+        )
         .toList();
     final pendingCount = all.where((r) => r.status == 'pending').length;
     final filteredItems = filtered.expand((r) => r.items);
@@ -231,10 +234,12 @@ class _IncomingStockReturnsScreenState
           const SizedBox(height: 16),
 
           // ── Status filter chips ─────────────────────────────────────
-          Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(all, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+          Builder(
+            builder: (_) {
+              _statusOptions = buildStatusOptions(all, (x) => x.status);
+              return const SizedBox.shrink();
+            },
+          ),
 
           // ── Table + detail panel ────────────────────────────────────
           Expanded(
@@ -242,9 +247,7 @@ class _IncomingStockReturnsScreenState
               children: [
                 Positioned.fill(
                   child: returnsAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    loading: () => const AppLoading(),
                     error: (e, _) => Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -255,7 +258,11 @@ class _IncomingStockReturnsScreenState
                             size: 40,
                           ),
                           const SizedBox(height: 8),
-                          ErrorView(error: e, onRetry: () => ref.invalidate(incomingStockReturnsProvider)),
+                          ErrorView(
+                            error: e,
+                            onRetry: () =>
+                                ref.invalidate(incomingStockReturnsProvider),
+                          ),
                         ],
                       ),
                     ),
@@ -293,8 +300,6 @@ class _IncomingStockReturnsScreenState
       ),
     );
   }
-
-  
 }
 
 String _fmtAmt(double v) =>
@@ -572,7 +577,7 @@ class _ReturnDetailBody extends ConsumerWidget {
         if (loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           )
         else if (detail == null)
           const Padding(

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,7 +126,9 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
       if (headOfficeId.isEmpty) {
         throw Exception('Head Office is not set up yet');
       }
-      await ref.read(saleClaimRepositoryProvider).createClaim(
+      await ref
+          .read(saleClaimRepositoryProvider)
+          .createClaim(
             branchId: ref.read(currentBranchIdProvider),
             headOfficeId: headOfficeId,
             invoice: invoice,
@@ -151,8 +154,9 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
     final listLoading = ref.watch(saleInvoiceListProvider).isLoading;
 
     return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 720),
+        constraints: const BoxConstraints(maxWidth: 680, maxHeight: 740),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -161,13 +165,20 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
             children: [
               Row(
                 children: [
-                  const AppIcon(AppIcons.warningAmberOutlined,
-                      color: _accent, size: 22),
+                  const AppIcon(
+                    AppIcons.warningAmberOutlined,
+                    color: _accent,
+                    size: 22,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
-                    child: Text('New Sale Claim',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'New Sale Claim',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                   IconButton(
                     icon: const AppIcon(AppIcons.clear, size: 18),
@@ -189,22 +200,23 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                             '${i.invoiceNumber}  •  ${i.customerName ?? 'Walk-in'}'
                             '  •  ${claimFmtDate(i.createdAt)}',
                         isRequired: true,
-                        prefixIcon: const TextFieldIcon(AppIcons.receiptLongOutlined,
-                            size: 18, color: Color(0xFF8A8FA3)),
+                        prefixIcon: const TextFieldIcon(
+                          AppIcons.receiptLongOutlined,
+                          size: 18,
+                          color: Color(0xFF8A8FA3),
+                        ),
                         onChanged: _onInvoiceSelected,
                       ),
                       if (_detailLoading)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(child: CircularProgressIndicator()),
+                          child: AppLoading(),
                         ),
                       if (_invoice != null) ...[
                         const SizedBox(height: 12),
                         _InvoiceSummary(invoice: _invoice!),
                         const SizedBox(height: 16),
-                        const Text('Select product',
-                            style: TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w700)),
+                        const _SectionTitle('Select product'),
                         const SizedBox(height: 8),
                         for (final it in _invoice!.items)
                           _ItemTile(
@@ -214,29 +226,37 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                             onTap: _remaining(it) <= 0
                                 ? null
                                 : () => setState(() {
-                                      _item = it;
-                                      _qtyCtrl.text = '1';
-                                      _error = null;
-                                    }),
+                                    _item = it;
+                                    _qtyCtrl.text = '1';
+                                    _error = null;
+                                  }),
                           ),
                         if (_item != null) ...[
                           const SizedBox(height: 12),
+                          const _SectionTitle('Claim details'),
+                          const SizedBox(height: 8),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: TextFormField(cursorHeight: 16, 
+                                flex: 2,
+                                child: TextFormField(
+                                  cursorHeight: 16,
                                   controller: _qtyCtrl,
                                   keyboardType: TextInputType.number,
                                   inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly
+                                    FilteringTextInputFormatter.digitsOnly,
                                   ],
                                   decoration: _decoration(
-                                      'Claim Quantity * (max ${_remaining(_item!)})'),
+                                    'Claim Quantity *',
+                                  ).copyWith(
+                                    helperText: 'Max ${_remaining(_item!)}',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
+                                flex: 3,
                                 child: _ReadOnlyField(
                                   label: 'Sale Date',
                                   value: claimFmtDate(_invoice!.createdAt),
@@ -244,6 +264,7 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
+                                flex: 3,
                                 child: _ReadOnlyField(
                                   label: 'Claim Date',
                                   value: claimFmtDate(DateTime.now()),
@@ -252,34 +273,58 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          AppSearchDropdown<String>(
-                            label: 'Shoe Condition',
-                            items: const ['old', 'damaged'],
-                            selectedItem: _shoeCondition,
-                            itemLabel: (v) => v == 'damaged' ? 'Damaged' : 'Old',
-                            isRequired: true,
-                            showSearchBox: false,
-                            onChanged: (v) => setState(() {
-                              _shoeCondition = v;
-                              _error = null;
-                            }),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Shoe Condition *',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              for (final c in const ['old', 'damaged']) ...[
+                                Expanded(
+                                  child: _ConditionOption(
+                                    label: c == 'damaged' ? 'Damaged' : 'Old',
+                                    icon: c == 'damaged'
+                                        ? Icons.broken_image_outlined
+                                        : Icons.history_toggle_off,
+                                    selected: _shoeCondition == c,
+                                    onTap: () => setState(() {
+                                      _shoeCondition = c;
+                                      _error = null;
+                                    }),
+                                  ),
+                                ),
+                                if (c == 'old') const SizedBox(width: 12),
+                              ],
+                            ],
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(cursorHeight: 16, 
+                          TextFormField(
+                            cursorHeight: 16,
                             controller: _reasonCtrl,
-                            minLines: 3,
-                            maxLines: 5,
+                            minLines: 2,
+                            maxLines: 4,
                             textCapitalization: TextCapitalization.sentences,
                             decoration: _decoration(
-                                'Reason * (e.g. sole came off after 1 week)'),
+                              'Reason * (e.g. sole came off after 1 week)',
+                            ),
                           ),
                         ],
                       ],
                       if (_error != null) ...[
                         const SizedBox(height: 12),
-                        Text(_error!,
-                            style: const TextStyle(
-                                color: Colors.red, fontSize: 13)),
+                        Text(
+                          _error!,
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -302,7 +347,9 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text('Submit Claim'),
                   ),
@@ -317,17 +364,16 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
 }
 
 InputDecoration _decoration(String label) => InputDecoration(
-      labelText: label,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Colors.grey.shade300),
-      ),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      filled: true,
-      fillColor: Colors.white,
-    );
+  labelText: label,
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: Colors.grey.shade300),
+  ),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+  filled: true,
+  fillColor: Colors.white,
+);
 
 class _ReadOnlyField extends StatelessWidget {
   final String label;
@@ -337,10 +383,13 @@ class _ReadOnlyField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InputDecorator(
-      decoration: _decoration(label).copyWith(
-        fillColor: Colors.grey.shade100,
+      decoration: _decoration(label).copyWith(fillColor: Colors.grey.shade100),
+      child: Text(
+        value,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 13),
       ),
-      child: Text(value, style: const TextStyle(fontSize: 14)),
     );
   }
 }
@@ -352,35 +401,105 @@ class _InvoiceSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget kv(String k, String v) => Padding(
-          padding: const EdgeInsets.only(right: 24, bottom: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(k,
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-              Text(v,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600)),
-            ],
+      padding: const EdgeInsets.only(right: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(k, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+          Text(
+            v,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
-        );
+        ],
+      ),
+    );
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F8FC),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE7E9F0)),
       ),
-      child: Wrap(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          kv('Invoice', invoice.invoiceNumber),
-          kv('Counter', invoice.counterName ?? '—'),
-          kv('Customer', invoice.customerName ?? 'Walk-in'),
-          kv('Sale Date', claimFmtDate(invoice.createdAt)),
-          kv('Total', 'Rs. ${invoice.totalAmount.toStringAsFixed(0)}'),
+          Expanded(flex: 3, child: kv('Invoice', invoice.invoiceNumber)),
+          Expanded(flex: 2, child: kv('Counter', invoice.counterName ?? '—')),
+          Expanded(
+            flex: 3,
+            child: kv('Customer', invoice.customerName ?? 'Walk-in'),
+          ),
+          Expanded(
+            flex: 3,
+            child: kv('Sale Date', claimFmtDate(invoice.createdAt)),
+          ),
+          Expanded(
+            flex: 2,
+            child: kv('Total', 'Rs. ${invoice.totalAmount.toStringAsFixed(0)}'),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String text;
+  const _SectionTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+  );
+}
+
+/// Shoe condition ka bara tap-able option (Old / Damaged).
+class _ConditionOption extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  const _ConditionOption({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const accent = Color(0xFFE56A00);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: onTap,
+      child: Container(
+        height: 46,
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFFFF4E8) : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? accent : Colors.grey.shade300,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: selected ? accent : Colors.grey),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? accent : Colors.black87,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -430,44 +549,63 @@ class _ItemTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.productName ?? 'Product',
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w700)),
+                    Text(
+                      item.productName ?? 'Product',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     if (details.isNotEmpty)
-                      Text(details,
-                          style: TextStyle(
-                              fontSize: 12, color: Colors.grey.shade600)),
+                      Text(
+                        details,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
                     if ((item.barcode ?? '').isNotEmpty)
-                      Text(item.barcode!,
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontFamily: 'monospace',
-                              color: Colors.grey.shade500)),
+                      Text(
+                        item.barcode!,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontFamily: 'monospace',
+                          color: Colors.grey.shade500,
+                        ),
+                      ),
                   ],
                 ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('Rs. ${item.salePrice.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Rs. ${item.salePrice.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(
                     remaining <= 0
                         ? 'Fully claimed'
                         : 'Sold ${item.quantity} · Can claim $remaining',
                     style: TextStyle(
-                        fontSize: 11,
-                        color: remaining <= 0
-                            ? Colors.red.shade400
-                            : Colors.grey.shade600),
+                      fontSize: 11,
+                      color: remaining <= 0
+                          ? Colors.red.shade400
+                          : Colors.grey.shade600,
+                    ),
                   ),
                 ],
               ),
               if (selected) ...[
                 const SizedBox(width: 8),
-                const AppIcon(AppIcons.checkCircleOutline,
-                    size: 20, color: Color(0xFFE56A00)),
+                const AppIcon(
+                  AppIcons.checkCircleOutline,
+                  size: 20,
+                  color: Color(0xFFE56A00),
+                ),
               ],
             ],
           ),

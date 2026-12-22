@@ -10,11 +10,19 @@ class BranchCashCounterRepository {
     PageRequest request, {
     required String branchId,
     String? counterId,
-  }) =>
-      remoteDatasource.fetchPage(request,
-          branchId: branchId, counterId: counterId);
+  }) => remoteDatasource.fetchPage(
+    request,
+    branchId: branchId,
+    counterId: counterId,
+  );
 
-  Future<BranchCashCounterStats> getStats(String branchId,
-          {String search = '', String? counterId}) =>
-      remoteDatasource.fetchStats(branchId, search: search, counterId: counterId);
+  Future<BranchCashCounterStats> getStats(
+    String branchId, {
+    String search = '',
+    String? counterId,
+  }) => remoteDatasource.fetchStats(
+    branchId,
+    search: search,
+    counterId: counterId,
+  );
 }

@@ -15,6 +15,9 @@ class BranchFilterDropdown extends StatelessWidget {
   /// true ho to parent ki poori width leta hai (dialogs mein), warna 280.
   final bool expand;
 
+  /// expand false ho to dropdown ki chaurai (default 280).
+  final double width;
+
   const BranchFilterDropdown({
     super.key,
     required this.label,
@@ -23,6 +26,7 @@ class BranchFilterDropdown extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.expand = false,
+    this.width = 280,
   });
 
   @override
@@ -37,7 +41,7 @@ class BranchFilterDropdown extends StatelessWidget {
       orElse: () => entries.first,
     );
     return SizedBox(
-      width: expand ? double.infinity : 280,
+      width: expand ? double.infinity : width,
       child: AppSearchDropdown<MapEntry<String, String>>(
         label: label,
         items: entries,

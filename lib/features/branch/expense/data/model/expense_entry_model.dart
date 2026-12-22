@@ -37,12 +37,13 @@ class ExpenseEntryModel {
       id: json['id']?.toString() ?? '',
       // Head office expense mein branch ki jagah head office ke columns.
       branchId: (json['branch_id'] ?? json['head_office_id'])?.toString() ?? '',
-      branchCashCounterId: (json['branch_cash_counter_id'] ??
+      branchCashCounterId:
+          (json['branch_cash_counter_id'] ??
                   json['head_office_cash_counter_id'])
               ?.toString() ??
           '',
-      branchName:
-          (json['branches'] as Map<String, dynamic>?)?['branch_name']?.toString(),
+      branchName: (json['branches'] as Map<String, dynamic>?)?['branch_name']
+          ?.toString(),
       expenseHeadId: json['expense_head_id']?.toString() ?? '',
       expenseHeadName: head?['name']?.toString() ?? '—',
       amount: _toDouble(json['amount']),

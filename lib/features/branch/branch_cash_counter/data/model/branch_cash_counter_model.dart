@@ -46,15 +46,13 @@ class BranchCashCounterModel {
       totalSale: _toDouble(json['total_sale']),
       returnSale: _toDouble(json['return_sale']),
       returnAmountInExchange: _toDouble(json['return_amount_in_exchange']),
-      receivedAmountInExchange:
-          _toDouble(json['received_amount_in_exchange']),
+      receivedAmountInExchange: _toDouble(json['received_amount_in_exchange']),
       expense: _toDouble(json['expense']),
       gross: _toDouble(json['gross']),
       paidAmount: _toDouble(json['paid_amount']),
       totalAmount: _toDouble(json['total_amount']),
       createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'].toString()) ??
-              DateTime.now()
+          ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
           : DateTime.now(),
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'].toString())
@@ -65,7 +63,10 @@ class BranchCashCounterModel {
   /// Gross sale mein se sale-return aur exchange refund minus, aur exchange
   /// mein mila extra amount plus — taake poora return hone par ye 0 ho jaye.
   double get netSale =>
-      totalSale - returnSale - returnAmountInExchange + receivedAmountInExchange;
+      totalSale -
+      returnSale -
+      returnAmountInExchange +
+      receivedAmountInExchange;
 }
 
 /// Poori table ke totals (server-side SUM) — loaded page ki rows se nahi.

@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../branch_counters/data/counter_filter.dart';
 import '../../../../superadmin/branch_target/data/branch_target_datasource.dart';
 
 class BranchOverviewDatasource {
@@ -34,42 +35,57 @@ class BranchOverviewDatasource {
   /// Aaj ke din ka branch_cash_counter row — total_sale aur expense
   /// dono yahan se milte hain (nightly cron se banta hai).
   Future<({double todaySale, double todayExpense})> fetchTodayCounter(
-      String branchId) async {
+    String branchId, {
+    String? counterId,
+  }) async {
     if (branchId.isEmpty) return (todaySale: 0.0, todayExpense: 0.0);
     final todayUtc = _startOfTodayUtc();
     final tomorrowUtc = _startOfTomorrowUtc();
-    final results = await Future.wait<dynamic>([
-      _client
-          .from('branch_cash_counter')
-          .select('total_sale, expense')
-          .eq('branch_id', branchId)
-          .gte('created_at', todayUtc)
-          .lt('created_at', tomorrowUtc),
-      _client
-          .from('sale_returns')
-          .select('total_amount')
-          .eq('branch_id', branchId)
-          .gte('created_at', todayUtc)
-          .lt('created_at', tomorrowUtc),
-      _client
-          .from('sale_exchanges')
-          .select('difference_amount')
-          .eq('branch_id', branchId)
-          .gte('created_at', todayUtc)
-          .lt('created_at', tomorrowUtc),
-    ]);
+    // Counter par assign manager ho to sirf us counter ka hisaab.
+    final orFilter = counterId == null
+        ? null
+        : await counterOrFilter(_client, branchId, counterId);
+    var cashQ = _client
+        .from('branch_cash_counter')
+        .select('total_sale, expense')
+        .eq('branch_id', branchId)
+        .gte('created_at', todayUtc)
+        .lt('created_at', tomorrowUtc);
+    // branch_cash_counter par counter_id hamesha bhara hota hai.
+    if (counterId != null) cashQ = cashQ.eq('counter_id', counterId);
+    var retQ = _client
+        .from('sale_returns')
+        .select('total_amount')
+        .eq('branch_id', branchId)
+        .gte('created_at', todayUtc)
+        .lt('created_at', tomorrowUtc);
+    var excQ = _client
+        .from('sale_exchanges')
+        .select('difference_amount')
+        .eq('branch_id', branchId)
+        .gte('created_at', todayUtc)
+        .lt('created_at', tomorrowUtc);
+    if (orFilter != null) {
+      retQ = retQ.or(orFilter);
+      excQ = excQ.or(orFilter);
+    }
+    final results = await Future.wait<dynamic>([cashQ, retQ, excQ]);
 
     // Aaj ki saari counter rows (branch ke har counter ki ek) ka total.
     final counterRows = results[0] as List<dynamic>;
     if (counterRows.isEmpty) return (todaySale: 0.0, todayExpense: 0.0);
-    double sumOf(String k) => counterRows.fold<double>(
-        0, (s, r) => s + _toDouble((r as Map)[k]));
+    double sumOf(String k) =>
+        counterRows.fold<double>(0, (s, r) => s + _toDouble((r as Map)[k]));
 
     // Net sale = sale − returns + exchange ka farq (admin dashboard jaisa).
-    final returns = (results[1] as List<dynamic>)
-        .fold<double>(0, (s, r) => s + _toDouble((r as Map)['total_amount']));
+    final returns = (results[1] as List<dynamic>).fold<double>(
+      0,
+      (s, r) => s + _toDouble((r as Map)['total_amount']),
+    );
     final exchangeDiff = (results[2] as List<dynamic>).fold<double>(
-        0, (s, r) => s + _toDouble((r as Map)['difference_amount']));
+      0,
+      (s, r) => s + _toDouble((r as Map)['difference_amount']),
+    );
 
     return (
       todaySale: sumOf('total_sale') - returns + exchangeDiff,
@@ -80,17 +96,21 @@ class BranchOverviewDatasource {
   /// Aaj ka din (Pakistan time, UTC+5) shuru hone ka waqt, UTC mein.
   static String _startOfTodayUtc() {
     final now = DateTime.now();
-    return DateTime.utc(now.year, now.month, now.day)
-        .subtract(const Duration(hours: 5))
-        .toIso8601String();
+    return DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(hours: 5)).toIso8601String();
   }
 
   /// Agle din ki shuruat (UTC mein) — "aaj" ki upper bound.
   static String _startOfTomorrowUtc() {
     final now = DateTime.now();
-    return DateTime.utc(now.year, now.month, now.day + 1)
-        .subtract(const Duration(hours: 5))
-        .toIso8601String();
+    return DateTime.utc(
+      now.year,
+      now.month,
+      now.day + 1,
+    ).subtract(const Duration(hours: 5)).toIso8601String();
   }
 
   /// Aaj ka sale target (Rs.) — admin "Branch Target" screen se din-wise set

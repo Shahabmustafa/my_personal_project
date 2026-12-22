@@ -24,6 +24,9 @@ class SalaryPayRow {
   final bool paid;
   final DateTime? paidAt;
 
+  /// Jama advance (expense) jo total mein se minus ho chuka / hoga.
+  final double advance;
+
   const SalaryPayRow({
     required this.employeeSalaryId,
     required this.userId,
@@ -44,9 +47,13 @@ class SalaryPayRow {
     required this.total,
     required this.paid,
     this.paidAt,
+    this.advance = 0,
   });
 
   double get netSale => totalSales - totalSalesReturn;
+
+  /// Advance minus karne se pehle ka total.
+  double get gross => total + advance;
   int get netPairs => pairsSold - pairsReturned;
 
   /// Total mein jo pair amount asal mein judi hai (approve na ho to 0).
@@ -74,8 +81,40 @@ class SalaryPayRow {
         pairApproved: m['pair_approved'] == true,
         total: _d(m['total']),
         paid: m['paid'] == true,
+        advance: _d(m['advance']),
         paidAt: m['paid_at'] == null
             ? null
             : DateTime.parse(m['paid_at'] as String).toLocal(),
+      );
+}
+
+/// Ek salary advance (expense entry) — history ke liye.
+class SalaryAdvanceEntry {
+  final String id;
+  final double amount;
+  final String? note;
+  final DateTime createdAt;
+  final bool paidByHeadOffice;
+
+  /// Salary se minus ho chuka?
+  final bool settled;
+
+  const SalaryAdvanceEntry({
+    required this.id,
+    required this.amount,
+    required this.note,
+    required this.createdAt,
+    required this.paidByHeadOffice,
+    required this.settled,
+  });
+
+  factory SalaryAdvanceEntry.fromMap(Map<String, dynamic> m) =>
+      SalaryAdvanceEntry(
+        id: m['id'] as String,
+        amount: _d(m['amount']),
+        note: m['note'] as String?,
+        createdAt: DateTime.parse(m['created_at'] as String).toLocal(),
+        paidByHeadOffice: m['paid_by_head_office'] == true,
+        settled: m['settled_payment_id'] != null,
       );
 }

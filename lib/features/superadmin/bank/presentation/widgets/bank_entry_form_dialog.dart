@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/keyboard_dropdown.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +63,7 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
         child: banksAsync.when(
           loading: () => const SizedBox(
             height: 100,
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           ),
           error: (e, _) => Text(friendlyError(e, prefix: 'Failed to load banks: '),
               style: const TextStyle(color: Colors.red)),

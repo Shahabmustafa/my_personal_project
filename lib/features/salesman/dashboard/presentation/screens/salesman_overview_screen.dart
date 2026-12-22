@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -79,7 +80,7 @@ class SalesmanOverviewScreen extends ConsumerWidget {
                 sales.when(
                   loading: () => const Padding(
                     padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: AppLoading(),
                   ),
                   error: (e, _) => ErrorView(error: e, onRetry: reload),
                   data: (list) => _Invoices(list.take(20).toList()),

@@ -44,7 +44,9 @@ class CashCounterSearch {
     final q = raw.trim();
     if (q.isEmpty) return CashCounterSearch.defaultMonth();
 
-    final day = RegExp(r'^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$').firstMatch(q);
+    final day = RegExp(
+      r'^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$',
+    ).firstMatch(q);
     if (day != null) {
       final d = int.parse(day.group(1)!);
       final m = int.parse(day.group(2)!);
@@ -54,7 +56,9 @@ class CashCounterSearch {
       }
       final start = _pktMidnight(y, m, d);
       return CashCounterSearch._(
-          from: start, to: start.add(const Duration(days: 1)));
+        from: start,
+        to: start.add(const Duration(days: 1)),
+      );
     }
 
     final month = RegExp(r'^(\d{1,2})[/\-.](\d{4})$').firstMatch(q);
@@ -96,9 +100,12 @@ class BranchCashCounterRemoteDatasource {
         .select()
         .eq('branch_id', branchId);
     if (counterId != null) query = query.eq('counter_id', counterId);
-    if (search.from != null) query = query.gte('created_at', search.from!.toIso8601String());
-    if (search.to != null) query = query.lt('created_at', search.to!.toIso8601String());
-    if (search.totalSale != null) query = query.eq('total_sale', search.totalSale!);
+    if (search.from != null)
+      query = query.gte('created_at', search.from!.toIso8601String());
+    if (search.to != null)
+      query = query.lt('created_at', search.to!.toIso8601String());
+    if (search.totalSale != null)
+      query = query.eq('total_sale', search.totalSale!);
 
     final page = await runSupabasePage(
       query.order('created_at', ascending: false),
@@ -117,13 +124,18 @@ class BranchCashCounterRemoteDatasource {
     if (branchId.isEmpty || parsed.matchesNothing) {
       return const BranchCashCounterStats();
     }
-    final res = await _client.rpc('branch_cash_counter_stats', params: {
-      'p_branch_id': branchId,
-      'p_from': parsed.from?.toIso8601String(),
-      'p_to': parsed.to?.toIso8601String(),
-      'p_total_sale': parsed.totalSale,
-      'p_counter_id': counterId,
-    });
-    return BranchCashCounterStats.fromJson((res as Map).cast<String, dynamic>());
+    final res = await _client.rpc(
+      'branch_cash_counter_stats',
+      params: {
+        'p_branch_id': branchId,
+        'p_from': parsed.from?.toIso8601String(),
+        'p_to': parsed.to?.toIso8601String(),
+        'p_total_sale': parsed.totalSale,
+        'p_counter_id': counterId,
+      },
+    );
+    return BranchCashCounterStats.fromJson(
+      (res as Map).cast<String, dynamic>(),
+    );
   }
 }

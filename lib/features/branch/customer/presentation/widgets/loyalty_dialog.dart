@@ -10,6 +10,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
+
 class LoyaltyDialog extends ConsumerStatefulWidget {
   final CustomerModel customer;
   const LoyaltyDialog({super.key, required this.customer});
@@ -37,21 +38,24 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
     final points = int.parse(_ctrl.text.trim());
     try {
       if (_isAdd) {
-        await ref.read(customerProvider.notifier).addLoyaltyPoints(
-              customerId: widget.customer.id,
-              points: points,
-            );
+        await ref
+            .read(customerProvider.notifier)
+            .addLoyaltyPoints(customerId: widget.customer.id, points: points);
       } else {
-        await ref.read(customerProvider.notifier).redeemLoyaltyPoints(
+        await ref
+            .read(customerProvider.notifier)
+            .redeemLoyaltyPoints(
               customerId: widget.customer.id,
               points: points,
             );
       }
       if (mounted) {
         Navigator.pop(context);
-        AppToast.success(_isAdd
-                ? '$points points added successfully'
-                : '$points points redeemed successfully');
+        AppToast.success(
+          _isAdd
+              ? '$points points added successfully'
+              : '$points points redeemed successfully',
+        );
       }
     } catch (e) {
       setState(() => _isLoading = false);
@@ -66,11 +70,16 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const AppIcon(AppIcons.starOutline, color: Color(0xFFD4A017), size: 22),
+          const AppIcon(
+            AppIcons.starOutline,
+            color: Color(0xFFD4A017),
+            size: 22,
+          ),
           const SizedBox(width: 8),
-          Text('Loyalty Points — ${widget.customer.name}',
-              style:
-                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+          Text(
+            'Loyalty Points — ${widget.customer.name}',
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          ),
         ],
       ),
       content: SizedBox(
@@ -87,11 +96,16 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                   color: const Color(0xFFFFF8E7),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: const Color(0xFFD4A017).withValues(alpha: 0.3)),
+                    color: const Color(0xFFD4A017).withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const AppIcon(AppIcons.star, color: Color(0xFFD4A017), size: 28),
+                    const AppIcon(
+                      AppIcons.star,
+                      color: Color(0xFFD4A017),
+                      size: 28,
+                    ),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,14 +113,17 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                         Text(
                           '${widget.customer.loyaltyPoints} Points',
                           style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B6914)),
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF8B6914),
+                          ),
                         ),
                         Text(
                           widget.customer.loyaltyTier,
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFFD4A017)),
+                            fontSize: 12,
+                            color: Color(0xFFD4A017),
+                          ),
                         ),
                       ],
                     ),
@@ -128,17 +145,21 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                               ? AppColors.lightPrimary
                               : const Color(0xFFF7F8FC),
                           borderRadius: const BorderRadius.horizontal(
-                              left: Radius.circular(8)),
+                            left: Radius.circular(8),
+                          ),
                           border: Border.all(color: const Color(0xFFE7E9F0)),
                         ),
                         alignment: Alignment.center,
-                        child: Text('Add Points',
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: _isAdd
-                                    ? Colors.white
-                                    : const Color(0xFF8A8FA3))),
+                        child: Text(
+                          'Add Points',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: _isAdd
+                                ? Colors.white
+                                : const Color(0xFF8A8FA3),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -152,17 +173,21 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                               ? Colors.redAccent
                               : const Color(0xFFF7F8FC),
                           borderRadius: const BorderRadius.horizontal(
-                              right: Radius.circular(8)),
+                            right: Radius.circular(8),
+                          ),
                           border: Border.all(color: const Color(0xFFE7E9F0)),
                         ),
                         alignment: Alignment.center,
-                        child: Text('Redeem Points',
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: !_isAdd
-                                    ? Colors.white
-                                    : const Color(0xFF8A8FA3))),
+                        child: Text(
+                          'Redeem Points',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: !_isAdd
+                                ? Colors.white
+                                : const Color(0xFF8A8FA3),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -171,28 +196,39 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
               const SizedBox(height: 14),
 
               // Points input
-              TextFormField(cursorHeight: 16, 
+              TextFormField(
+                cursorHeight: 16,
                 controller: _ctrl,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
                   labelText: _isAdd ? 'Points to Add' : 'Points to Redeem',
                   hintText: 'e.g. 50',
-                  prefixIcon: const TextFieldIcon(AppIcons.starOutline,
-                      size: 18, color: Color(0xFF8A8FA3)),
+                  prefixIcon: const TextFieldIcon(
+                    AppIcons.starOutline,
+                    size: 18,
+                    color: Color(0xFF8A8FA3),
+                  ),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 14),
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+                  ),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+                  ),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                          color: AppColors.lightPrimary, width: 1.5)),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(
+                      color: AppColors.lightPrimary,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Enter points';
@@ -215,13 +251,12 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor:
-                _isAdd ? AppColors.lightPrimary : Colors.redAccent,
+            backgroundColor: _isAdd ? AppColors.lightPrimary : Colors.redAccent,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8)),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           ),
           onPressed: _isLoading ? null : _submit,
           child: _isLoading
@@ -229,7 +264,10 @@ class _LoyaltyDialogState extends ConsumerState<LoyaltyDialog> {
                   height: 18,
                   width: 18,
                   child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2))
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
               : Text(_isAdd ? 'Add' : 'Redeem'),
         ),
       ],

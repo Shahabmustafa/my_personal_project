@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -153,7 +154,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           Expanded(
             key: ValueKey(_roleResetTick),
             child: userState.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : userState.status == UserStatus.error
                 ? _ErrorView(
                     message: userState.errorMessage ?? 'Error',

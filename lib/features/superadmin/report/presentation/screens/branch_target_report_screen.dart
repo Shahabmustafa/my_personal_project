@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,7 +149,7 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
           const SizedBox(height: 16),
           Expanded(
             child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : rows.isEmpty
                     ? const Center(child: Text('No branches found'))
                     : isMobile

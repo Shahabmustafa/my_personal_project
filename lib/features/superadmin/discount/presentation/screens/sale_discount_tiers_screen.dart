@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -87,7 +88,7 @@ class SaleDiscountTiersScreen extends ConsumerWidget {
             ),
           Expanded(
             child: state.isLoading && state.tiers.isEmpty
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : state.tiers.isEmpty
                     ? const Center(
                         child: Text('No discount tiers set',

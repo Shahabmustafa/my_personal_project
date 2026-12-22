@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -120,7 +121,7 @@ class _HoAssignProductSelectorState
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.
       skipLoadingOnReload: true,
       loading: () =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          const AppLoading(),
       error: (e, _) => ErrorView(
         error: e,
         onRetry: () => ref.invalidate(hoAssignStockListProvider),

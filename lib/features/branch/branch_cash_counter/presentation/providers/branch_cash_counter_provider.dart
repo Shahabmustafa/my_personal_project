@@ -10,23 +10,26 @@ import '../../data/repository/branch_cash_counter_repository.dart';
 
 final branchCashCounterDatasourceProvider =
     Provider<BranchCashCounterRemoteDatasource>(
-  (_) => BranchCashCounterRemoteDatasource(),
-);
+      (_) => BranchCashCounterRemoteDatasource(),
+    );
 
 final branchCashCounterRepositoryProvider =
     Provider<BranchCashCounterRepository>(
-  (ref) => BranchCashCounterRepository(
-      remoteDatasource: ref.read(branchCashCounterDatasourceProvider)),
-);
+      (ref) => BranchCashCounterRepository(
+        remoteDatasource: ref.read(branchCashCounterDatasourceProvider),
+      ),
+    );
 
 /// Summary cards ke totals (poori table, server-side SUM). List ke saath
 /// nahi, alag RPC call se aate hain — list ki pehli page / refresh / search
 /// badalne par [BranchCashCounterNotifier] isay naye sire se laata hai.
-final branchCashCounterStatsProvider =
-    StateProvider<BranchCashCounterStats?>((_) => null);
+final branchCashCounterStatsProvider = StateProvider<BranchCashCounterStats?>(
+  (_) => null,
+);
 
 // ── Server-paginated cash counter list ────────────────────────────────────
-class BranchCashCounterNotifier extends PaginatedListNotifier<BranchCashCounterModel> {
+class BranchCashCounterNotifier
+    extends PaginatedListNotifier<BranchCashCounterModel> {
   final BranchCashCounterRepository _repo;
   final String _branchId;
   final String? _counterId;
@@ -36,16 +39,18 @@ class BranchCashCounterNotifier extends PaginatedListNotifier<BranchCashCounterM
   int _statsSeq = 0;
 
   BranchCashCounterNotifier(
-      this._repo, this._branchId, this._counterId, this._onStats)
-      : super(pageSize: 30);
+    this._repo,
+    this._branchId,
+    this._counterId,
+    this._onStats,
+  ) : super(pageSize: 30);
 
   @override
   Future<PageResult<BranchCashCounterModel>> fetchPage(PageRequest request) {
     // withCount sirf pehli page / refresh / search badalne par true hota hai —
     // scroll (loadMore) par totals dobara nahi mangte.
     if (request.withCount) _loadStats(request.search);
-    return _repo.fetchPage(request,
-        branchId: _branchId, counterId: _counterId);
+    return _repo.fetchPage(request, branchId: _branchId, counterId: _counterId);
   }
 
   /// Realtime change par: loaded rows aur totals dono chupchaap dobara —
@@ -57,8 +62,11 @@ class BranchCashCounterNotifier extends PaginatedListNotifier<BranchCashCounterM
   Future<void> _loadStats(String search) async {
     final seq = ++_statsSeq;
     try {
-      final stats = await _repo.getStats(_branchId,
-          search: search, counterId: _counterId);
+      final stats = await _repo.getStats(
+        _branchId,
+        search: search,
+        counterId: _counterId,
+      );
       if (mounted && seq == _statsSeq) _onStats(stats);
     } catch (_) {
       // Cards chhup jate hain; list apni jagah chalti rahti hai.
@@ -67,19 +75,23 @@ class BranchCashCounterNotifier extends PaginatedListNotifier<BranchCashCounterM
   }
 }
 
-final branchCashCounterProvider = StateNotifierProvider<
-    BranchCashCounterNotifier, PaginatedListState<BranchCashCounterModel>>(
-  (ref) {
-    final notifier = BranchCashCounterNotifier(
-      ref.read(branchCashCounterRepositoryProvider),
-      ref.watch(currentBranchIdProvider),
-      ref.watch(effectiveCounterIdProvider),
-      (stats) => ref.read(branchCashCounterStatsProvider.notifier).state = stats,
-    );
-    // Realtime — sale, return, exchange ya expense se counter row badalte hi
-    // list aur summary cards update (bina Refresh).
-    ref.listen(tableChangesProvider('branch_cash_counter'),
-        (_, _) => notifier.reloadLive());
-    return notifier;
-  },
-);
+final branchCashCounterProvider =
+    StateNotifierProvider<
+      BranchCashCounterNotifier,
+      PaginatedListState<BranchCashCounterModel>
+    >((ref) {
+      final notifier = BranchCashCounterNotifier(
+        ref.read(branchCashCounterRepositoryProvider),
+        ref.watch(currentBranchIdProvider),
+        ref.watch(effectiveCounterIdProvider),
+        (stats) =>
+            ref.read(branchCashCounterStatsProvider.notifier).state = stats,
+      );
+      // Realtime — sale, return, exchange ya expense se counter row badalte hi
+      // list aur summary cards update (bina Refresh).
+      ref.listen(
+        tableChangesProvider('branch_cash_counter'),
+        (_, _) => notifier.reloadLive(),
+      );
+      return notifier;
+    });

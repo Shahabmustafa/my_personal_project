@@ -8,11 +8,17 @@ final salaryPayDatasourceProvider = Provider<SalaryPayDatasource>(
   (_) => SalaryPayDatasource(Supabase.instance.client),
 );
 
+/// (mahina, branchId) — branchId null = sab (head office); manager ke liye
+/// uski apni branch.
+typedef SalaryListKey = (DateTime, String?);
+
 /// Chune hue mahine (pehla din) ki salary list.
 final salaryPayListProvider =
-    FutureProvider.autoDispose.family<List<SalaryPayRow>, DateTime>((ref, month) {
+    FutureProvider.autoDispose.family<List<SalaryPayRow>, SalaryListKey>((ref, key) {
   ref.watch(tableChangesProvider('employee_salary'));
-  return ref.read(salaryPayDatasourceProvider).fetchMonth(month);
+  return ref
+      .read(salaryPayDatasourceProvider)
+      .fetchMonth(key.$1, branchId: key.$2);
 });
 
 final salaryCashInHandProvider = FutureProvider.autoDispose<double>((ref) {

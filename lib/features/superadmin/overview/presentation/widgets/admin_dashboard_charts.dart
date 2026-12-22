@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,7 +84,7 @@ class _AdminDashboardChartsState extends ConsumerState<AdminDashboardCharts> {
         async.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: 60),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           ),
           error: (e, _) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 30),

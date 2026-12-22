@@ -235,6 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 28),
           _label('Email'),
           TextFormField(
+            cursorHeight: 14,
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -259,6 +260,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 18),
           _label('Password'),
           TextFormField(
+            cursorHeight: 14,
             controller: _passwordController,
             obscureText: _obscurePassword,
             textInputAction: TextInputAction.done,
@@ -273,6 +275,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 color: Colors.grey.shade600,
               ),
               suffix: IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 20),
+                visualDensity: VisualDensity.compact,
                 icon: TextFieldIcon(
                   _obscurePassword
                       ? AppIcons.visibilityOffOutlined

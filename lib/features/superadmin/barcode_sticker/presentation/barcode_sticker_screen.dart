@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/gestures.dart';
@@ -119,7 +120,7 @@ class _BarcodeStickerScreenState extends State<BarcodeStickerScreen> {
         body: _error != null
             ? ErrorView(error: _error, onRetry: _load)
             : design == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : LayoutBuilder(builder: (context, box) {
                     final preview = _previewCard(design, box.maxHeight);
                     final properties = _propertiesCard(design);

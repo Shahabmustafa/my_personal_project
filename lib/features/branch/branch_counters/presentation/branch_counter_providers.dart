@@ -6,21 +6,22 @@ import '../../shared/current_branch_provider.dart';
 import '../data/branch_counter_datasource.dart';
 import '../data/branch_counter_model.dart';
 
-final branchCounterDatasourceProvider =
-    Provider<BranchCounterDatasource>((_) => BranchCounterDatasource());
+final branchCounterDatasourceProvider = Provider<BranchCounterDatasource>(
+  (_) => BranchCounterDatasource(),
+);
 
 /// Kisi bhi branch ke counters (superadmin screens ke liye bhi).
 final branchCountersProvider =
     FutureProvider.family<List<BranchCounter>, String>((ref, branchId) {
-  return ref.read(branchCounterDatasourceProvider).fetchByBranch(branchId);
-});
+      return ref.read(branchCounterDatasourceProvider).fetchByBranch(branchId);
+    });
 
 final branchManagersProvider =
     FutureProvider.family<List<CounterManagerOption>, String>((ref, branchId) {
-  return ref
-      .read(branchCounterDatasourceProvider)
-      .fetchBranchManagers(branchId);
-});
+      return ref
+          .read(branchCounterDatasourceProvider)
+          .fetchBranchManagers(branchId);
+    });
 
 /// Logged-in branch ke counters.
 final currentBranchCountersProvider = Provider<List<BranchCounter>>((ref) {

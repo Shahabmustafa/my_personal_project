@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../branch_counters/data/counter_filter.dart';
 import '../model/sale_invoice_model.dart';
 
 class SaleInvoiceDatasource {
@@ -15,7 +16,9 @@ class SaleInvoiceDatasource {
   // ── Lookups ───────────────────────────────────────────────────────────────
 
   Future<List<EmployeeLookupItem>> fetchEmployees(
-      String branchId, String role) async {
+    String branchId,
+    String role,
+  ) async {
     final res = await _client
         .from('employee_salary')
         .select('id, user_id, commission_percent, users!inner(username, role)')
@@ -29,8 +32,7 @@ class SaleInvoiceDatasource {
         userId: e['user_id']?.toString() ?? '',
         name: user?['username']?.toString() ?? '',
         role: user?['role']?.toString() ?? role,
-        commissionPercent:
-            (e['commission_percent'] as num? ?? 0).toDouble(),
+        commissionPercent: (e['commission_percent'] as num? ?? 0).toDouble(),
       );
     }).toList();
   }
@@ -54,8 +56,10 @@ class SaleInvoiceDatasource {
 
   /// [counterId] (login manager ka counter) ho to us counter ka apna printer
   /// pehle aata hai, uske baad branch-wide printer. Counter na ho to sab.
-  Future<List<PrinterLookupItem>> fetchPrinters(String branchId,
-      {String? counterId}) async {
+  Future<List<PrinterLookupItem>> fetchPrinters(
+    String branchId, {
+    String? counterId,
+  }) async {
     final res = await _client
         .from('assign_printer')
         .select('id, counter_id, printer_heads(*)')
@@ -78,8 +82,10 @@ class SaleInvoiceDatasource {
   /// Branch ka manager — role='manager', employee_salary se resolve.
   /// Branch ke 2 managers (har ka apna counter) ho sakte hain: [preferUserId]
   /// (login manager) ho to wahi, warna pehla manager.
-  Future<EmployeeLookupItem?> fetchBranchManager(String branchId,
-      {String? preferUserId}) async {
+  Future<EmployeeLookupItem?> fetchBranchManager(
+    String branchId, {
+    String? preferUserId,
+  }) async {
     final list = await fetchEmployees(branchId, 'manager');
     if (list.isEmpty) return null;
     if (preferUserId != null) {
@@ -101,7 +107,8 @@ class SaleInvoiceDatasource {
         .limit(1);
     final list = res as List;
     if (list.isEmpty) return null;
-    final user = (list.first as Map<String, dynamic>)['users'] as Map<String, dynamic>?;
+    final user =
+        (list.first as Map<String, dynamic>)['users'] as Map<String, dynamic>?;
     return user?['username']?.toString();
   }
 
@@ -132,65 +139,73 @@ class SaleInvoiceDatasource {
   }) async {
     final hasB1g1 = cartItems.any((i) => i.isB1g1);
     final itemsPayload = cartItems
-        .map((item) => {
-              'branch_id': branchId,
-              'branch_stock_id': item.branchStockId,
-              'product_id': item.productId,
-              'size_id': item.sizeId,
-              'color_id': item.colorId,
-              'brand_id': item.brandId,
-              'category_id': item.categoryId,
-              'type_id': item.typeId,
-              'barcode': item.barcode,
-              'quantity': item.quantity,
-              'sale_price': item.salePrice,
-              'purchase_price': item.purchasePrice,
-              'discount_pct': item.discountPct,
-              'discount': item.discountAmount * item.quantity + item.b1g1Discount,
-              'total_price': item.lineTotal,
-              if (hasB1g1) ...{
-                'is_b1g1': item.isB1g1,
-                'b1g1_free_qty': item.b1g1FreeQty,
-                'b1g1_offer_id': item.b1g1OfferId,
-              },
-            })
+        .map(
+          (item) => {
+            'branch_id': branchId,
+            'branch_stock_id': item.branchStockId,
+            'product_id': item.productId,
+            'size_id': item.sizeId,
+            'color_id': item.colorId,
+            'brand_id': item.brandId,
+            'category_id': item.categoryId,
+            'type_id': item.typeId,
+            'barcode': item.barcode,
+            'quantity': item.quantity,
+            'sale_price': item.salePrice,
+            'purchase_price': item.purchasePrice,
+            'discount_pct': item.discountPct,
+            'discount': item.discountAmount * item.quantity + item.b1g1Discount,
+            'total_price': item.lineTotal,
+            if (hasB1g1) ...{
+              'is_b1g1': item.isB1g1,
+              'b1g1_free_qty': item.b1g1FreeQty,
+              'b1g1_offer_id': item.b1g1OfferId,
+            },
+          },
+        )
         .toList();
 
     // Invoice + items + payments ek hi DB transaction mein (RPC) — kuch bhi
     // fail ho to poora rollback, bina items wala invoice nahi bachta.
-    final invoiceRes = await _client.rpc('save_sale_invoice', params: {
-      'p_invoice': {
-        'invoice_number': invoiceNumber,
-        'branch_id': branchId,
-        'printer_id': printerId,
-        'cashier_id': cashierId,
-        'customer_id': customerId,
-        'salesman_id': salesmanId,
-        'manager_id': managerId,
-        'subtotal': subtotal,
-        'total_discount': totalDiscount,
-        'invoice_discount': invoiceDiscount,
-        'points_redeemed': pointsRedeemed,
-        'total_amount': totalAmount,
-        'salesman_commission_percent': salesmanCommissionPercent,
-        'salesman_commission_amount': salesmanCommissionAmount,
-        'manager_commission_percent': managerCommissionPercent,
-        'manager_commission_amount': managerCommissionAmount,
-        'note': note,
-      },
-      'p_items': itemsPayload,
-      'p_payments': payments
-          .map((p) => {
+    final invoiceRes = await _client.rpc(
+      'save_sale_invoice',
+      params: {
+        'p_invoice': {
+          'invoice_number': invoiceNumber,
+          'branch_id': branchId,
+          'printer_id': printerId,
+          'cashier_id': cashierId,
+          'customer_id': customerId,
+          'salesman_id': salesmanId,
+          'manager_id': managerId,
+          'subtotal': subtotal,
+          'total_discount': totalDiscount,
+          'invoice_discount': invoiceDiscount,
+          'points_redeemed': pointsRedeemed,
+          'total_amount': totalAmount,
+          'salesman_commission_percent': salesmanCommissionPercent,
+          'salesman_commission_amount': salesmanCommissionAmount,
+          'manager_commission_percent': managerCommissionPercent,
+          'manager_commission_amount': managerCommissionAmount,
+          'note': note,
+        },
+        'p_items': itemsPayload,
+        'p_payments': payments
+            .map(
+              (p) => {
                 'branch_id': branchId,
                 'bank_entry_id': p.bankEntryId,
                 'payment_type': p.type,
                 'amount': p.amount,
-              })
-          .toList(),
-    });
+              },
+            )
+            .toList(),
+      },
+    );
 
-    final invoice =
-        SaleInvoiceModel.fromJson(Map<String, dynamic>.from(invoiceRes as Map));
+    final invoice = SaleInvoiceModel.fromJson(
+      Map<String, dynamic>.from(invoiceRes as Map),
+    );
 
     return invoice;
   }
@@ -201,12 +216,18 @@ class SaleInvoiceDatasource {
       '*, sale_invoice_payments(payment_type, amount), customers(name), branch_counters(name), '
       'sale_returns(id, total_amount), sale_exchanges(id, difference_amount)';
 
-  Future<List<SaleInvoiceModel>> fetchInvoices(String branchId) async {
-    final res = await _client
+  Future<List<SaleInvoiceModel>> fetchInvoices(
+    String branchId, {
+    String? counterId,
+  }) async {
+    var query = _client
         .from('sale_invoices')
         .select(_invoiceSelect)
-        .eq('branch_id', branchId)
-        .order('created_at', ascending: false);
+        .eq('branch_id', branchId);
+    if (counterId != null) {
+      query = query.or(await counterOrFilter(_client, branchId, counterId));
+    }
+    final res = await query.order('created_at', ascending: false);
 
     return (res as List)
         .map((e) => SaleInvoiceModel.fromJson(e as Map<String, dynamic>))
@@ -219,21 +240,23 @@ class SaleInvoiceDatasource {
   /// roop mein dikhti hai. [search] ho to invoice number se (ilike) kisi bhi
   /// din ki invoices — date ignore, naye pehle, 50 tak.
   Future<List<SaleInvoiceModel>> fetchAllBranchInvoicesByDate(
-      DateTime from, DateTime to,
-      {String search = ''}) async {
+    DateTime from,
+    DateTime to, {
+    String search = '',
+  }) async {
     var query = _client
         .from('sale_invoices')
         .select('$_invoiceSelect, branches(branch_name)');
     final q = search.replaceAll(RegExp(r'[,()%*"\\]'), ' ').trim();
     final res = q.isEmpty
         ? await query
-            .gte('created_at', from.toUtc().toIso8601String())
-            .lt('created_at', to.toUtc().toIso8601String())
-            .order('created_at', ascending: false)
+              .gte('created_at', from.toUtc().toIso8601String())
+              .lt('created_at', to.toUtc().toIso8601String())
+              .order('created_at', ascending: false)
         : await query
-            .ilike('invoice_number', '%$q%')
-            .order('created_at', ascending: false)
-            .limit(50);
+              .ilike('invoice_number', '%$q%')
+              .order('created_at', ascending: false)
+              .limit(50);
 
     return (res as List)
         .map((e) => SaleInvoiceModel.fromJson(e as Map<String, dynamic>))
@@ -246,7 +269,9 @@ class SaleInvoiceDatasource {
   Future<List<SaleInvoiceModel>> fetchAllBranchInvoices() async {
     final res = await _client
         .from('sale_invoices')
-        .select('id, invoice_number, branch_id, created_at, branches(branch_name)')
+        .select(
+          'id, invoice_number, branch_id, created_at, branches(branch_name)',
+        )
         .order('created_at', ascending: false);
 
     return (res as List)
@@ -257,7 +282,9 @@ class SaleInvoiceDatasource {
   /// Sirf logged-in salesman ke apne invoices — salesman dashboard ki
   /// "My Sales" screen ke liye.
   Future<List<SaleInvoiceModel>> fetchInvoicesBySalesman(
-      String branchId, String salesmanId) async {
+    String branchId,
+    String salesmanId,
+  ) async {
     final res = await _client
         .from('sale_invoices')
         .select(_invoiceSelect)
@@ -273,7 +300,9 @@ class SaleInvoiceDatasource {
   /// Sirf jin invoices par logged-in manager assign hai — manager ki
   /// "My Sales" screen ke liye (manager commission ke sath).
   Future<List<SaleInvoiceModel>> fetchInvoicesByManager(
-      String branchId, String managerId) async {
+    String branchId,
+    String managerId,
+  ) async {
     final res = await _client
         .from('sale_invoices')
         .select(_invoiceSelect)
@@ -310,10 +339,7 @@ class SaleInvoiceDatasource {
         .map((e) => SaleInvoiceItemModel.fromJson(e as Map<String, dynamic>))
         .toList();
 
-    return SaleInvoiceModel.fromJson(
-      invoiceRes,
-      items: items,
-    );
+    return SaleInvoiceModel.fromJson(invoiceRes, items: items);
   }
 
   /// Invoice ki har line (sale_invoice_items.id) ka kitna stock pehle hi
@@ -321,7 +347,8 @@ class SaleInvoiceDatasource {
   /// link nahi hota, is liye wo branch_stock_id se match hote hain; exchange
   /// ke return items seedha original_sale_invoice_item_id rakhte hain.
   Future<Map<String, int>> fetchReturnedQuantities(
-      SaleInvoiceModel invoice) async {
+    SaleInvoiceModel invoice,
+  ) async {
     final results = await Future.wait([
       _client
           .from('sale_returns')
@@ -329,7 +356,9 @@ class SaleInvoiceDatasource {
           .eq('original_invoice_id', invoice.id),
       _client
           .from('sale_exchanges')
-          .select('sale_exchange_return_items(original_sale_invoice_item_id, quantity)')
+          .select(
+            'sale_exchange_return_items(original_sale_invoice_item_id, quantity)',
+          )
           .eq('original_invoice_id', invoice.id),
     ]);
 
@@ -337,10 +366,12 @@ class SaleInvoiceDatasource {
 
     // Exchange — seedha line id se.
     for (final ex in results[1] as List) {
-      for (final r in ((ex as Map)['sale_exchange_return_items'] as List? ?? const [])) {
+      for (final r
+          in ((ex as Map)['sale_exchange_return_items'] as List? ?? const [])) {
         final id = (r as Map)['original_sale_invoice_item_id']?.toString();
         if (id == null) continue;
-        returned[id] = (returned[id] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
+        returned[id] =
+            (returned[id] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
       }
     }
 
@@ -348,10 +379,12 @@ class SaleInvoiceDatasource {
     // (jitni jagah bachi ho) baant do.
     final byStock = <String, int>{};
     for (final ret in results[0] as List) {
-      for (final r in ((ret as Map)['sale_return_items'] as List? ?? const [])) {
+      for (final r
+          in ((ret as Map)['sale_return_items'] as List? ?? const [])) {
         final sid = (r as Map)['branch_stock_id']?.toString();
         if (sid == null) continue;
-        byStock[sid] = (byStock[sid] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
+        byStock[sid] =
+            (byStock[sid] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
       }
     }
     for (final item in invoice.items) {

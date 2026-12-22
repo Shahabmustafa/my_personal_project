@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +28,7 @@ class EmployeeSalaryHistoryDialog extends ConsumerWidget {
         width: 420,
         height: 360,
         child: historyAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoading(),
           error: (e, _) => Center(child: ErrorView(error: e, onRetry: () => ref.invalidate(employeeSalaryHistoryProvider))),
           data: (history) {
             if (history.isEmpty) {

@@ -30,18 +30,23 @@ class BranchReportDatasource {
     required DateTime to,
     String search = '',
     int? weekday,
+    String? counterId,
     required int page,
   }) async {
-    final res = await _client.rpc('branch_report_page', params: {
-      'p_kind': kind,
-      'p_branch_id': branchId.isEmpty ? null : branchId,
-      'p_from': _d(from),
-      'p_to': _d(to),
-      'p_search': search.isEmpty ? null : search,
-      'p_weekday': weekday,
-      'p_limit': pageSize,
-      'p_offset': (page - 1) * pageSize,
-    });
+    final res = await _client.rpc(
+      'branch_report_page',
+      params: {
+        'p_kind': kind,
+        'p_branch_id': branchId.isEmpty ? null : branchId,
+        'p_from': _d(from),
+        'p_to': _d(to),
+        'p_search': search.isEmpty ? null : search,
+        'p_weekday': weekday,
+        'p_limit': pageSize,
+        'p_offset': (page - 1) * pageSize,
+        if (counterId != null) 'p_counter_id': counterId,
+      },
+    );
     final m = Map<String, dynamic>.from(res as Map);
     final totals = <String, double>{
       for (final e in Map<String, dynamic>.from(m['totals'] as Map).entries)

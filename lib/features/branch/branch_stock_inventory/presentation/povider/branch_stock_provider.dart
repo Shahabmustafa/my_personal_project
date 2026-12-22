@@ -24,8 +24,11 @@ class BranchStockNotifier extends PaginatedListNotifier<BranchStockModel> {
   final String _branchId;
   final BranchStockView _view;
 
-  BranchStockNotifier(this._repo, this._branchId,
-      [this._view = BranchStockView.all]);
+  BranchStockNotifier(
+    this._repo,
+    this._branchId, [
+    this._view = BranchStockView.all,
+  ]);
 
   @override
   Future<PageResult<BranchStockModel>> fetchPage(PageRequest request) =>
@@ -33,45 +36,52 @@ class BranchStockNotifier extends PaginatedListNotifier<BranchStockModel> {
 }
 
 StateNotifierProvider<BranchStockNotifier, PaginatedListState<BranchStockModel>>
-    _stockProviderFor(BranchStockView view) => StateNotifierProvider<
-            BranchStockNotifier, PaginatedListState<BranchStockModel>>(
-          (ref) {
-            final notifier = BranchStockNotifier(
-              ref.read(branchStockRepositoryProvider),
-              ref.watch(currentBranchIdProvider),
-              view,
-            );
-            // Realtime — sale, return, exchange, claim, transfer ya assign
-            // accept se quantity badalte hi list update (bina Refresh).
-            ref.listen(tableChangesProvider('branch_stock_inventory'),
-                (_, _) => notifier.reloadLoaded());
-            return notifier;
-          },
-        );
+_stockProviderFor(BranchStockView view) =>
+    StateNotifierProvider<
+      BranchStockNotifier,
+      PaginatedListState<BranchStockModel>
+    >((ref) {
+      final notifier = BranchStockNotifier(
+        ref.read(branchStockRepositoryProvider),
+        ref.watch(currentBranchIdProvider),
+        view,
+      );
+      // Realtime — sale, return, exchange, claim, transfer ya assign
+      // accept se quantity badalte hi list update (bina Refresh).
+      ref.listen(
+        tableChangesProvider('branch_stock_inventory'),
+        (_, _) => notifier.reloadLoaded(),
+      );
+      return notifier;
+    });
 
 final branchStockProvider = _stockProviderFor(BranchStockView.all);
 final branchB1g1StockProvider = _stockProviderFor(BranchStockView.b1g1);
-final branchDiscountStockProvider =
-    _stockProviderFor(BranchStockView.discount);
+final branchDiscountStockProvider = _stockProviderFor(BranchStockView.discount);
 
 StateNotifierProvider<BranchStockNotifier, PaginatedListState<BranchStockModel>>
-    branchStockProviderFor(BranchStockView view) => switch (view) {
-          BranchStockView.all => branchStockProvider,
-          BranchStockView.b1g1 => branchB1g1StockProvider,
-          BranchStockView.discount => branchDiscountStockProvider,
-        };
+branchStockProviderFor(BranchStockView view) => switch (view) {
+  BranchStockView.all => branchStockProvider,
+  BranchStockView.b1g1 => branchB1g1StockProvider,
+  BranchStockView.discount => branchDiscountStockProvider,
+};
 
 // ── Head office: saari branches ka stock ──────────────────────────────────
-final allBranchStockProvider = StateNotifierProvider<BranchStockNotifier,
-    PaginatedListState<BranchStockModel>>((ref) {
-  final notifier = BranchStockNotifier(
-    ref.read(branchStockRepositoryProvider),
-    BranchStockDatasource.allBranchesId,
-  );
-  ref.listen(tableChangesProvider('branch_stock_inventory'),
-      (_, _) => notifier.reloadLoaded());
-  return notifier;
-});
+final allBranchStockProvider =
+    StateNotifierProvider<
+      BranchStockNotifier,
+      PaginatedListState<BranchStockModel>
+    >((ref) {
+      final notifier = BranchStockNotifier(
+        ref.read(branchStockRepositoryProvider),
+        BranchStockDatasource.allBranchesId,
+      );
+      ref.listen(
+        tableChangesProvider('branch_stock_inventory'),
+        (_, _) => notifier.reloadLoaded(),
+      );
+      return notifier;
+    });
 
 // ── Aggregate stats (server-side RPC) ─────────────────────────────────────
 class BranchStockStats {
@@ -84,18 +94,20 @@ class BranchStockStats {
   /// Poore branch stock mein 1–4 pairs / 0 pairs wale SKUs (filter se aazad).
   final int lowCount;
   final int outCount;
-  const BranchStockStats(
-      {this.totalProducts = 0,
-      this.totalQuantity = 0,
-      this.totalSalePrice = 0,
-      this.totalPurchasePrice = 0,
-      this.lowStockCount = 0,
-      this.lowCount = 0,
-      this.outCount = 0});
+  const BranchStockStats({
+    this.totalProducts = 0,
+    this.totalQuantity = 0,
+    this.totalSalePrice = 0,
+    this.totalPurchasePrice = 0,
+    this.lowStockCount = 0,
+    this.lowCount = 0,
+    this.outCount = 0,
+  });
 }
 
-final branchStockStatsProvider =
-    FutureProvider.autoDispose<BranchStockStats>((ref) async {
+final branchStockStatsProvider = FutureProvider.autoDispose<BranchStockStats>((
+  ref,
+) async {
   ref.watch(tableChangesProvider('branch_stock_inventory'));
   final bid = ref.watch(currentBranchIdProvider);
   if (bid.isEmpty) return const BranchStockStats();
@@ -108,45 +120,49 @@ final branchStockStatsProvider =
 /// Head office cards — chuni hui branch, warna saari branches ka jor.
 final allBranchStockStatsProvider =
     FutureProvider.autoDispose<BranchStockStats>((ref) async {
-  ref.watch(tableChangesProvider('branch_stock_inventory'));
-  final f = ref.watch(allBranchStockProvider.select((s) => s.filters));
-  final selected = f['branch_id'] as String?;
-  final ids = selected != null
-      ? [selected]
-      : [for (final b in ref.watch(branchProvider).branches) b.id];
-  final all = await Future.wait([for (final id in ids) _branchStats(id, f)]);
-  int sum(int Function(BranchStockStats) of) =>
-      all.fold(0, (a, s) => a + of(s));
-  return BranchStockStats(
-    totalProducts: sum((s) => s.totalProducts),
-    totalQuantity: sum((s) => s.totalQuantity),
-    totalSalePrice: all.fold(0.0, (a, s) => a + s.totalSalePrice),
-    totalPurchasePrice: all.fold(0.0, (a, s) => a + s.totalPurchasePrice),
-    lowStockCount: sum((s) => s.lowStockCount),
-    lowCount: sum((s) => s.lowCount),
-    outCount: sum((s) => s.outCount),
-  );
-});
+      ref.watch(tableChangesProvider('branch_stock_inventory'));
+      final f = ref.watch(allBranchStockProvider.select((s) => s.filters));
+      final selected = f['branch_id'] as String?;
+      final ids = selected != null
+          ? [selected]
+          : [for (final b in ref.watch(branchProvider).branches) b.id];
+      final all = await Future.wait([
+        for (final id in ids) _branchStats(id, f),
+      ]);
+      int sum(int Function(BranchStockStats) of) =>
+          all.fold(0, (a, s) => a + of(s));
+      return BranchStockStats(
+        totalProducts: sum((s) => s.totalProducts),
+        totalQuantity: sum((s) => s.totalQuantity),
+        totalSalePrice: all.fold(0.0, (a, s) => a + s.totalSalePrice),
+        totalPurchasePrice: all.fold(0.0, (a, s) => a + s.totalPurchasePrice),
+        lowStockCount: sum((s) => s.lowStockCount),
+        lowCount: sum((s) => s.lowCount),
+        outCount: sum((s) => s.outCount),
+      );
+    });
 
 Future<BranchStockStats> _branchStats(
   String bid,
   Map<String, Object?> f,
 ) async {
-  final res = await Supabase.instance.client.rpc('branch_stock_stats', params: {
-    'p_branch_id': bid,
-    'p_level': f['stock_level'],
-    'p_category_id': f['category_id'],
-    'p_type_id': f['type_id'],
-    'p_brand_id': f['brand_id'],
-    'p_size_id': f['size_id'],
-  });
+  final res = await Supabase.instance.client.rpc(
+    'branch_stock_stats',
+    params: {
+      'p_branch_id': bid,
+      'p_level': f['stock_level'],
+      'p_category_id': f['category_id'],
+      'p_type_id': f['type_id'],
+      'p_brand_id': f['brand_id'],
+      'p_size_id': f['size_id'],
+    },
+  );
   final j = (res as Map).cast<String, dynamic>();
   return BranchStockStats(
     totalProducts: (j['total_skus'] as num?)?.toInt() ?? 0,
     totalQuantity: (j['total_qty'] as num?)?.toInt() ?? 0,
     totalSalePrice: (j['total_value'] as num?)?.toDouble() ?? 0,
-    totalPurchasePrice:
-        (j['total_purchase_value'] as num?)?.toDouble() ?? 0,
+    totalPurchasePrice: (j['total_purchase_value'] as num?)?.toDouble() ?? 0,
     lowStockCount: (j['low_stock_count'] as num?)?.toInt() ?? 0,
     lowCount: (j['low_count'] as num?)?.toInt() ?? 0,
     outCount: (j['out_count'] as num?)?.toInt() ?? 0,
@@ -156,28 +172,29 @@ Future<BranchStockStats> _branchStats(
 /// Buy 1 Get 1 / Discount screen ke cards — us view ke saare stock ka total.
 final branchViewStatsProvider = FutureProvider.autoDispose
     .family<BranchStockStats, BranchStockView>((ref, view) async {
-  ref.watch(tableChangesProvider('branch_stock_inventory'));
-  final bid = ref.watch(currentBranchIdProvider);
-  if (bid.isEmpty) return const BranchStockStats();
-  final rows =
-      await ref.read(branchStockRepositoryProvider).fetchQtyPrice(bid, view);
-  var qty = 0, low = 0, out = 0;
-  var value = 0.0;
-  for (final r in rows) {
-    qty += r.quantity;
-    value += r.quantity * r.salePrice;
-    if (r.quantity <= 0) {
-      out++;
-    } else if (r.quantity < 5) {
-      low++;
-    }
-  }
-  return BranchStockStats(
-    totalProducts: rows.length,
-    totalQuantity: qty,
-    totalSalePrice: value,
-    lowStockCount: low + out,
-    lowCount: low,
-    outCount: out,
-  );
-});
+      ref.watch(tableChangesProvider('branch_stock_inventory'));
+      final bid = ref.watch(currentBranchIdProvider);
+      if (bid.isEmpty) return const BranchStockStats();
+      final rows = await ref
+          .read(branchStockRepositoryProvider)
+          .fetchQtyPrice(bid, view);
+      var qty = 0, low = 0, out = 0;
+      var value = 0.0;
+      for (final r in rows) {
+        qty += r.quantity;
+        value += r.quantity * r.salePrice;
+        if (r.quantity <= 0) {
+          out++;
+        } else if (r.quantity < 5) {
+          low++;
+        }
+      }
+      return BranchStockStats(
+        totalProducts: rows.length,
+        totalQuantity: qty,
+        totalSalePrice: value,
+        lowStockCount: low + out,
+        lowCount: low,
+        outCount: out,
+      );
+    });

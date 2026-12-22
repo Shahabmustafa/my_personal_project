@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -51,7 +52,11 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
   String? _filterBranch; // destination branch id
   DateTime? _fromDate; // assigned-on range (inclusive)
   DateTime? _toDate;
-  late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
+  late final _pager = ClientPager(
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
 
   @override
   void dispose() {
@@ -155,7 +160,12 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       branchLabel: 'Sent To Branch',
       allLabel: 'All branches',
       branches: branches,
-      current: (branch: _filterBranch, branch2: null, from: _fromDate, to: _toDate),
+      current: (
+        branch: _filterBranch,
+        branch2: null,
+        from: _fromDate,
+        to: _toDate,
+      ),
       statusOptions: _statusOptions,
       status: _filterStatus,
       onStatus: (v) => _filterStatus = v,
@@ -189,9 +199,10 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
                   icon: const Icon(Icons.arrow_back),
                 ),
                 const SizedBox(width: 4),
-                const Text('New Stock Transfer',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const Text(
+                  'New Stock Transfer',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -223,8 +234,9 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
     );
 
     // Header buttons ek jaisa height / shape / padding.
-    final btnShape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+    final btnShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+    );
     const btnSize = Size(0, 44);
     const btnPadding = EdgeInsets.symmetric(horizontal: 16);
 
@@ -297,7 +309,10 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
           const SizedBox(height: 16),
           transfersAsync.when(
             loading: () => const SizedBox.shrink(),
-            error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(sentTransfersProvider)),
+            error: (e, _) => InlineError(
+              e,
+              onRetry: () => ref.invalidate(sentTransfersProvider),
+            ),
             data: (transfers) {
               final filtered = transfers.where((t) {
                 if (!_matchesFilters(t)) return false;
@@ -353,10 +368,15 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
                   const SizedBox(height: 16),
 
                   // ── Status filter chips ──────────────────────────────
-                  Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(transfers, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+                  Builder(
+                    builder: (_) {
+                      _statusOptions = buildStatusOptions(
+                        transfers,
+                        (x) => x.status,
+                      );
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ],
               );
             },
@@ -368,11 +388,12 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
               children: [
                 Positioned.fill(
                   child: transfersAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    loading: () => const AppLoading(),
                     error: (e, _) => Center(
-                      child: ErrorView(error: e, onRetry: () => ref.invalidate(sentTransfersProvider)),
+                      child: ErrorView(
+                        error: e,
+                        onRetry: () => ref.invalidate(sentTransfersProvider),
+                      ),
                     ),
                     data: (transfers) {
                       final filtered = transfers.where((t) {
@@ -420,7 +441,8 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
                           Expanded(
                             child: _TransferTable(
                               rows: pageRows,
-                              onLoadMore: () => _pager.loadMore(filtered.length),
+                              onLoadMore: () =>
+                                  _pager.loadMore(filtered.length),
                               isLoadingMore: _pager.isLoading,
                               selectedId: _selected?.id,
                               onView: _openDetail,
@@ -455,8 +477,6 @@ class _BranchTransferScreenState extends ConsumerState<BranchTransferScreen> {
       ),
     );
   }
-
-  
 }
 
 String _fmtAmt(double v) =>
@@ -506,11 +526,7 @@ class _NewTransferForm extends ConsumerWidget {
                     ref.read(branchTransferProvider.notifier).resetTransfer(),
                 child: const Padding(
                   padding: EdgeInsets.all(2),
-                  child: AppIcon(
-                    AppIcons.refresh,
-                    size: 17,
-                    color: Colors.red,
-                  ),
+                  child: AppIcon(AppIcons.refresh, size: 17, color: Colors.red),
                 ),
               ),
             ),
@@ -524,7 +540,10 @@ class _NewTransferForm extends ConsumerWidget {
         height: 48,
         child: Center(child: LinearProgressIndicator()),
       ),
-      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(otherBranchesProvider)),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(otherBranchesProvider),
+      ),
       data: (branches) => DropdownSearch<BranchModel>(
         clickProps: appDropdownClickProps,
         suffixProps: appDropdownSuffixProps,
@@ -556,7 +575,8 @@ class _NewTransferForm extends ConsumerWidget {
           fit: FlexFit.loose,
           showSearchBox: true,
           constraints: const BoxConstraints(maxHeight: 260),
-          searchFieldProps: const TextFieldProps(cursorHeight: 16, 
+          searchFieldProps: const TextFieldProps(
+            cursorHeight: 16,
             decoration: InputDecoration(
               hintText: 'Search branch...',
               prefixIcon: TextFieldIcon(AppIcons.search, size: 18),
@@ -657,29 +677,30 @@ class _TransferFooter extends ConsumerWidget {
 
     final isMobile = Responsive(context).isMobile;
 
-    Widget stat(String label, String value, {Color color = _primary}) =>
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-          ],
-        );
+    Widget stat(String label, String value, {Color color = _primary}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+      ],
+    );
 
-    final totalValue =
-        state.cartItems.fold<double>(0, (s, i) => s + i.lineTotal);
+    final totalValue = state.cartItems.fold<double>(
+      0,
+      (s, i) => s + i.lineTotal,
+    );
     final pairsBlock = stat('Total Pairs', '${state.totalQuantity}');
     final itemsBlock = stat(
       'Items',
@@ -746,7 +767,7 @@ class _TransferFooter extends ConsumerWidget {
     final sendButton = state.isSaving
         ? const SizedBox(
             width: 180,
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            child: AppLoading(),
           )
         : FilledButton.icon(
             icon: const AppIcon(AppIcons.sendOutlined, size: 18),
@@ -1179,7 +1200,7 @@ class _TransferDetailBody extends StatelessWidget {
         if (loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           )
         else if (detail == null)
           const Padding(

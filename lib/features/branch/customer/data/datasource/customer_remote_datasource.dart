@@ -19,13 +19,15 @@ class CustomerRemoteDatasource {
         query = query.eq('is_walkin', true);
       } else {
         query = query.or(
-            'branch_id.in.(${branchIds.join(',')}),is_walkin.eq.true');
+          'branch_id.in.(${branchIds.join(',')}),is_walkin.eq.true',
+        );
       }
     }
     if (request.search.isNotEmpty) {
       final q = request.search;
       query = query.or(
-          'name.ilike.%$q%,phone_number.ilike.%$q%,email.ilike.%$q%,address.ilike.%$q%');
+        'name.ilike.%$q%,phone_number.ilike.%$q%,email.ilike.%$q%,address.ilike.%$q%',
+      );
     }
     final result = await runSupabasePage(
       query.order('is_walkin', ascending: false).order('name'),
@@ -60,7 +62,8 @@ class CustomerRemoteDatasource {
 
   /// Fetch customers for multiple branches, plus the shared Walk-in Customer.
   Future<List<CustomerModel>> getCustomersForBranches(
-      List<String> branchIds) async {
+    List<String> branchIds,
+  ) async {
     if (branchIds.isEmpty) return [];
     final ids = branchIds.join(',');
     final data = await _client
@@ -84,8 +87,7 @@ class CustomerRemoteDatasource {
           .eq('phone_number', customer.phoneNumber)
           .maybeSingle();
       if (existing != null) {
-        throw Exception(
-            'A customer with this phone number already exists');
+        throw Exception('A customer with this phone number already exists');
       }
     }
     final data = await _client

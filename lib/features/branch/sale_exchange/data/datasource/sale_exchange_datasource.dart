@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../branch_counters/data/counter_filter.dart';
 import '../model/sale_exchange_model.dart';
 
 class SaleExchangeDatasource {
@@ -69,72 +70,87 @@ class SaleExchangeDatasource {
     final exchange = SaleExchangeModel.fromJson(exchangeRes);
 
     if (returnItems.isNotEmpty) {
-      await _client.from('sale_exchange_return_items').insert(
+      await _client
+          .from('sale_exchange_return_items')
+          .insert(
             returnItems
-                .map((item) => {
-                      'sale_exchange_id': exchange.id,
-                      'branch_id': branchId,
-                      'branch_stock_id': item.branchStockId,
-                      // Invoice item ya (dobara exchange mein) pichle exchange ki item.
-                      'original_sale_invoice_item_id':
-                          item.originalItemId.isEmpty ? null : item.originalItemId,
-                      'original_exchange_new_item_id': item.originalExchangeItemId,
-                      'product_id': item.productId,
-                      'size_id': item.sizeId,
-                      'color_id': item.colorId,
-                      'brand_id': item.brandId,
-                      'category_id': item.categoryId,
-                      'type_id': item.typeId,
-                      'barcode': item.barcode,
-                      'quantity': item.quantity,
-                      'sale_price': item.salePrice,
-                      'purchase_price': item.purchasePrice,
-                      'discount_pct': item.discountPct,
-                      'discount': item.discountAmount * item.quantity,
-                      'total_price': item.lineTotal,
-                    })
+                .map(
+                  (item) => {
+                    'sale_exchange_id': exchange.id,
+                    'branch_id': branchId,
+                    'branch_stock_id': item.branchStockId,
+                    // Invoice item ya (dobara exchange mein) pichle exchange ki item.
+                    'original_sale_invoice_item_id':
+                        item.originalItemId.isEmpty || item.isManual
+                        ? null
+                        : item.originalItemId,
+                    'original_exchange_new_item_id':
+                        item.originalExchangeItemId,
+                    'product_id': item.productId,
+                    'size_id': item.sizeId,
+                    'color_id': item.colorId,
+                    'brand_id': item.brandId,
+                    'category_id': item.categoryId,
+                    'type_id': item.typeId,
+                    'barcode': item.barcode,
+                    'quantity': item.quantity,
+                    'sale_price': item.salePrice,
+                    'purchase_price': item.purchasePrice,
+                    'discount_pct': item.discountPct,
+                    'discount': item.discountAmount * item.quantity,
+                    'total_price': item.lineTotal,
+                  },
+                )
                 .toList(),
           );
     }
 
     if (newItems.isNotEmpty) {
-      await _client.from('sale_exchange_new_items').insert(
+      await _client
+          .from('sale_exchange_new_items')
+          .insert(
             newItems
-                .map((item) => {
-                      'sale_exchange_id': exchange.id,
-                      'branch_id': branchId,
-                      'branch_stock_id': item.branchStockId,
-                      'product_id': item.productId,
-                      'size_id': item.sizeId,
-                      'color_id': item.colorId,
-                      'brand_id': item.brandId,
-                      'category_id': item.categoryId,
-                      'type_id': item.typeId,
-                      'barcode': item.barcode,
-                      'quantity': item.quantity,
-                      'sale_price': item.salePrice,
-                      'purchase_price': item.purchasePrice,
-                      'discount_pct': item.discountPct,
-                      'discount': item.discountAmount * item.quantity,
-                      'total_price': item.lineTotal,
-                    })
+                .map(
+                  (item) => {
+                    'sale_exchange_id': exchange.id,
+                    'branch_id': branchId,
+                    'branch_stock_id': item.branchStockId,
+                    'product_id': item.productId,
+                    'size_id': item.sizeId,
+                    'color_id': item.colorId,
+                    'brand_id': item.brandId,
+                    'category_id': item.categoryId,
+                    'type_id': item.typeId,
+                    'barcode': item.barcode,
+                    'quantity': item.quantity,
+                    'sale_price': item.salePrice,
+                    'purchase_price': item.purchasePrice,
+                    'discount_pct': item.discountPct,
+                    'discount': item.discountAmount * item.quantity,
+                    'total_price': item.lineTotal,
+                  },
+                )
                 .toList(),
           );
     }
 
     if (payments.isNotEmpty) {
-      await _client.from('sale_exchange_payments').insert(
+      await _client
+          .from('sale_exchange_payments')
+          .insert(
             payments
-                .map((p) => {
-                      'sale_exchange_id': exchange.id,
-                      'branch_id': branchId,
-                      if (cashBranchId != null && cashBranchId != branchId)
-                        'cash_branch_id': cashBranchId,
-                      'bank_entry_id': p.bankEntryId,
-                      'direction': p.direction,
-                      'payment_type': p.type,
-                      'amount': p.amount,
-                    })
+                .map(
+                  (p) => {
+                    'sale_exchange_id': exchange.id,
+                    'branch_id': branchId,
+                    if (cashBranchId != null && cashBranchId != branchId)
+                      'cash_branch_id': cashBranchId,
+                    'bank_entry_id': p.bankEntryId,
+                    'direction': p.direction,
+                    'payment_type': p.type,
+                    'amount': p.amount,
+                  },
+                )
                 .toList(),
           );
     }
@@ -150,12 +166,13 @@ class SaleExchangeDatasource {
     final res = await _client
         .from('sale_exchanges')
         .select(
-            'exchange_number, '
-            'sale_exchange_new_items(id, branch_stock_id, product_id, size_id, color_id, '
-            'brand_id, category_id, type_id, barcode, quantity, sale_price, purchase_price, '
-            'discount_pct, products(article_name), sizes(number), colors(name), brands(name), '
-            'categories(name), types(name)), '
-            'sale_exchange_return_items(original_exchange_new_item_id, quantity)')
+          'exchange_number, '
+          'sale_exchange_new_items(id, branch_stock_id, product_id, size_id, color_id, '
+          'brand_id, category_id, type_id, barcode, quantity, sale_price, purchase_price, '
+          'discount_pct, products(article_name), sizes(number), colors(name), brands(name), '
+          'categories(name), types(name)), '
+          'sale_exchange_return_items(original_exchange_new_item_id, quantity)',
+        )
         .eq('original_invoice_id', invoiceId)
         .order('created_at', ascending: true);
 
@@ -163,10 +180,12 @@ class SaleExchangeDatasource {
     // Kis new item ki kitni quantity pehle hi wapas ho chuki.
     final returned = <String, int>{};
     for (final ex in rows) {
-      for (final r in ((ex as Map)['sale_exchange_return_items'] as List? ?? const [])) {
+      for (final r
+          in ((ex as Map)['sale_exchange_return_items'] as List? ?? const [])) {
         final id = (r as Map)['original_exchange_new_item_id']?.toString();
         if (id == null) continue;
-        returned[id] = (returned[id] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
+        returned[id] =
+            (returned[id] ?? 0) + ((r['quantity'] as num?)?.toInt() ?? 0);
       }
     }
 
@@ -181,31 +200,33 @@ class SaleExchangeDatasource {
         final id = m['id'].toString();
         final qty = (m['quantity'] as num?)?.toInt() ?? 0;
         final left = (qty - (returned[id] ?? 0)).clamp(0, qty);
-        items.add(ReturnCartItem(
-          originalItemId: '',
-          originalExchangeItemId: id,
-          sourceLabel: label,
-          branchStockId: m['branch_stock_id']?.toString() ?? '',
-          barcode: m['barcode']?.toString() ?? '',
-          productId: m['product_id']?.toString() ?? '',
-          productName: name(m['products'], 'article_name') ?? '',
-          sizeId: m['size_id']?.toString() ?? '',
-          sizeName: name(m['sizes'], 'number') ?? '',
-          colorId: m['color_id']?.toString() ?? '',
-          colorName: name(m['colors'], 'name') ?? '',
-          brandId: m['brand_id']?.toString() ?? '',
-          brandName: name(m['brands'], 'name') ?? '',
-          categoryId: m['category_id']?.toString() ?? '',
-          categoryName: name(m['categories'], 'name') ?? '',
-          typeId: m['type_id']?.toString() ?? '',
-          typeName: name(m['types'], 'name') ?? '',
-          maxQuantity: left,
-          soldQuantity: qty,
-          quantity: 0,
-          salePrice: num0(m['sale_price']),
-          purchasePrice: num0(m['purchase_price']),
-          discountPct: num0(m['discount_pct']),
-        ));
+        items.add(
+          ReturnCartItem(
+            originalItemId: '',
+            originalExchangeItemId: id,
+            sourceLabel: label,
+            branchStockId: m['branch_stock_id']?.toString() ?? '',
+            barcode: m['barcode']?.toString() ?? '',
+            productId: m['product_id']?.toString() ?? '',
+            productName: name(m['products'], 'article_name') ?? '',
+            sizeId: m['size_id']?.toString() ?? '',
+            sizeName: name(m['sizes'], 'number') ?? '',
+            colorId: m['color_id']?.toString() ?? '',
+            colorName: name(m['colors'], 'name') ?? '',
+            brandId: m['brand_id']?.toString() ?? '',
+            brandName: name(m['brands'], 'name') ?? '',
+            categoryId: m['category_id']?.toString() ?? '',
+            categoryName: name(m['categories'], 'name') ?? '',
+            typeId: m['type_id']?.toString() ?? '',
+            typeName: name(m['types'], 'name') ?? '',
+            maxQuantity: left,
+            soldQuantity: qty,
+            quantity: 0,
+            salePrice: num0(m['sale_price']),
+            purchasePrice: num0(m['purchase_price']),
+            discountPct: num0(m['discount_pct']),
+          ),
+        );
       }
     }
     return items;
@@ -216,12 +237,18 @@ class SaleExchangeDatasource {
   static const _exchangeSelect =
       '*, sale_exchange_payments(direction, payment_type, amount), customers(name), branch_counters(name), sale_invoices(invoice_number, branch_counters(name))';
 
-  Future<List<SaleExchangeModel>> fetchExchanges(String branchId) async {
-    final res = await _client
+  Future<List<SaleExchangeModel>> fetchExchanges(
+    String branchId, {
+    String? counterId,
+  }) async {
+    var query = _client
         .from('sale_exchanges')
         .select(_exchangeSelect)
-        .eq('branch_id', branchId)
-        .order('created_at', ascending: false);
+        .eq('branch_id', branchId);
+    if (counterId != null) {
+      query = query.or(await counterOrFilter(_client, branchId, counterId));
+    }
+    final res = await query.order('created_at', ascending: false);
 
     return (res as List)
         .map((e) => SaleExchangeModel.fromJson(e as Map<String, dynamic>))
@@ -231,7 +258,9 @@ class SaleExchangeDatasource {
   /// Sirf logged-in salesman ke apne exchanges — salesman dashboard ki
   /// "My Exchanges" screen ke liye.
   Future<List<SaleExchangeModel>> fetchExchangesBySalesman(
-      String branchId, String salesmanId) async {
+    String branchId,
+    String salesmanId,
+  ) async {
     final res = await _client
         .from('sale_exchanges')
         .select(_exchangeSelect)

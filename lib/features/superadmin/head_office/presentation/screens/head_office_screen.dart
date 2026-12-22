@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,7 +102,7 @@ class _HeadOfficeScreenState extends ConsumerState<HeadOfficeScreen> {
           // Content
           Expanded(
             child: headOfficeState.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 : headOfficeState.status == HeadOfficeStatus.error
                     ? _ErrorView(
                         message: headOfficeState.errorMessage ?? 'Error',

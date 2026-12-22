@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -186,7 +187,7 @@ class _HeadOfficeCashCounterScreenState
 
           Expanded(
             child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 // A failed add/edit/delete only shows the snackbar; keep the list.
                 : state.status == HeadOfficeCashCounterStatus.error && state.records.isEmpty
                     ? _ErrorView(

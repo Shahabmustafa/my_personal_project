@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -15,6 +16,7 @@ import '../provider/sale_exchange_provider.dart';
 import '../widgets/sale_exchange_new_cart_table.dart';
 import '../../../sale_invoice/presentation/widgets/sale_product_selector.dart';
 import '../widgets/sale_exchange_return_items_picker.dart';
+import '../widgets/no_invoice_return_picker.dart';
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -36,14 +38,19 @@ class SaleExchangeScreen extends ConsumerWidget {
     final primary = Theme.of(context).colorScheme.primary;
     final isMobile = Responsive(context).isMobile;
 
-    if (state.originalInvoiceLoading || state.originalInvoice == null) {
-      return const Center(child: CircularProgressIndicator());
+    if (state.originalInvoiceLoading ||
+        (state.originalInvoice == null && !state.noInvoice)) {
+      return const AppLoading();
     }
 
-    final invoice = state.originalInvoice!;
+    // Bina invoice exchange mein invoice nahi hoti (customer walk-in).
+    final invoice = state.originalInvoice;
 
     final numberValue = state.numberLoading
-        ? const SizedBox(width: 80, child: LinearProgressIndicator(minHeight: 2))
+        ? const SizedBox(
+            width: 80,
+            child: LinearProgressIndicator(minHeight: 2),
+          )
         : Text(
             state.exchangeNumber.isEmpty ? '...' : state.exchangeNumber,
             style: TextStyle(
@@ -61,9 +68,10 @@ class SaleExchangeScreen extends ConsumerWidget {
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -93,31 +101,43 @@ class SaleExchangeScreen extends ConsumerWidget {
                       'Original Invoice',
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 3),
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          invoice.invoiceNumber,
+                          invoice?.invoiceNumber ?? 'No invoice',
                           style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
                     _headerField(
                       'Customer',
-                      Text(invoice.customerName ?? 'Walk-in Customer',
-                          style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w600)),
+                      Text(
+                        invoice?.customerName ?? 'Walk-in Customer',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                    if (invoice.branchName != null &&
-                        invoice.branchName!.isNotEmpty)
+                    if (invoice?.branchName != null &&
+                        invoice!.branchName!.isNotEmpty)
                       _headerField(
                         'Branch',
-                        Text(invoice.branchName!,
-                            style: const TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.w600)),
+                        Text(
+                          invoice.branchName!,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -127,7 +147,9 @@ class SaleExchangeScreen extends ConsumerWidget {
                 Text(
                   _formatDate(DateTime.now()),
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 end: true,
               ),
@@ -146,9 +168,10 @@ class SaleExchangeScreen extends ConsumerWidget {
                     child: Text(
                       state.isCollect ? 'Collect via' : 'Refund via',
                       style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade600),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ),
                 Expanded(
@@ -182,6 +205,7 @@ class SaleExchangeScreen extends ConsumerWidget {
           label: 'Items being returned',
           hint: 'Customer wapas de raha hai',
         ),
+        if (state.noInvoice) const NoInvoiceReturnPicker(),
         const SaleExchangeReturnItemsPicker(),
         const SizedBox(height: 16),
         const _SectionLabel(
@@ -214,17 +238,15 @@ class SaleExchangeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _headerField(String label, Widget value, {bool end = false}) =>
-      Column(
-        crossAxisAlignment:
-            end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-          const SizedBox(height: 4),
-          value,
-        ],
-      );
+  Widget _headerField(String label, Widget value, {bool end = false}) => Column(
+    crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(label, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+      const SizedBox(height: 4),
+      value,
+    ],
+  );
 
   String _formatDate(DateTime dt) => dfmt.fmtDateTime(dt);
 }
@@ -252,11 +274,14 @@ class _SectionLabel extends StatelessWidget {
             height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            child: Text(step,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800)),
+            child: Text(
+              step,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           Text(
@@ -264,8 +289,10 @@ class _SectionLabel extends StatelessWidget {
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 8),
-          Text(hint,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+          Text(
+            hint,
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+          ),
         ],
       ),
     );
@@ -280,8 +307,11 @@ class _PaymentTypeToggle extends StatelessWidget {
 
   /// Mobile: fill the row width, segments share it equally.
   final bool stretch;
-  const _PaymentTypeToggle(
-      {required this.value, required this.onChanged, this.stretch = false});
+  const _PaymentTypeToggle({
+    required this.value,
+    required this.onChanged,
+    this.stretch = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -291,11 +321,14 @@ class _PaymentTypeToggle extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey.shade300),
       ),
-      child: Row(mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min, children: [
-        _seg('Cash', 'cash', AppIcons.paymentsOutlined, primary),
-        _seg('Card', 'card', AppIcons.creditCardOutlined, primary),
-        _seg('Cash + Card', 'cash_card', AppIcons.syncAlt, primary),
-      ]),
+      child: Row(
+        mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          _seg('Cash', 'cash', AppIcons.paymentsOutlined, primary),
+          _seg('Card', 'card', AppIcons.creditCardOutlined, primary),
+          _seg('Cash + Card', 'cash_card', AppIcons.syncAlt, primary),
+        ],
+      ),
     );
   }
 
@@ -304,29 +337,48 @@ class _PaymentTypeToggle extends StatelessWidget {
     final seg = InkWell(
       onTap: () => onChanged(type),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: stretch ? 6 : 14, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: stretch ? 6 : 14,
+          vertical: 10,
+        ),
         decoration: BoxDecoration(
           color: selected ? primary : Colors.transparent,
           borderRadius: BorderRadius.circular(7),
         ),
         child: Row(
-            mainAxisAlignment:
-                stretch ? MainAxisAlignment.center : MainAxisAlignment.start,
-            children: [
-          AppIcon(icon, size: 16, color: selected ? Colors.white : Colors.grey.shade600),
-          const SizedBox(width: 6),
-          stretch ? Flexible(child: Text(label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: stretch ? 12 : 13,
-                    fontWeight: FontWeight.w600,
-                    color: selected ? Colors.white : Colors.grey.shade700))) : Text(label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: stretch ? 12 : 13,
-                    fontWeight: FontWeight.w600,
-                    color: selected ? Colors.white : Colors.grey.shade700)),
-        ]),
+          mainAxisAlignment: stretch
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            AppIcon(
+              icon,
+              size: 16,
+              color: selected ? Colors.white : Colors.grey.shade600,
+            ),
+            const SizedBox(width: 6),
+            stretch
+                ? Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: stretch ? 12 : 13,
+                        fontWeight: FontWeight.w600,
+                        color: selected ? Colors.white : Colors.grey.shade700,
+                      ),
+                    ),
+                  )
+                : Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: stretch ? 12 : 13,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Colors.white : Colors.grey.shade700,
+                    ),
+                  ),
+          ],
+        ),
       ),
     );
     return stretch ? Expanded(child: seg) : seg;
@@ -335,7 +387,8 @@ class _PaymentTypeToggle extends StatelessWidget {
 
 // ── Salesman / Printer (product selector ki row mein) ───────────────────
 
-InputDecoration _decor(String label, {bool required = false}) => InputDecoration(
+InputDecoration _decor(String label, {bool required = false}) =>
+    InputDecoration(
       labelText: required ? '$label *' : label,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
@@ -351,19 +404,31 @@ class _SalesmanField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(saleExchangeProvider);
-    return ref.watch(salesmenProvider).when(
+    return ref
+        .watch(salesmenProvider)
+        .when(
           loading: () => const _FieldLoading(),
-          error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(salesmenProvider)),
+          error: (e, _) =>
+              InlineError(e, onRetry: () => ref.invalidate(salesmenProvider)),
           data: (list) => DropdownSearch<EmployeeLookupItem>(
             clickProps: appDropdownClickProps,
             suffixProps: appDropdownSuffixProps,
-            items: (f, _) => list.where((e) => e.name.toLowerCase().contains(f.toLowerCase())).toList(),
+            items: (f, _) => list
+                .where((e) => e.name.toLowerCase().contains(f.toLowerCase()))
+                .toList(),
             selectedItem: state.salesman,
             itemAsString: (e) => e.name,
             compareFn: (a, b) => a.id == b.id,
             onSelected: ref.read(saleExchangeProvider.notifier).selectSalesman,
-            decoratorProps: DropDownDecoratorProps(decoration: _decor('Salesman', required: true)),
-            popupProps: const PopupProps.menu(menuProps: appDropdownMenuProps, fit: FlexFit.loose, showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+            decoratorProps: DropDownDecoratorProps(
+              decoration: _decor('Salesman', required: true),
+            ),
+            popupProps: const PopupProps.menu(
+              menuProps: appDropdownMenuProps,
+              fit: FlexFit.loose,
+              showSearchBox: true,
+              constraints: BoxConstraints(maxHeight: 260),
+            ),
           ),
         );
   }
@@ -375,7 +440,8 @@ class _ExchangePaymentRow extends ConsumerStatefulWidget {
   const _ExchangePaymentRow();
 
   @override
-  ConsumerState<_ExchangePaymentRow> createState() => _ExchangePaymentRowState();
+  ConsumerState<_ExchangePaymentRow> createState() =>
+      _ExchangePaymentRowState();
 }
 
 class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
@@ -394,7 +460,8 @@ class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
     final notifier = ref.read(saleExchangeProvider.notifier);
 
     final hasPayment = state.differenceAmount != 0;
-    final showBank = hasPayment &&
+    final showBank =
+        hasPayment &&
         (state.paymentType == 'card' || state.paymentType == 'cash_card');
     final showCash = hasPayment && state.paymentType == 'cash_card';
     if (!showBank) return const SizedBox.shrink();
@@ -407,51 +474,64 @@ class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: adaptiveFieldRow(
- isMobile,
- [
-          Expanded(
-            child: ref.watch(bankEntriesForSaleProvider).when(
-                  loading: () => const _FieldLoading(),
-                  error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(bankEntriesForSaleProvider)),
-                  data: (list) => DropdownSearch<BankEntryLookupItem>(
-                    clickProps: appDropdownClickProps,
-                    suffixProps: appDropdownSuffixProps,
-                    items: (f, _) =>
-                        list.where((e) => e.label.toLowerCase().contains(f.toLowerCase())).toList(),
-                    selectedItem: state.bankEntry,
-                    itemAsString: (e) => e.label,
-                    compareFn: (a, b) => a.id == b.id,
-                    onSelected: notifier.selectBankEntry,
-                    decoratorProps:
-                        DropDownDecoratorProps(decoration: _decor('Bank Account', required: true)),
-                    popupProps: const PopupProps.menu(
-                        menuProps: appDropdownMenuProps,
-                        fit: FlexFit.loose,
-                        showSearchBox: true, constraints: BoxConstraints(maxHeight: 260)),
+      child: adaptiveFieldRow(isMobile, [
+        Expanded(
+          child: ref
+              .watch(bankEntriesForSaleProvider)
+              .when(
+                loading: () => const _FieldLoading(),
+                error: (e, _) => InlineError(
+                  e,
+                  onRetry: () => ref.invalidate(bankEntriesForSaleProvider),
+                ),
+                data: (list) => DropdownSearch<BankEntryLookupItem>(
+                  clickProps: appDropdownClickProps,
+                  suffixProps: appDropdownSuffixProps,
+                  items: (f, _) => list
+                      .where(
+                        (e) => e.label.toLowerCase().contains(f.toLowerCase()),
+                      )
+                      .toList(),
+                  selectedItem: state.bankEntry,
+                  itemAsString: (e) => e.label,
+                  compareFn: (a, b) => a.id == b.id,
+                  onSelected: notifier.selectBankEntry,
+                  decoratorProps: DropDownDecoratorProps(
+                    decoration: _decor('Bank Account', required: true),
+                  ),
+                  popupProps: const PopupProps.menu(
+                    menuProps: appDropdownMenuProps,
+                    fit: FlexFit.loose,
+                    showSearchBox: true,
+                    constraints: BoxConstraints(maxHeight: 260),
                   ),
                 ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: showCash
-                ? TextField(cursorHeight: 16, 
-                    controller: _cashAmountCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
-                    ],
-                    onChanged: (v) => notifier.setCashAmount(double.tryParse(v.trim()) ?? 0),
-                    decoration: _decor('Cash Amount', required: true).copyWith(
-                      helperText: 'Card: Rs. ${state.cardAmount.toStringAsFixed(0)}',
-                      helperStyle: const TextStyle(fontSize: 11),
-                    ),
-                  )
-                : const SizedBox(),
-          ),
-          const Spacer(flex: 2),
-        ],
- ),
+              ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: showCash
+              ? TextField(
+                  cursorHeight: 16,
+                  controller: _cashAmountCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+                  ],
+                  onChanged: (v) =>
+                      notifier.setCashAmount(double.tryParse(v.trim()) ?? 0),
+                  decoration: _decor('Cash Amount', required: true).copyWith(
+                    helperText:
+                        'Card: Rs. ${state.cardAmount.toStringAsFixed(0)}',
+                    helperStyle: const TextStyle(fontSize: 11),
+                  ),
+                )
+              : const SizedBox(),
+        ),
+        const Spacer(flex: 2),
+      ]),
     );
   }
 }
@@ -461,9 +541,9 @@ class _FieldLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-        height: 48,
-        child: Center(child: LinearProgressIndicator()),
-      );
+    height: 48,
+    child: Center(child: LinearProgressIndicator()),
+  );
 }
 
 // ── Footer ─────────────────────────────────────────────────────────────
@@ -487,10 +567,12 @@ class _ExchangeFooter extends ConsumerWidget {
     final isMobile = Responsive(context).isMobile;
     final state = ref.watch(saleExchangeProvider);
 
-    final canSave = !state.isSaving &&
+    final canSave =
+        !state.isSaving &&
         state.returnCartItems.any((i) => i.quantity > 0) &&
         state.newCartItems.isNotEmpty;
-    final canClear = state.returnCartItems.any((i) => i.quantity > 0) ||
+    final canClear =
+        state.returnCartItems.any((i) => i.quantity > 0) ||
         state.newCartItems.isNotEmpty;
 
     final Color diffColor;
@@ -526,17 +608,21 @@ class _ExchangeFooter extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(diffLabel,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: diffColor)),
+              Text(
+                diffLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: diffColor,
+                ),
+              ),
               Text(
                 'Rs. ${state.absDifference.toStringAsFixed(0)}',
                 style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: diffColor),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: diffColor,
+                ),
               ),
             ],
           ),
@@ -544,14 +630,17 @@ class _ExchangeFooter extends ConsumerWidget {
       ),
     );
 
-    final note = TextField(cursorHeight: 16, 
+    final note = TextField(
+      cursorHeight: 16,
       onChanged: (v) => ref.read(saleExchangeProvider.notifier).setNote(v),
       decoration: InputDecoration(
         hintText: 'Note (optional)',
         isDense: true,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
       ),
     );
 
@@ -574,7 +663,10 @@ class _ExchangeFooter extends ConsumerWidget {
               width: 16,
               height: 16,
               child: CircularProgressIndicator(
-                  strokeWidth: 2, color: Colors.white))
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
           : const AppIcon(AppIcons.swapHoriz, size: 18),
       label: const Text('Save Exchange'),
       style: FilledButton.styleFrom(
@@ -586,10 +678,16 @@ class _ExchangeFooter extends ConsumerWidget {
     );
 
     final totals = [
-      _stat('Return Total', '- Rs. ${state.returnTotal.toStringAsFixed(0)}',
-          color: Colors.red.shade700),
-      _stat('New Total', 'Rs. ${state.newTotal.toStringAsFixed(0)}',
-          color: Colors.green.shade700),
+      _stat(
+        'Return Total',
+        '- Rs. ${state.returnTotal.toStringAsFixed(0)}',
+        color: Colors.red.shade700,
+      ),
+      _stat(
+        'New Total',
+        'Rs. ${state.newTotal.toStringAsFixed(0)}',
+        color: Colors.green.shade700,
+      ),
     ];
 
     return Container(
@@ -647,11 +745,14 @@ class _ExchangeFooter extends ConsumerWidget {
       children: [
         Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
         const SizedBox(height: 2),
-        Text(value,
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: color ?? Colors.black87)),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: color ?? Colors.black87,
+          ),
+        ),
       ],
     );
   }
@@ -668,7 +769,8 @@ class _ExchangeFooter extends ConsumerWidget {
       } else if (state.paymentType == 'cash_card') {
         if (state.bankEntry == null) {
           warning = 'Please select a bank account for the card portion';
-        } else if (state.cashAmount <= 0 || state.cashAmount >= state.absDifference) {
+        } else if (state.cashAmount <= 0 ||
+            state.cashAmount >= state.absDifference) {
           warning = 'Enter a cash amount between 0 and the difference amount';
         }
       }
@@ -678,28 +780,42 @@ class _ExchangeFooter extends ConsumerWidget {
       return;
     }
 
-    final returnCount = state.returnCartItems.where((i) => i.quantity > 0).length;
+    final returnCount = state.returnCartItems
+        .where((i) => i.quantity > 0)
+        .length;
     final newCount = state.newCartItems.length;
     final diffLabel = state.isCollect
         ? 'Collect Rs.${state.absDifference.toStringAsFixed(0)}'
         : state.isRefund
-            ? 'Refund Rs.${state.absDifference.toStringAsFixed(0)}'
-            : 'Even exchange';
+        ? 'Refund Rs.${state.absDifference.toStringAsFixed(0)}'
+        : 'Even exchange';
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Row(children: [
-          AppIcon(AppIcons.swapHoriz, color: Colors.green, size: 22),
-          SizedBox(width: 8),
-          Text('Confirm Exchange', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        ]),
-        content: Text('Return $returnCount item(s), add $newCount new item(s) — $diffLabel?'),
+        title: const Row(
+          children: [
+            AppIcon(AppIcons.swapHoriz, color: Colors.green, size: 22),
+            SizedBox(width: 8),
+            Text(
+              'Confirm Exchange',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        content: Text(
+          'Return $returnCount item(s), add $newCount new item(s) — $diffLabel?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.green.shade600),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.green.shade600,
+            ),
             child: const Text('Confirm & Save'),
           ),
         ],
@@ -718,7 +834,11 @@ class _ExchangeFooter extends ConsumerWidget {
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        icon: const AppIcon(AppIcons.checkCircleOutline, color: Colors.green, size: 48),
+        icon: const AppIcon(
+          AppIcons.checkCircleOutline,
+          color: Colors.green,
+          size: 48,
+        ),
         title: const Text('Exchange Saved!'),
         content: const Text('Sale exchange saved successfully.'),
         actions: [

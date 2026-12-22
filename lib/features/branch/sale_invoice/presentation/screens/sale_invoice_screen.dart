@@ -294,10 +294,8 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
     CustomerModel? draft;
     await showDialog<void>(
       context: context,
-      builder: (_) => CustomerFormDialog(
-        branchId: branchId,
-        onSave: (c) => draft = c,
-      ),
+      builder: (_) =>
+          CustomerFormDialog(branchId: branchId, onSave: (c) => draft = c),
     );
     final customer = draft;
     if (customer == null || !mounted) return;
@@ -361,7 +359,9 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                           key: _customerKey,
                           filter: (f) => active
                               .where(
-                                (c) => c.name.toLowerCase().contains(f.toLowerCase()),
+                                (c) => c.name.toLowerCase().contains(
+                                  f.toLowerCase(),
+                                ),
                               )
                               .toList(),
                           selectedItem: state.customer,
@@ -616,10 +616,12 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       final old = prev?.value;
       final now = next.value;
       if (old == null || now == null || old == now) return;
-      AppToast.info(now > 0
-                ? 'Admin changed this branch\'s invoice discount to ${_fmtPct(now)}% '
-                      '(was ${_fmtPct(old)}%).'
-                : 'Admin removed the extra invoice discount for this branch.');
+      AppToast.info(
+        now > 0
+            ? 'Admin changed this branch\'s invoice discount to ${_fmtPct(now)}% '
+                  '(was ${_fmtPct(old)}%).'
+            : 'Admin removed the extra invoice discount for this branch.',
+      );
     });
     // B1G1 lagi invoice par koi aur discount nahi.
     final allowDiscount = branchPct > 0 && !state.b1g1Applied;
@@ -795,8 +797,7 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
                         ),
                       ),
                     ],
-                    if (state.maxRedeemablePoints > 0)
-                      _pointsField(state),
+                    if (state.maxRedeemablePoints > 0) _pointsField(state),
                     netBlock,
                   ],
                 ),
@@ -1166,8 +1167,10 @@ class _HoldButtons extends ConsumerWidget {
                       .read(saleInvoiceProvider.notifier)
                       .holdInvoice();
                   if (!ok) return;
-                  AppToast.info('Invoice put on hold — new invoice started. '
-                        'You can reopen it from "Held".');
+                  AppToast.info(
+                    'Invoice put on hold — new invoice started. '
+                    'You can reopen it from "Held".',
+                  );
                 },
         ),
         const SizedBox(width: 10),
@@ -1243,7 +1246,10 @@ class _HeldInvoicesDialog extends ConsumerWidget {
                                 .resumeHeld(h.id);
                             note == null
                                 ? AppToast.success('Held invoice reopened.')
-                                : AppToast.warning('Held invoice reopened, but:\n$note', seconds: 7);
+                                : AppToast.warning(
+                                    'Held invoice reopened, but:\n$note',
+                                    seconds: 7,
+                                  );
                           },
                           child: const Text('Resume'),
                         ),

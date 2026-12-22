@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
@@ -24,8 +25,10 @@ import 'package:safishoe_app/core/widget/b1g1_stock_badge.dart';
 /// apna [onAdd] (new items cart) aur [buttonLabel] deta hai.
 class SaleProductSelector extends ConsumerStatefulWidget {
   /// Cart mein add karo — kitna asal mein add hua wo return karo.
-  final int Function(WidgetRef ref, BranchStockModel stock, int quantity)? onAdd;
+  final int Function(WidgetRef ref, BranchStockModel stock, int quantity)?
+  onAdd;
   final String buttonLabel;
+
   /// Bar Code se pehle isi row mein dikhne wale fields (jaise exchange ka
   /// Salesman / Printer) — har ek ko Expanded(flex: 3) milta hai.
   final List<Widget> leading;
@@ -86,7 +89,10 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
   /// Article dropdown ki search — product name ke sath color/size/category/
   /// type/barcode se bhi match ho jaye, taaki "Red" ya "42" jaise search se
   /// bhi seedha sahi variant mil jaye.
-  List<BranchStockModel> _filterStock(List<BranchStockModel> all, String query) {
+  List<BranchStockModel> _filterStock(
+    List<BranchStockModel> all,
+    String query,
+  ) {
     final available = all.where((s) => s.quantity > 0);
     if (query.trim().isEmpty) return available.toList();
     final q = query.toLowerCase();
@@ -139,8 +145,10 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
       final stock = _selectedStock;
       if (stock == null || stock.quantity <= 0) return;
       _qtyFocus.requestFocus();
-      _qtyCtrl.selection =
-          TextSelection(baseOffset: 0, extentOffset: _qtyCtrl.text.length);
+      _qtyCtrl.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _qtyCtrl.text.length,
+      );
     });
   }
 
@@ -157,12 +165,16 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
     final qty = requested > 0 ? requested : 1;
     final added = widget.onAdd != null
         ? widget.onAdd!(ref, stock, qty)
-        : ref.read(saleInvoiceProvider.notifier).addCartItem(stock, quantity: qty);
+        : ref
+              .read(saleInvoiceProvider.notifier)
+              .addCartItem(stock, quantity: qty);
 
     if (added < requested) {
-      AppToast.warning(added <= 0
+      AppToast.warning(
+        added <= 0
             ? 'Only ${stock.quantity} in stock — already in cart'
-            : 'Only ${stock.quantity} in stock — added $added instead of $requested');
+            : 'Only ${stock.quantity} in stock — added $added instead of $requested',
+      );
     }
 
     _barcodeCtrl.clear();
@@ -191,8 +203,12 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
     return stockAsync.when(
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.
       skipLoadingOnReload: true,
-      loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(branchStockCacheProvider)),
+      loading: () =>
+          const AppLoading(),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(branchStockCacheProvider),
+      ),
       data: (allStock) {
         // Taza list se selected article — sale/return ke baad qty purani na rahe.
         final sel = _selectedStock;
@@ -211,131 +227,159 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
 
         final isMobile = Responsive(context).isMobile;
 
-        final barcodeField = TextField(cursorHeight: 16, 
-                  controller: _barcodeCtrl,
-                  focusNode: _barcodeFocus,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: 'Bar Code',
-                    hintText: 'Scan barcode...',
-                    helperText: widget.showShortcutHints ? 'Shortcut: Ctrl + B' : null,
-                    helperStyle: const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3)),
-                    prefixIcon: const TextFieldIcon(AppIcons.qrCodeScanner, size: 18),
-                    errorText: _barcodeNotFound ? 'Not found' : null,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                  ),
-                  onSubmitted: (_) => _onBarcodeSubmit(allStock),
-                );
+        final barcodeField = TextField(
+          cursorHeight: 16,
+          controller: _barcodeCtrl,
+          focusNode: _barcodeFocus,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: 'Bar Code',
+            hintText: 'Scan barcode...',
+            helperText: widget.showShortcutHints ? 'Shortcut: Ctrl + B' : null,
+            helperStyle: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF8A8FA3),
+            ),
+            prefixIcon: const TextFieldIcon(AppIcons.qrCodeScanner, size: 18),
+            errorText: _barcodeNotFound ? 'Not found' : null,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 14,
+              horizontal: 12,
+            ),
+          ),
+          onSubmitted: (_) => _onBarcodeSubmit(allStock),
+        );
 
         final articleField = KeyboardDropdown<BranchStockModel>(
-                  key: _articleKey,
-                  filter: (f) => _filterStock(allStock, f),
-                  selectedItem: _selectedStock,
-                  itemAsString: (s) {
-                    final variant = _variantLine(s);
-                    final name = s.productName ?? s.productId;
-                    return variant.isEmpty ? name : '$name — $variant';
-                  },
-                  compareFn: (a, b) =>
-                      a.productId == b.productId &&
-                      a.sizeId == b.sizeId &&
-                      a.colorId == b.colorId &&
-                      a.categoryId == b.categoryId &&
-                      a.typeId == b.typeId,
-                  onSelected: (s) {
-                    setState(() {
-                      _selectedStock = s;
-                      _barcodeCtrl.clear();
-                      _barcodeNotFound = false;
-                    });
-                    _focusQty();
-                  },
-                  decoration: _dropDecor('Article').copyWith(
-                    helperText: widget.showShortcutHints ? 'Shortcut: Ctrl + F' : null,
-                    helperStyle: const TextStyle(fontSize: 11, color: Color(0xFF8A8FA3)),
+          key: _articleKey,
+          filter: (f) => _filterStock(allStock, f),
+          selectedItem: _selectedStock,
+          itemAsString: (s) {
+            final variant = _variantLine(s);
+            final name = s.productName ?? s.productId;
+            return variant.isEmpty ? name : '$name — $variant';
+          },
+          compareFn: (a, b) =>
+              a.productId == b.productId &&
+              a.sizeId == b.sizeId &&
+              a.colorId == b.colorId &&
+              a.categoryId == b.categoryId &&
+              a.typeId == b.typeId,
+          onSelected: (s) {
+            setState(() {
+              _selectedStock = s;
+              _barcodeCtrl.clear();
+              _barcodeNotFound = false;
+            });
+            _focusQty();
+          },
+          decoration: _dropDecor('Article').copyWith(
+            helperText: widget.showShortcutHints ? 'Shortcut: Ctrl + F' : null,
+            helperStyle: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF8A8FA3),
+            ),
+          ),
+          maxHeight: 320,
+          searchHint: 'Search article, color, size, category...',
+          itemBuilder: (context, s, isSelected) {
+            final variant = _variantLine(s);
+            return ListTile(
+              dense: true,
+              selected: isSelected,
+              title: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      s.productName ?? s.productId,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
-                  maxHeight: 320,
-                  searchHint: 'Search article, color, size, category...',
-                  itemBuilder: (context, s, isSelected) {
-                    final variant = _variantLine(s);
-                    return ListTile(
-                      dense: true,
-                      selected: isSelected,
-                      title: Row(
-                        children: [
-                          Flexible(
-                            child: Text(s.productName ?? s.productId,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600, fontSize: 13)),
-                          ),
-                          const SizedBox(width: 8),
-                          B1g1StockBadge(variants: [
-                            (
-                              productId: s.productId,
-                              sizeId: s.sizeId,
-                              colorId: s.colorId,
-                              brandId: s.brandId,
-                              categoryId: s.categoryId,
-                              typeId: s.typeId,
-                            ),
-                          ]),
-                        ],
+                  const SizedBox(width: 8),
+                  B1g1StockBadge(
+                    variants: [
+                      (
+                        productId: s.productId,
+                        sizeId: s.sizeId,
+                        colorId: s.colorId,
+                        brandId: s.brandId,
+                        categoryId: s.categoryId,
+                        typeId: s.typeId,
                       ),
-                      subtitle: Text(
-                        variant.isEmpty ? 'Barcode: ${s.barcode}' : '$variant  •  Barcode: ${s.barcode}',
-                        style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-                      ),
-                      trailing: Text('Qty ${s.quantity}',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: s.quantity > 0 ? Colors.green.shade700 : Colors.red)),
-                    );
-                  },
-                );
+                    ],
+                  ),
+                ],
+              ),
+              subtitle: Text(
+                variant.isEmpty
+                    ? 'Barcode: ${s.barcode}'
+                    : '$variant  •  Barcode: ${s.barcode}',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
+              trailing: Text(
+                'Qty ${s.quantity}',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: s.quantity > 0 ? Colors.green.shade700 : Colors.red,
+                ),
+              ),
+            );
+          },
+        );
 
         final stockInfo = _InfoBox(
-                  label: 'In Stock',
-                  value: stock != null ? '$totalQty' : null,
-                  valueColor:
-                      (stock != null && totalQty == 0) ? Colors.red : Colors.green.shade700,
-                );
+          label: 'In Stock',
+          value: stock != null ? '$totalQty' : null,
+          valueColor: (stock != null && totalQty == 0)
+              ? Colors.red
+              : Colors.green.shade700,
+        );
 
         final qtyField = _QtyStepperInput(
-                controller: _qtyCtrl,
-                focusNode: _qtyFocus,
-                max: totalQty,
-                enabled: stock != null && totalQty > 0,
-                primaryColor: primary,
-                onSubmit: (_) {
+          controller: _qtyCtrl,
+          focusNode: _qtyFocus,
+          max: totalQty,
+          enabled: stock != null && totalQty > 0,
+          primaryColor: primary,
+          onSubmit: (_) {
             if (_qtyFits(totalQty)) _addToCart();
           },
-              );
+        );
 
         final addButton = SizedBox(
-                height: 48,
-                child: FilledButton.icon(
-                  icon: const AppIcon(AppIcons.addShoppingCart, size: 18),
-                  label: Text(widget.buttonLabel),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF43A047),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-                  ),
-                  onPressed: (stock != null && totalQty > 0 && _qtyFits(totalQty))
-                        ? _addToCart
-                        : null,
-                ),
-              );
+          height: 48,
+          child: FilledButton.icon(
+            icon: const AppIcon(AppIcons.addShoppingCart, size: 18),
+            label: Text(widget.buttonLabel),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF43A047),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+            ),
+            onPressed: (stock != null && totalQty > 0 && _qtyFits(totalQty))
+                ? _addToCart
+                : null,
+          ),
+        );
 
         return Container(
-          padding: EdgeInsets.fromLTRB(isMobile ? 12 : 16, 8, isMobile ? 12 : 16, 8),
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? 12 : 16,
+            8,
+            isMobile ? 12 : 16,
+            8,
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -406,7 +450,9 @@ class _SaleProductSelectorState extends ConsumerState<SaleProductSelector> {
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: enabled ? Colors.grey.shade300 : Colors.grey.shade200),
+        borderSide: BorderSide(
+          color: enabled ? Colors.grey.shade300 : Colors.grey.shade200,
+        ),
       ),
       disabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -441,8 +487,10 @@ class _InfoBox extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade300),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
       ),
       child: Text(
         isEmpty ? '—' : value!,
@@ -453,8 +501,9 @@ class _InfoBox extends StatelessWidget {
           fontWeight: (!isEmpty && valueColor != null)
               ? FontWeight.w700
               : FontWeight.w500,
-          color:
-              isEmpty ? Colors.grey.shade400 : (valueColor ?? Colors.black87),
+          color: isEmpty
+              ? Colors.grey.shade400
+              : (valueColor ?? Colors.black87),
         ),
       ),
     );
@@ -489,8 +538,10 @@ class _QtyStepperInput extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showLabel) ...[
-          Text('Quantity',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+          Text(
+            'Quantity',
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+          ),
           const SizedBox(height: 4),
         ],
         SizedBox(

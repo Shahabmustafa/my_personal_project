@@ -5,7 +5,8 @@ class SaleExchangeRepository {
   final SaleExchangeDatasource _datasource;
   SaleExchangeRepository(this._datasource);
 
-  Future<String> generateExchangeNumber() => _datasource.generateExchangeNumber();
+  Future<String> generateExchangeNumber() =>
+      _datasource.generateExchangeNumber();
 
   /// Pichle exchanges mein mili items (dobara exchange ke liye).
   Future<List<ReturnCartItem>> getReceivedItems(String invoiceId) =>
@@ -33,35 +34,37 @@ class SaleExchangeRepository {
     required List<ReturnCartItem> returnItems,
     required List<SaleCartItem> newItems,
     required List<ExchangePaymentInput> payments,
-  }) =>
-      _datasource.saveExchange(
-        exchangeNumber: exchangeNumber,
-        branchId: branchId,
-        cashBranchId: cashBranchId,
-        originalInvoiceId: originalInvoiceId,
-        printerId: printerId,
-        cashierId: cashierId,
-        customerId: customerId,
-        salesmanId: salesmanId,
-        returnSubtotal: returnSubtotal,
-        returnDiscount: returnDiscount,
-        returnTotal: returnTotal,
-        newSubtotal: newSubtotal,
-        newDiscount: newDiscount,
-        newTotal: newTotal,
-        differenceAmount: differenceAmount,
-        salesmanCommissionPercent: salesmanCommissionPercent,
-        salesmanCommissionAmount: salesmanCommissionAmount,
-        note: note,
-        returnItems: returnItems,
-        newItems: newItems,
-        payments: payments,
-      );
+  }) => _datasource.saveExchange(
+    exchangeNumber: exchangeNumber,
+    branchId: branchId,
+    cashBranchId: cashBranchId,
+    originalInvoiceId: originalInvoiceId,
+    printerId: printerId,
+    cashierId: cashierId,
+    customerId: customerId,
+    salesmanId: salesmanId,
+    returnSubtotal: returnSubtotal,
+    returnDiscount: returnDiscount,
+    returnTotal: returnTotal,
+    newSubtotal: newSubtotal,
+    newDiscount: newDiscount,
+    newTotal: newTotal,
+    differenceAmount: differenceAmount,
+    salesmanCommissionPercent: salesmanCommissionPercent,
+    salesmanCommissionAmount: salesmanCommissionAmount,
+    note: note,
+    returnItems: returnItems,
+    newItems: newItems,
+    payments: payments,
+  );
 
-  Future<List<SaleExchangeModel>> getExchanges(String branchId) =>
-      _datasource.fetchExchanges(branchId);
+  Future<List<SaleExchangeModel>> getExchanges(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.fetchExchanges(branchId, counterId: counterId);
 
   Future<List<SaleExchangeModel>> getExchangesBySalesman(
-          String branchId, String salesmanId) =>
-      _datasource.fetchExchangesBySalesman(branchId, salesmanId);
+    String branchId,
+    String salesmanId,
+  ) => _datasource.fetchExchangesBySalesman(branchId, salesmanId);
 }

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -114,7 +115,7 @@ class _CompaniesScreenState extends ConsumerState<CompaniesScreen> {
           // Content
           Expanded(
             child: companyState.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppLoading()
                 // A failed add/edit/delete only shows the snackbar; keep the list.
                 : companyState.status == CompanyStatus.error && companyState.companies.isEmpty
                     ? _ErrorView(

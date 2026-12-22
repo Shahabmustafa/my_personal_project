@@ -1,5 +1,6 @@
 import 'package:safishoe_app/core/service/print/receipt_options.dart';
 import 'package:safishoe_app/core/utils/money.dart';
+
 class SaleInvoiceModel {
   final String id;
   final String invoiceNumber;
@@ -10,6 +11,7 @@ class SaleInvoiceModel {
   final String? customerName;
   final String? branchName;
   final String? salesmanId;
+
   /// Jis counter par ye document hai.
   final String? counterName;
   final String? salesmanName;
@@ -18,6 +20,7 @@ class SaleInvoiceModel {
   final double subtotal;
   final double totalDiscount;
   final double invoiceDiscount;
+
   /// Is invoice par use hue loyalty points (1 point = Rs 1) — ye raqam
   /// [invoiceDiscount] mein pehle se shamil hai.
   final int pointsRedeemed;
@@ -32,8 +35,10 @@ class SaleInvoiceModel {
   final List<SaleInvoicePaymentModel> payments;
   final bool hasReturn;
   final bool hasExchange;
+
   /// Is invoice par ab tak hue sab returns ka total (sale_returns.total_amount).
   final double returnedAmount;
+
   /// Exchanges ka farq — customer ne extra diya (+) ya wapas liya (−).
   final double exchangeDifference;
 
@@ -102,25 +107,34 @@ class SaleInvoiceModel {
     return double.tryParse(v.toString()) ?? 0.0;
   }
 
-  factory SaleInvoiceModel.fromJson(Map<String, dynamic> json,
-      {List<SaleInvoiceItemModel> items = const [],
-      List<SaleInvoicePaymentModel> payments = const []}) {
+  factory SaleInvoiceModel.fromJson(
+    Map<String, dynamic> json, {
+    List<SaleInvoiceItemModel> items = const [],
+    List<SaleInvoicePaymentModel> payments = const [],
+  }) {
     final salesmanUser =
-        (json['salesman'] as Map<String, dynamic>?)?['users'] as Map<String, dynamic>?;
+        (json['salesman'] as Map<String, dynamic>?)?['users']
+            as Map<String, dynamic>?;
     final managerUser =
-        (json['manager'] as Map<String, dynamic>?)?['users'] as Map<String, dynamic>?;
+        (json['manager'] as Map<String, dynamic>?)?['users']
+            as Map<String, dynamic>?;
     final customer = json['customers'] as Map<String, dynamic>?;
     final branch = json['branches'] as Map<String, dynamic>?;
     final paymentsJson = payments.isNotEmpty
         ? payments
         : ((json['sale_invoice_payments'] as List?) ?? const [])
-            .map((e) => SaleInvoicePaymentModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) =>
+                    SaleInvoicePaymentModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList();
     final itemsJson = items.isNotEmpty
         ? items
         : ((json['sale_invoice_items'] as List?) ?? const [])
-            .map((e) => SaleInvoiceItemModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) => SaleInvoiceItemModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList();
     final returnsJson = (json['sale_returns'] as List?) ?? const [];
     final exchangesJson = (json['sale_exchanges'] as List?) ?? const [];
     return SaleInvoiceModel(
@@ -155,9 +169,13 @@ class SaleInvoiceModel {
       hasReturn: returnsJson.isNotEmpty,
       hasExchange: exchangesJson.isNotEmpty,
       returnedAmount: returnsJson.fold<double>(
-          0, (s, r) => s + _toDouble((r as Map)['total_amount'])),
+        0,
+        (s, r) => s + _toDouble((r as Map)['total_amount']),
+      ),
       exchangeDifference: exchangesJson.fold<double>(
-          0, (s, r) => s + _toDouble((r as Map)['difference_amount'])),
+        0,
+        (s, r) => s + _toDouble((r as Map)['difference_amount']),
+      ),
     );
   }
 }
@@ -169,7 +187,11 @@ class PaymentInput {
   final double amount;
   final String? bankEntryId;
 
-  const PaymentInput({required this.type, required this.amount, this.bankEntryId});
+  const PaymentInput({
+    required this.type,
+    required this.amount,
+    this.bankEntryId,
+  });
 }
 
 class SaleInvoicePaymentModel {
@@ -296,11 +318,14 @@ class SaleInvoiceItemModel {
       totalPrice: _toDouble(json['total_price']),
       isB1g1: json['is_b1g1'] as bool? ?? false,
       b1g1FreeQty: (json['b1g1_free_qty'] as num? ?? 0).toInt(),
-      productName: (json['products'] as Map<String, dynamic>?)?['article_name'] as String?,
+      productName:
+          (json['products'] as Map<String, dynamic>?)?['article_name']
+              as String?,
       sizeName: (json['sizes'] as Map<String, dynamic>?)?['number'] as String?,
       colorName: (json['colors'] as Map<String, dynamic>?)?['name'] as String?,
       brandName: (json['brands'] as Map<String, dynamic>?)?['name'] as String?,
-      categoryName: (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
+      categoryName:
+          (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
       typeName: (json['types'] as Map<String, dynamic>?)?['name'] as String?,
     );
   }
@@ -403,7 +428,8 @@ class SaleCartItem {
 /// Lightweight employee lookup (salesman / manager) with default commission %
 class EmployeeLookupItem {
   final String id; // employee_salary.id
-  final String userId; // users.id — cashier_id is a users FK, not employee_salary
+  final String
+  userId; // users.id — cashier_id is a users FK, not employee_salary
   final String name;
   final String role;
   final double commissionPercent;

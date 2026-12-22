@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 
 import 'paginated_list_state.dart';
@@ -75,7 +76,7 @@ class _PaginatedListViewState<T> extends State<PaginatedListView<T>> {
     final s = widget.state;
 
     if (s.showInitialLoader) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading();
     }
     if (s.showFirstError) {
       return _ErrorView(

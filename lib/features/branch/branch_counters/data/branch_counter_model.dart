@@ -15,13 +15,13 @@ class BranchCounter {
   });
 
   factory BranchCounter.fromJson(Map<String, dynamic> json) => BranchCounter(
-        id: json['id'].toString(),
-        branchId: json['branch_id'].toString(),
-        name: json['name']?.toString() ?? '',
-        managerId: json['manager_id']?.toString(),
-        managerName: (json['users'] as Map<String, dynamic>?)?['username']
-            ?.toString(),
-      );
+    id: json['id'].toString(),
+    branchId: json['branch_id'].toString(),
+    name: json['name']?.toString() ?? '',
+    managerId: json['manager_id']?.toString(),
+    managerName: (json['users'] as Map<String, dynamic>?)?['username']
+        ?.toString(),
+  );
 
   /// "Counter 1 · Ubaid" — dropdowns mein dikhane ke liye.
   String get label =>

@@ -220,6 +220,7 @@ class OverviewDatasource {
     String? branchId,
     int days = 7,
     DateTimeRange? range,
+    String? counterId,
   }) async {
     String day(DateTime d) => d.toIso8601String().substring(0, 10);
     final res = await _client.rpc(
@@ -227,6 +228,7 @@ class OverviewDatasource {
       params: {
         'p_branch_id': branchId,
         'p_days': days,
+        if (counterId != null) 'p_counter_id': counterId,
         if (range != null) ...{
           'p_from': day(range.start),
           'p_to': day(range.end),

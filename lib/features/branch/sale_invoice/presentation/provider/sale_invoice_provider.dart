@@ -1,7 +1,7 @@
 import 'dart:math';
 
-
-import '../../../branch_counters/presentation/branch_counter_providers.dart' show myCounterIdProvider;
+import '../../../branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -40,16 +40,14 @@ final _branchStockRepoForSaleProvider = Provider<BranchStockRepository>(
 );
 
 // ── Branch stock cache (product selector ke liye) ─────────────────────────
-final branchStockCacheProvider = FutureProvider<List<BranchStockModel>>(
-  (ref) {
-    // Realtime — sale, return, exchange, accept ya doosre counter ki sale se
-    // stock badalte hi list reload (page refresh ki zaroorat nahi).
-    ref.watch(tableChangesProvider('branch_stock_inventory'));
-    return ref
-        .read(_branchStockRepoForSaleProvider)
-        .getBranchStock(ref.watch(currentBranchIdProvider));
-  },
-);
+final branchStockCacheProvider = FutureProvider<List<BranchStockModel>>((ref) {
+  // Realtime — sale, return, exchange, accept ya doosre counter ki sale se
+  // stock badalte hi list reload (page refresh ki zaroorat nahi).
+  ref.watch(tableChangesProvider('branch_stock_inventory'));
+  return ref
+      .read(_branchStockRepoForSaleProvider)
+      .getBranchStock(ref.watch(currentBranchIdProvider));
+});
 
 // ── Lookups ───────────────────────────────────────────────────────────────
 
@@ -68,7 +66,9 @@ final branchManagerProvider = FutureProvider<EmployeeLookupItem?>((ref) {
   ref.watch(tableChangesProvider('employee_salary'));
   // Manager khud login ho to sale usi ke counter/commission par jati hai.
   final user = ref.watch(authProvider).user;
-  return ref.read(saleInvoiceRepositoryProvider).getBranchManager(
+  return ref
+      .read(saleInvoiceRepositoryProvider)
+      .getBranchManager(
         ref.watch(currentBranchIdProvider),
         preferUserId: (user?.isManager ?? false) ? user!.id : null,
       );
@@ -152,21 +152,20 @@ class SaleInvoiceListState {
 class SaleInvoiceListNotifier extends StateNotifier<SaleInvoiceListState> {
   final SaleInvoiceRepository _repo;
   final String _branchId;
+  final String? _counterId;
 
-  SaleInvoiceListNotifier(this._repo, this._branchId)
+  SaleInvoiceListNotifier(this._repo, this._branchId, [this._counterId])
     : super(const SaleInvoiceListState());
 
   Future<void> loadInvoices() async {
     if (_branchId.isEmpty) return;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final list = await _repo.getInvoices(_branchId);
+      // Counter par assign manager ko sirf apne counter ki invoices.
+      final list = await _repo.getInvoices(_branchId, counterId: _counterId);
       state = state.copyWith(invoices: list, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: friendlyError(e),
-      );
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }
 }
@@ -176,6 +175,7 @@ final saleInvoiceListProvider =
       (ref) => SaleInvoiceListNotifier(
         ref.read(saleInvoiceRepositoryProvider),
         ref.watch(currentBranchIdProvider),
+        ref.watch(myCounterIdProvider),
       ),
     );
 
@@ -195,22 +195,24 @@ class SaleInvoiceDayListNotifier extends StateNotifier<SaleInvoiceListState> {
     try {
       final from = DateTime(date.year, date.month, date.day);
       final to = DateTime(date.year, date.month, date.day + 1);
-      final list = await _repo.getAllBranchInvoicesByDate(from, to, search: search);
+      final list = await _repo.getAllBranchInvoicesByDate(
+        from,
+        to,
+        search: search,
+      );
       if (!mounted || seq != _seq) return;
       state = state.copyWith(invoices: list, isLoading: false);
     } catch (e) {
       if (!mounted || seq != _seq) return;
-      state = state.copyWith(
-        isLoading: false,
-        error: friendlyError(e),
-      );
+      state = state.copyWith(isLoading: false, error: friendlyError(e));
     }
   }
 }
 
 final exchangeInvoiceListProvider =
     StateNotifierProvider<SaleInvoiceDayListNotifier, SaleInvoiceListState>(
-      (ref) => SaleInvoiceDayListNotifier(ref.read(saleInvoiceRepositoryProvider)),
+      (ref) =>
+          SaleInvoiceDayListNotifier(ref.read(saleInvoiceRepositoryProvider)),
     );
 
 // ── Cart / active invoice state ───────────────────────────────────────────
@@ -298,7 +300,9 @@ class SaleInvoiceState {
   SaleDiscountTierModel? get matchedDiscountTier {
     final eligible = discountTiers.where((t) => itemsTotal >= t.minSaleAmount);
     if (eligible.isEmpty) return null;
-    return eligible.reduce((a, b) => a.minSaleAmount >= b.minSaleAmount ? a : b);
+    return eligible.reduce(
+      (a, b) => a.minSaleAmount >= b.minSaleAmount ? a : b,
+    );
   }
 
   /// Matched tier ka discount, rupees mein — cashier isko badal nahi sakta,
@@ -311,6 +315,7 @@ class SaleInvoiceState {
 
   double get subtotal =>
       cartItems.fold(0, (sum, i) => sum + (i.salePrice * i.quantity));
+
   /// Item-wise discount (B1G1 ke ilawa).
   double get itemDiscount =>
       cartItems.fold(0, (sum, i) => sum + (i.discountAmount * i.quantity));
@@ -320,6 +325,7 @@ class SaleInvoiceState {
 
   /// Items ka net total, invoice-wise extra discount lagne se pehle.
   double get itemsTotal => cartItems.fold(0, (sum, i) => sum + i.lineTotal);
+
   /// Baqi sab discounts ke baad ka bill — points is par lagte hain.
   double get amountBeforePoints =>
       (itemsTotal - invoiceDiscount - autoDiscount).clamp(0, double.infinity);
@@ -419,9 +425,9 @@ class HeldInvoicesNotifier extends StateNotifier<List<HeldInvoice>> {
 
 final heldInvoicesProvider =
     StateNotifierProvider<HeldInvoicesNotifier, List<HeldInvoice>>((ref) {
-  ref.watch(currentBranchIdProvider);
-  return HeldInvoicesNotifier();
-});
+      ref.watch(currentBranchIdProvider);
+      return HeldInvoicesNotifier();
+    });
 
 class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
   final Ref _ref;
@@ -687,27 +693,28 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
   /// Seedha quantity set — koi B1G1 auto add/remove nahi.
   void _setQty(String branchStockId, int quantity) {
     if (quantity <= 0) {
-      _setCart(state.cartItems
-          .where((c) => c.branchStockId != branchStockId)
-          .toList());
+      _setCart(
+        state.cartItems.where((c) => c.branchStockId != branchStockId).toList(),
+      );
       return;
     }
-    _setCart(state.cartItems.map((i) {
-      if (i.branchStockId != branchStockId) return i;
-      // Stock <= 0 'unlimited' nahi hai — quantity badh nahi sakti.
-      final capped = i.availableStock > 0
-          ? quantity.clamp(1, i.availableStock)
-          : (quantity < i.quantity ? quantity : i.quantity);
-      return i.copyWith(quantity: capped);
-    }).toList());
+    _setCart(
+      state.cartItems.map((i) {
+        if (i.branchStockId != branchStockId) return i;
+        // Stock <= 0 'unlimited' nahi hai — quantity badh nahi sakti.
+        final capped = i.availableStock > 0
+            ? quantity.clamp(1, i.availableStock)
+            : (quantity < i.quantity ? quantity : i.quantity);
+        return i.copyWith(quantity: capped);
+      }).toList(),
+    );
   }
 
   void updateItemQuantity(String branchStockId, int quantity) {
     _setQty(branchStockId, quantity);
   }
 
-  void removeItem(String branchStockId) =>
-      updateItemQuantity(branchStockId, 0);
+  void removeItem(String branchStockId) => updateItemQuantity(branchStockId, 0);
 
   /// Cart ki FREE row delete — sirf us line ke free units nikalte hain.
   void removeB1g1FreeUnits(String branchStockId) {
@@ -867,7 +874,10 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
 
   /// [saved] header ko (items ke bagair) cart items + payment se enrich
   /// karta hai — print receipt ke liye extra DB round-trip nahi chahiye.
-  SaleInvoiceModel _withReceiptDetails(SaleInvoiceModel saved, String? counterName) {
+  SaleInvoiceModel _withReceiptDetails(
+    SaleInvoiceModel saved,
+    String? counterName,
+  ) {
     final items = state.cartItems
         .map(
           (c) => SaleInvoiceItemModel(
@@ -1045,45 +1055,40 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
 }
 
 final saleInvoiceProvider =
-    StateNotifierProvider<SaleInvoiceNotifier, SaleInvoiceState>(
-      (ref) {
-        final notifier = SaleInvoiceNotifier(
-          ref,
-          ref.read(saleInvoiceRepositoryProvider),
-          ref.watch(currentBranchIdProvider),
-        );
-        // Manager ki salary Employees mein add/badle (realtime) to Save turant
-        // enable — page refresh ki zaroorat nahi.
-        ref.listen<AsyncValue<EmployeeLookupItem?>>(
-          branchManagerProvider,
-          (_, next) {
-            if (next.hasValue) notifier.setManager(next.value);
-          },
-        );
-        ref.listen(customersForSaleProvider, (_, next) {
-          final list = next.value;
-          if (list != null) notifier.refreshSelectedCustomer(list);
-        });
-        // Admin ke B1G1 offers — load hote hi aur realtime badalne par.
-        // Admin ka branch fixed % — load hote hi aur badalne par (realtime).
-        ref.listen(
-          currentBranchMaxInvoiceDiscountPctProvider,
-          (_, next) => notifier.setBranchDiscountPct(next.value ?? 0),
-          fireImmediately: true,
-        );
-        // Admin ke discount tiers — badalte hi (realtime) naye tiers lagao.
-        ref.listen(
-          saleDiscountTiersProvider,
-          (_, next) {
-            final tiers = next.value;
-            if (tiers != null) notifier.setDiscountTiers(tiers);
-          },
-        );
-        ref.listen(
-          runningB1g1OffersProvider,
-          (_, next) => notifier.setB1g1Offers(next.value ?? const []),
-          fireImmediately: true,
-        );
-        return notifier;
-      },
-    );
+    StateNotifierProvider<SaleInvoiceNotifier, SaleInvoiceState>((ref) {
+      final notifier = SaleInvoiceNotifier(
+        ref,
+        ref.read(saleInvoiceRepositoryProvider),
+        ref.watch(currentBranchIdProvider),
+      );
+      // Manager ki salary Employees mein add/badle (realtime) to Save turant
+      // enable — page refresh ki zaroorat nahi.
+      ref.listen<AsyncValue<EmployeeLookupItem?>>(branchManagerProvider, (
+        _,
+        next,
+      ) {
+        if (next.hasValue) notifier.setManager(next.value);
+      });
+      ref.listen(customersForSaleProvider, (_, next) {
+        final list = next.value;
+        if (list != null) notifier.refreshSelectedCustomer(list);
+      });
+      // Admin ke B1G1 offers — load hote hi aur realtime badalne par.
+      // Admin ka branch fixed % — load hote hi aur badalne par (realtime).
+      ref.listen(
+        currentBranchMaxInvoiceDiscountPctProvider,
+        (_, next) => notifier.setBranchDiscountPct(next.value ?? 0),
+        fireImmediately: true,
+      );
+      // Admin ke discount tiers — badalte hi (realtime) naye tiers lagao.
+      ref.listen(saleDiscountTiersProvider, (_, next) {
+        final tiers = next.value;
+        if (tiers != null) notifier.setDiscountTiers(tiers);
+      });
+      ref.listen(
+        runningB1g1OffersProvider,
+        (_, next) => notifier.setB1g1Offers(next.value ?? const []),
+        fireImmediately: true,
+      );
+      return notifier;
+    });

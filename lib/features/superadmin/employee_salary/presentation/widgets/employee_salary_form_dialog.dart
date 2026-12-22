@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,7 +86,7 @@ class _EmployeeSalaryFormDialogState
         child: (userState.isLoading || branchState.isLoading)
             ? const SizedBox(
                 height: 100,
-                child: Center(child: CircularProgressIndicator()),
+                child: AppLoading(),
               )
             : Form(
                 key: _formKey,

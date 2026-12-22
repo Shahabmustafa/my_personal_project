@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/widget/dash_charts.dart' show fullNum;
@@ -86,7 +87,7 @@ class SalesmanProfileScreen extends ConsumerWidget {
                 profile.when(
                   loading: () => const Padding(
                     padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: AppLoading(),
                   ),
                   error: (e, _) => ErrorView(
                     error: e,

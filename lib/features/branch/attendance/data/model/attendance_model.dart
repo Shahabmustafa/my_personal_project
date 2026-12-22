@@ -19,8 +19,7 @@ class AttendanceRecord {
   bool get isOpen => checkOutAt == null;
 
   /// Kaam ka waqt — check out na hua ho to abhi tak.
-  Duration get worked =>
-      (checkOutAt ?? DateTime.now()).difference(checkInAt);
+  Duration get worked => (checkOutAt ?? DateTime.now()).difference(checkInAt);
 
   factory AttendanceRecord.fromMap(Map<String, dynamic> map) =>
       AttendanceRecord(

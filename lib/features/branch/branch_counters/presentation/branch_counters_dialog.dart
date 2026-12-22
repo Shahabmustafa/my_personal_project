@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,8 +52,12 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
     List<CounterManagerOption> managers;
     List<BranchCounter> current;
     try {
-      managers = await ref.refresh(branchManagersProvider(widget.branchId).future);
-      current = await ref.refresh(branchCountersProvider(widget.branchId).future);
+      managers = await ref.refresh(
+        branchManagersProvider(widget.branchId).future,
+      );
+      current = await ref.refresh(
+        branchCountersProvider(widget.branchId).future,
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -68,24 +73,33 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
       for (final c in current)
         if (c.managerId != null && c.id != counter?.id) c.managerId!,
     };
-    final free = [for (final m in managers) if (!taken.contains(m.id)) m];
+    final free = [
+      for (final m in managers)
+        if (!taken.contains(m.id)) m,
+    ];
 
     final result = await showDialog<({String name, String? managerId})>(
       context: context,
       builder: (_) => _CounterForm(counter: counter, managers: free),
     );
     if (result == null) return;
-    await _run(() => counter == null
-        ? ref.read(branchCounterDatasourceProvider).create(
-              branchId: widget.branchId,
-              name: result.name,
-              managerId: result.managerId,
-            )
-        : ref.read(branchCounterDatasourceProvider).update(
-              id: counter.id,
-              name: result.name,
-              managerId: result.managerId,
-            ));
+    await _run(
+      () => counter == null
+          ? ref
+                .read(branchCounterDatasourceProvider)
+                .create(
+                  branchId: widget.branchId,
+                  name: result.name,
+                  managerId: result.managerId,
+                )
+          : ref
+                .read(branchCounterDatasourceProvider)
+                .update(
+                  id: counter.id,
+                  name: result.name,
+                  managerId: result.managerId,
+                ),
+    );
   }
 
   Future<void> _delete(BranchCounter c) async {
@@ -94,15 +108,18 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete counter?'),
         content: Text(
-            '"${c.name}" will be removed. New sales and payments will go to the branch\'s first counter. Past records stay as they are.'),
+          '"${c.name}" will be removed. New sales and payments will go to the branch\'s first counter. Past records stay as they are.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete')),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -128,13 +145,15 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
             ),
             const SizedBox(height: 12),
             if (async.isLoading && counters.isEmpty)
-              const Center(child: CircularProgressIndicator())
+              const AppLoading()
             else
               for (var i = 0; i < counters.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(counters[i].name,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(
+                    counters[i].name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(
                     (counters[i].managerName ?? '').isEmpty
                         ? 'No manager assigned'
@@ -146,14 +165,19 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
                       IconButton(
                         tooltip: 'Edit',
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        onPressed: _busy ? null : () => _edit(counter: counters[i]),
+                        onPressed: _busy
+                            ? null
+                            : () => _edit(counter: counters[i]),
                       ),
                       // Pehla counter default hai — delete nahi hota.
                       if (i > 0)
                         IconButton(
                           tooltip: 'Delete',
-                          icon: Icon(Icons.delete_outline,
-                              size: 18, color: Colors.red.shade400),
+                          icon: Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: Colors.red.shade400,
+                          ),
                           onPressed: _busy ? null : () => _delete(counters[i]),
                         ),
                     ],
@@ -161,15 +185,19 @@ class _BranchCountersDialogState extends ConsumerState<BranchCountersDialog> {
                 ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12)),
+              Text(
+                _error!,
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
             ],
           ],
         ),
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
         FilledButton.icon(
           onPressed: _busy ? null : () => _edit(),
           icon: const Icon(Icons.add, size: 18),
@@ -231,7 +259,9 @@ class _CounterFormState extends State<_CounterForm> {
                 controller: _name,
                 autofocus: true,
                 decoration: const InputDecoration(
-                    labelText: 'Counter name', border: OutlineInputBorder()),
+                  labelText: 'Counter name',
+                  border: OutlineInputBorder(),
+                ),
                 validator: (v) =>
                     (v ?? '').trim().isEmpty ? 'Enter a counter name' : null,
               ),
@@ -257,12 +287,16 @@ class _CounterFormState extends State<_CounterForm> {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
-            Navigator.pop(
-                context, (name: _name.text.trim(), managerId: _managerId));
+            Navigator.pop(context, (
+              name: _name.text.trim(),
+              managerId: _managerId,
+            ));
           },
           child: const Text('Save'),
         ),

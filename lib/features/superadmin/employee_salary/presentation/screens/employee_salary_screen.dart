@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -44,7 +45,7 @@ class _EmployeeSalaryScreenState extends ConsumerState<EmployeeSalaryScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
       body: salariesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoading(),
         error: (e, _) => _ErrorView(
           message: friendlyError(e),
           onRetry: () => ref.invalidate(employeeSalariesProvider),

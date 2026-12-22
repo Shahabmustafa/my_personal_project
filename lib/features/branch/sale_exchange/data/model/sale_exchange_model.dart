@@ -1,6 +1,10 @@
 import 'package:safishoe_app/core/utils/money.dart';
 export '../../../sale_invoice/data/model/sale_invoice_model.dart'
-    show SaleCartItem, EmployeeLookupItem, BankEntryLookupItem, PrinterLookupItem;
+    show
+        SaleCartItem,
+        EmployeeLookupItem,
+        BankEntryLookupItem,
+        PrinterLookupItem;
 
 class SaleExchangeModel {
   final String id;
@@ -14,6 +18,7 @@ class SaleExchangeModel {
   final String? customerName;
   final String? branchName;
   final String? salesmanId;
+
   /// Jis counter par ye document hai.
   final String? counterName;
   final String? salesmanName;
@@ -75,30 +80,45 @@ class SaleExchangeModel {
     return double.tryParse(v.toString()) ?? 0.0;
   }
 
-  factory SaleExchangeModel.fromJson(Map<String, dynamic> json,
-      {List<SaleExchangeReturnItemModel> returnItems = const [],
-      List<SaleExchangeNewItemModel> newItems = const [],
-      List<SaleExchangePaymentModel> payments = const []}) {
+  factory SaleExchangeModel.fromJson(
+    Map<String, dynamic> json, {
+    List<SaleExchangeReturnItemModel> returnItems = const [],
+    List<SaleExchangeNewItemModel> newItems = const [],
+    List<SaleExchangePaymentModel> payments = const [],
+  }) {
     final salesmanUser =
-        (json['salesman'] as Map<String, dynamic>?)?['users'] as Map<String, dynamic>?;
+        (json['salesman'] as Map<String, dynamic>?)?['users']
+            as Map<String, dynamic>?;
     final customer = json['customers'] as Map<String, dynamic>?;
     final originalInvoice = json['sale_invoices'] as Map<String, dynamic>?;
     final branch = json['branches'] as Map<String, dynamic>?;
     final paymentsJson = payments.isNotEmpty
         ? payments
         : ((json['sale_exchange_payments'] as List?) ?? const [])
-            .map((e) => SaleExchangePaymentModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) => SaleExchangePaymentModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList();
     final newItemsJson = newItems.isNotEmpty
         ? newItems
         : ((json['sale_exchange_new_items'] as List?) ?? const [])
-            .map((e) => SaleExchangeNewItemModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) => SaleExchangeNewItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList();
     final returnItemsJson = returnItems.isNotEmpty
         ? returnItems
         : ((json['sale_exchange_return_items'] as List?) ?? const [])
-            .map((e) => SaleExchangeReturnItemModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) => SaleExchangeReturnItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList();
     return SaleExchangeModel(
       id: json['id']?.toString() ?? '',
       exchangeNumber: json['exchange_number']?.toString() ?? '',
@@ -110,9 +130,11 @@ class SaleExchangeModel {
       customerId: json['customer_id']?.toString(),
       customerName: customer?['name']?.toString(),
       branchName: branch?['branch_name']?.toString(),
-      counterName: ((json['branch_counters'] ??
-              (json['sale_invoices'] as Map?)?['branch_counters']) as Map?)?['name']
-          ?.toString(),
+      counterName:
+          ((json['branch_counters'] ??
+                      (json['sale_invoices'] as Map?)?['branch_counters'])
+                  as Map?)?['name']
+              ?.toString(),
       salesmanId: json['salesman_id']?.toString(),
       salesmanName: salesmanUser?['username']?.toString(),
       returnSubtotal: _toDouble(json['return_subtotal']),
@@ -258,7 +280,8 @@ class SaleExchangeReturnItemModel {
       id: json['id']?.toString() ?? '',
       saleExchangeId: json['sale_exchange_id']?.toString() ?? '',
       branchStockId: json['branch_stock_id']?.toString() ?? '',
-      originalSaleInvoiceItemId: json['original_sale_invoice_item_id']?.toString(),
+      originalSaleInvoiceItemId: json['original_sale_invoice_item_id']
+          ?.toString(),
       productId: json['product_id']?.toString() ?? '',
       sizeId: json['size_id']?.toString(),
       colorId: json['color_id']?.toString(),
@@ -272,11 +295,14 @@ class SaleExchangeReturnItemModel {
       discountPct: _toDouble(json['discount_pct']),
       discount: _toDouble(json['discount']),
       totalPrice: _toDouble(json['total_price']),
-      productName: (json['products'] as Map<String, dynamic>?)?['article_name'] as String?,
+      productName:
+          (json['products'] as Map<String, dynamic>?)?['article_name']
+              as String?,
       sizeName: (json['sizes'] as Map<String, dynamic>?)?['number'] as String?,
       colorName: (json['colors'] as Map<String, dynamic>?)?['name'] as String?,
       brandName: (json['brands'] as Map<String, dynamic>?)?['name'] as String?,
-      categoryName: (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
+      categoryName:
+          (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
       typeName: (json['types'] as Map<String, dynamic>?)?['name'] as String?,
     );
   }
@@ -356,11 +382,14 @@ class SaleExchangeNewItemModel {
       discountPct: _toDouble(json['discount_pct']),
       discount: _toDouble(json['discount']),
       totalPrice: _toDouble(json['total_price']),
-      productName: (json['products'] as Map<String, dynamic>?)?['article_name'] as String?,
+      productName:
+          (json['products'] as Map<String, dynamic>?)?['article_name']
+              as String?,
       sizeName: (json['sizes'] as Map<String, dynamic>?)?['number'] as String?,
       colorName: (json['colors'] as Map<String, dynamic>?)?['name'] as String?,
       brandName: (json['brands'] as Map<String, dynamic>?)?['name'] as String?,
-      categoryName: (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
+      categoryName:
+          (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
       typeName: (json['types'] as Map<String, dynamic>?)?['name'] as String?,
     );
   }
@@ -396,6 +425,7 @@ class ReturnCartItem {
   final String typeId;
   final String typeName;
   final int maxQuantity;
+
   /// Invoice par asal mein kitne bike the (maxQuantity se zyada ho sakta hai
   /// agar kuch pehle return ho chuke hon).
   final int soldQuantity;
@@ -441,13 +471,17 @@ class ReturnCartItem {
   /// Pichle exchange mein mili item hai?
   bool get isFromExchange => originalExchangeItemId != null;
 
+  /// Bina invoice ke exchange mein stock se chuni hui line (invoice item nahi).
+  bool get isManual => originalItemId.startsWith(manualPrefix);
+  static const manualPrefix = 'manual:';
+
   int get alreadyReturned => isB1g1 ? 0 : soldQuantity - maxQuantity;
 
   double get discountAmount => roundMoney(salePrice * discountPct / 100);
   double get netPrice => salePrice - discountAmount;
   double get lineTotal => netPrice * quantity;
 
-  ReturnCartItem copyWith({int? quantity}) {
+  ReturnCartItem copyWith({int? quantity, double? salePrice}) {
     return ReturnCartItem(
       originalItemId: originalItemId,
       branchStockId: branchStockId,
@@ -467,7 +501,7 @@ class ReturnCartItem {
       maxQuantity: maxQuantity,
       soldQuantity: soldQuantity,
       quantity: quantity ?? this.quantity,
-      salePrice: salePrice,
+      salePrice: salePrice ?? this.salePrice,
       purchasePrice: purchasePrice,
       discountPct: discountPct,
       isB1g1: isB1g1,

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,7 +130,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
             statsAsync.when(
               loading: () => const Padding(
                 padding: EdgeInsets.only(top: 80),
-                child: Center(child: CircularProgressIndicator()),
+                child: AppLoading(),
               ),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.only(top: 60),

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
@@ -86,7 +87,9 @@ class _BranchWarehouseReturnScreenState
       (_toDate != null ? 1 : 0);
 
   bool _matchesFilters(BranchWarehouseReturnModel t) {
-    if (_filterBranch != null && (t.headOfficeId ?? t.warehouseId) != _filterBranch) return false;
+    if (_filterBranch != null &&
+        (t.headOfficeId ?? t.warehouseId) != _filterBranch)
+      return false;
     final d = t.returnedAt.toLocal();
     final day = DateTime(d.year, d.month, d.day);
     if (_fromDate != null && day.isBefore(_fromDate!)) return false;
@@ -138,9 +141,10 @@ class _BranchWarehouseReturnScreenState
                   icon: const Icon(Icons.arrow_back),
                 ),
                 const SizedBox(width: 4),
-                const Text('New Return to Admin',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const Text(
+                  'New Return to Admin',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -150,8 +154,8 @@ class _BranchWarehouseReturnScreenState
     }
     final returnsAsync = ref.watch(sentWarehouseReturnsProvider);
     final branchOptions = <String, String>{
-      for (final t in returnsAsync.value ??
-          const <BranchWarehouseReturnModel>[])
+      for (final t
+          in returnsAsync.value ?? const <BranchWarehouseReturnModel>[])
         if ((t.headOfficeId ?? t.warehouseId) != null)
           (t.headOfficeId ?? t.warehouseId)!: t.destinationLabel,
     };
@@ -164,7 +168,6 @@ class _BranchWarehouseReturnScreenState
         label: const Text('Filter'),
       ),
     );
-
 
     final isMobile = Responsive(context).isMobile;
 
@@ -267,7 +270,10 @@ class _BranchWarehouseReturnScreenState
           const SizedBox(height: 16),
           returnsAsync.when(
             loading: () => const SizedBox.shrink(),
-            error: (e, _) => InlineError(e, onRetry: () => ref.invalidate(sentWarehouseReturnsProvider)),
+            error: (e, _) => InlineError(
+              e,
+              onRetry: () => ref.invalidate(sentWarehouseReturnsProvider),
+            ),
             data: (returns) {
               final filtered = returns.where((t) {
                 if (!_matchesFilters(t)) return false;
@@ -313,10 +319,15 @@ class _BranchWarehouseReturnScreenState
                   const SizedBox(height: 16),
 
                   // ── Status filter chips ──────────────────────────────
-                  Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(returns, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+                  Builder(
+                    builder: (_) {
+                      _statusOptions = buildStatusOptions(
+                        returns,
+                        (x) => x.status,
+                      );
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ],
               );
             },
@@ -328,11 +339,13 @@ class _BranchWarehouseReturnScreenState
               children: [
                 Positioned.fill(
                   child: returnsAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    loading: () => const AppLoading(),
                     error: (e, _) => Center(
-                      child: ErrorView(error: e, onRetry: () => ref.invalidate(sentWarehouseReturnsProvider)),
+                      child: ErrorView(
+                        error: e,
+                        onRetry: () =>
+                            ref.invalidate(sentWarehouseReturnsProvider),
+                      ),
                     ),
                     data: (returns) {
                       final filtered = returns.where((t) {
@@ -404,8 +417,6 @@ class _BranchWarehouseReturnScreenState
       ),
     );
   }
-
-  
 }
 
 String _fmtDate(DateTime dt) => dfmt.fmtDateTime(dt);
@@ -630,7 +641,7 @@ class _ReturnDetailBody extends StatelessWidget {
         if (loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           )
         else if (detail == null)
           const Padding(
@@ -1020,11 +1031,7 @@ class _ReturnFooter extends ConsumerWidget {
                       child: state.isSaving
                           ? const SizedBox(
                               width: 180,
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
+                              child: AppLoading(),
                             )
                           : FilledButton.icon(
                               icon: const AppIcon(
@@ -1119,9 +1126,7 @@ class _ReturnFooter extends ConsumerWidget {
                 state.isSaving
                     ? const SizedBox(
                         width: 180,
-                        child: Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
+                        child: AppLoading(),
                       )
                     : FilledButton.icon(
                         icon: const AppIcon(

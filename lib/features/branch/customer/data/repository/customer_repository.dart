@@ -9,8 +9,7 @@ class CustomerRepository {
   Future<PageResult<CustomerModel>> fetchPage(
     PageRequest request, {
     List<String>? branchIds,
-  }) =>
-      remoteDatasource.fetchPage(request, branchIds: branchIds);
+  }) => remoteDatasource.fetchPage(request, branchIds: branchIds);
 
   Future<List<CustomerModel>> getAllCustomers() =>
       remoteDatasource.getAllCustomers();
@@ -31,23 +30,21 @@ class CustomerRepository {
     required String customerId,
     required int points,
   }) =>
-      remoteDatasource.addLoyaltyPoints(
-          customerId: customerId, points: points);
+      remoteDatasource.addLoyaltyPoints(customerId: customerId, points: points);
 
   Future<CustomerModel> redeemLoyaltyPoints({
     required String customerId,
     required int points,
-  }) =>
-      remoteDatasource.redeemLoyaltyPoints(
-          customerId: customerId, points: points);
+  }) => remoteDatasource.redeemLoyaltyPoints(
+    customerId: customerId,
+    points: points,
+  );
 
-  Future<void> deleteCustomer(String id) =>
-      remoteDatasource.deleteCustomer(id);
+  Future<void> deleteCustomer(String id) => remoteDatasource.deleteCustomer(id);
 
   Future<CustomerModel> toggleActive({
     required String customerId,
     required bool isActive,
   }) =>
-      remoteDatasource.toggleActive(
-          customerId: customerId, isActive: isActive);
+      remoteDatasource.toggleActive(customerId: customerId, isActive: isActive);
 }

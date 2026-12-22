@@ -1,5 +1,10 @@
 export '../../../sale_invoice/data/model/sale_invoice_model.dart'
-    show SaleCartItem, BankEntryLookupItem, PrinterLookupItem, PaymentInput, EmployeeLookupItem;
+    show
+        SaleCartItem,
+        BankEntryLookupItem,
+        PrinterLookupItem,
+        PaymentInput,
+        EmployeeLookupItem;
 
 class SaleReturnModel {
   final String id;
@@ -13,6 +18,7 @@ class SaleReturnModel {
   final String? customerName;
   final String? branchName;
   final String? salesmanId;
+
   /// Jis counter par ye document hai.
   final String? counterName;
   final String? salesmanName;
@@ -61,19 +67,26 @@ class SaleReturnModel {
     return double.tryParse(v.toString()) ?? 0.0;
   }
 
-  factory SaleReturnModel.fromJson(Map<String, dynamic> json,
-      {List<SaleReturnItemModel> items = const [],
-      List<SaleReturnPaymentModel> payments = const []}) {
+  factory SaleReturnModel.fromJson(
+    Map<String, dynamic> json, {
+    List<SaleReturnItemModel> items = const [],
+    List<SaleReturnPaymentModel> payments = const [],
+  }) {
     final paymentsJson = payments.isNotEmpty
         ? payments
         : ((json['sale_return_payments'] as List?) ?? const [])
-            .map((e) => SaleReturnPaymentModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) =>
+                    SaleReturnPaymentModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList();
     final itemsJson = items.isNotEmpty
         ? items
         : ((json['sale_return_items'] as List?) ?? const [])
-            .map((e) => SaleReturnItemModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+              .map(
+                (e) => SaleReturnItemModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList();
     final customer = json['customers'] as Map<String, dynamic>?;
     final originalInvoice = json['sale_invoices'] as Map<String, dynamic>?;
     final branch = json['branches'] as Map<String, dynamic>?;
@@ -88,9 +101,11 @@ class SaleReturnModel {
       customerId: json['customer_id']?.toString(),
       customerName: customer?['name']?.toString(),
       branchName: branch?['branch_name']?.toString(),
-      counterName: ((json['branch_counters'] ??
-              (json['sale_invoices'] as Map?)?['branch_counters']) as Map?)?['name']
-          ?.toString(),
+      counterName:
+          ((json['branch_counters'] ??
+                      (json['sale_invoices'] as Map?)?['branch_counters'])
+                  as Map?)?['name']
+              ?.toString(),
       salesmanId: json['salesman_id']?.toString(),
       subtotal: _toDouble(json['subtotal']),
       totalDiscount: _toDouble(json['total_discount']),
@@ -219,11 +234,14 @@ class SaleReturnItemModel {
       discountPct: _toDouble(json['discount_pct']),
       discount: _toDouble(json['discount']),
       totalPrice: _toDouble(json['total_price']),
-      productName: (json['products'] as Map<String, dynamic>?)?['article_name'] as String?,
+      productName:
+          (json['products'] as Map<String, dynamic>?)?['article_name']
+              as String?,
       sizeName: (json['sizes'] as Map<String, dynamic>?)?['number'] as String?,
       colorName: (json['colors'] as Map<String, dynamic>?)?['name'] as String?,
       brandName: (json['brands'] as Map<String, dynamic>?)?['name'] as String?,
-      categoryName: (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
+      categoryName:
+          (json['categories'] as Map<String, dynamic>?)?['name'] as String?,
       typeName: (json['types'] as Map<String, dynamic>?)?['name'] as String?,
     );
   }

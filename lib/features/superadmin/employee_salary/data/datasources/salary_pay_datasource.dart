@@ -43,6 +43,29 @@ class SalaryPayDatasource {
     return v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
   }
 
+  /// Advance dena — expense ban jata hai (head office admin ho to HO cash se).
+  Future<void> giveAdvance(
+          String employeeSalaryId, double amount, String? note) =>
+      _client.rpc('give_salary_advance', params: {
+        'p_employee_salary_id': employeeSalaryId,
+        'p_amount': amount,
+        'p_note': (note == null || note.trim().isEmpty) ? null : note.trim(),
+      });
+
+  /// Is employee ke saare advances (naye pehle).
+  Future<List<SalaryAdvanceEntry>> fetchAdvances(String employeeSalaryId) async {
+    final res = await _client
+        .from('expense_entries')
+        .select('id, amount, note, created_at, paid_by_head_office, settled_payment_id')
+        .eq('employee_salary_id', employeeSalaryId)
+        .isFilter('deleted_at', null)
+        .order('created_at', ascending: false);
+    return [
+      for (final r in res as List)
+        SalaryAdvanceEntry.fromMap((r as Map).cast<String, dynamic>()),
+    ];
+  }
+
   Future<void> pay(String employeeSalaryId, DateTime month) =>
       _client.rpc('pay_employee_salary', params: {
         'p_employee_salary_id': employeeSalaryId,

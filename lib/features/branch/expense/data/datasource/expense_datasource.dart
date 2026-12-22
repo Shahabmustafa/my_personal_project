@@ -58,16 +58,21 @@ class ExpenseDatasource {
   /// Aaj ke din ka branch_cash_counter row (nightly cron se banta hai) —
   /// expense entry usi se link hoti hai.
   /// [counterId] null ho to branch ka default (pehla) counter.
-  Future<String?> getTodaysCashCounterId(String branchId,
-      {String? counterId}) async {
+  Future<String?> getTodaysCashCounterId(
+    String branchId, {
+    String? counterId,
+  }) async {
     if (branchId.isEmpty) return null;
     var c = counterId;
-    c ??= (await _client
-            .rpc('default_counter_id', params: {'p_branch': branchId}))
-        ?.toString();
+    c ??= (await _client.rpc(
+      'default_counter_id',
+      params: {'p_branch': branchId},
+    ))?.toString();
     if (c == null) return null;
-    final id =
-        await _client.rpc('get_or_create_counter_row', params: {'p_counter': c});
+    final id = await _client.rpc(
+      'get_or_create_counter_row',
+      params: {'p_counter': c},
+    );
     return id?.toString();
   }
 
@@ -95,11 +100,14 @@ class ExpenseDatasource {
     required double amount,
     String? note,
   }) async {
-    await _client.from('expense_entries').update({
-      'expense_head_id': expenseHeadId,
-      'amount': amount,
-      'note': note,
-    }).eq('id', id);
+    await _client
+        .from('expense_entries')
+        .update({
+          'expense_head_id': expenseHeadId,
+          'amount': amount,
+          'note': note,
+        })
+        .eq('id', id);
   }
 
   Future<void> deleteEntry(String id) async {
@@ -111,7 +119,8 @@ class ExpenseDatasource {
   // nahi, is liye cash counter yahin se update hota hai (purchase jaisa).
 
   Future<List<ExpenseEntryModel>> getEntriesByHeadOffice(
-      String headOfficeId) async {
+    String headOfficeId,
+  ) async {
     if (headOfficeId.isEmpty) return [];
     final data = await _client
         .from('head_office_expenses')
@@ -133,12 +142,15 @@ class ExpenseDatasource {
     required double amount,
     String? note,
   }) async {
-    await _client.rpc('add_head_office_expense', params: {
-      'p_head_office_id': headOfficeId,
-      'p_expense_head_id': expenseHeadId,
-      'p_amount': amount,
-      'p_note': note,
-    });
+    await _client.rpc(
+      'add_head_office_expense',
+      params: {
+        'p_head_office_id': headOfficeId,
+        'p_expense_head_id': expenseHeadId,
+        'p_amount': amount,
+        'p_note': note,
+      },
+    );
   }
 
   Future<void> updateHeadOfficeEntry({
@@ -147,12 +159,15 @@ class ExpenseDatasource {
     required double amount,
     String? note,
   }) async {
-    await _client.rpc('update_head_office_expense', params: {
-      'p_id': entry.id,
-      'p_expense_head_id': expenseHeadId,
-      'p_amount': amount,
-      'p_note': note,
-    });
+    await _client.rpc(
+      'update_head_office_expense',
+      params: {
+        'p_id': entry.id,
+        'p_expense_head_id': expenseHeadId,
+        'p_amount': amount,
+        'p_note': note,
+      },
+    );
   }
 
   Future<void> deleteHeadOfficeEntry(ExpenseEntryModel entry) async {

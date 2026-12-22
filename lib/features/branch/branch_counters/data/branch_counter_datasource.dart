@@ -21,7 +21,8 @@ class BranchCounterDatasource {
 
   /// Is branch ke managers (counter assign karne ke liye).
   Future<List<CounterManagerOption>> fetchBranchManagers(
-      String branchId) async {
+    String branchId,
+  ) async {
     final res = await _client
         .from('user_branches')
         .select('user_id, users(id, username, role)')
@@ -30,8 +31,12 @@ class BranchCounterDatasource {
     for (final e in res as List) {
       final u = (e as Map<String, dynamic>)['users'] as Map<String, dynamic>?;
       if (u != null && u['role'] == 'manager') {
-        out.add(CounterManagerOption(
-            u['id'].toString(), u['username']?.toString() ?? ''));
+        out.add(
+          CounterManagerOption(
+            u['id'].toString(),
+            u['username']?.toString() ?? '',
+          ),
+        );
       }
     }
     return out;
@@ -56,7 +61,8 @@ class BranchCounterDatasource {
   }) async {
     await _client
         .from('branch_counters')
-        .update({'name': name, 'manager_id': managerId}).eq('id', id);
+        .update({'name': name, 'manager_id': managerId})
+        .eq('id', id);
   }
 
   Future<void> delete(String id) async {

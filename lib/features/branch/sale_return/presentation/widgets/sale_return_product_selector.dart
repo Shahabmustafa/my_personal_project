@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
@@ -118,9 +119,11 @@ class _SaleReturnProductSelectorState
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.
       skipLoadingOnReload: true,
       loading: () =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      error: (e, _) =>
-          ErrorView(error: e, onRetry: () => ref.invalidate(branchStockCacheProvider)),
+          const AppLoading(),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(branchStockCacheProvider),
+      ),
       data: (allStock) {
         // Taza list se selected article — sale/return ke baad qty purani na rahe.
         final sel = _selectedStock;
@@ -131,7 +134,8 @@ class _SaleReturnProductSelectorState
 
         final isMobile = Responsive(context).isMobile;
 
-        final field0 = TextField(cursorHeight: 16, 
+        final field0 = TextField(
+          cursorHeight: 16,
           controller: _barcodeCtrl,
           focusNode: _barcodeFocus,
           autofocus: true,
@@ -182,7 +186,8 @@ class _SaleReturnProductSelectorState
             fit: FlexFit.loose,
             showSearchBox: true,
             constraints: const BoxConstraints(maxHeight: 320),
-            searchFieldProps: const TextFieldProps(cursorHeight: 16, 
+            searchFieldProps: const TextFieldProps(
+              cursorHeight: 16,
               decoration: InputDecoration(
                 hintText: 'Search article, color, size, category...',
                 prefixIcon: TextFieldIcon(AppIcons.search, size: 18),
@@ -349,8 +354,10 @@ class _InfoBox extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade300),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
       ),
       child: Text(
         isEmpty ? '—' : value!,
@@ -361,8 +368,9 @@ class _InfoBox extends StatelessWidget {
           fontWeight: (!isEmpty && valueColor != null)
               ? FontWeight.w700
               : FontWeight.w500,
-          color:
-              isEmpty ? Colors.grey.shade400 : (valueColor ?? Colors.black87),
+          color: isEmpty
+              ? Colors.grey.shade400
+              : (valueColor ?? Colors.black87),
         ),
       ),
     );
@@ -402,7 +410,8 @@ class _QtyStepperInput extends StatelessWidget {
         SizedBox(
           width: 64,
           height: 48,
-          child: TextField(cursorHeight: 16, 
+          child: TextField(
+            cursorHeight: 16,
             controller: controller,
             enabled: enabled,
             keyboardType: TextInputType.number,

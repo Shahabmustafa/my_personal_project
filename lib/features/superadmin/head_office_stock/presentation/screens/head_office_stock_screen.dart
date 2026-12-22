@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -1159,7 +1160,7 @@ class _MobileBody extends StatelessWidget {
     if (state.showInitialLoader) {
       status = const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator()),
+        child: AppLoading(),
       );
     } else if (state.showFirstError) {
       status = Padding(

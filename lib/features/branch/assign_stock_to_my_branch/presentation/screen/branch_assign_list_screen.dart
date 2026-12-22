@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -37,7 +38,11 @@ class _BranchAssignListScreenState
   String? _filterSource; // assigned-by (branch / warehouse) id
   DateTime? _fromDate; // assigned-on range (inclusive)
   DateTime? _toDate;
-  late final _pager = ClientPager(onChange: () { if (mounted) setState(() {}); });
+  late final _pager = ClientPager(
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
   static const _primary = AppColors.lightPrimary;
 
   AssignStockModel? _selected; // list row (brief)
@@ -70,7 +75,12 @@ class _BranchAssignListScreenState
       branchLabel: 'Assigned By',
       allLabel: 'All sources',
       branches: sources,
-      current: (branch: _filterSource, branch2: null, from: _fromDate, to: _toDate),
+      current: (
+        branch: _filterSource,
+        branch2: null,
+        from: _fromDate,
+        to: _toDate,
+      ),
       statusOptions: _statusOptions,
       status: _filterStatus,
       onStatus: (v) => _filterStatus = v,
@@ -116,15 +126,17 @@ class _BranchAssignListScreenState
   Future<void> _printSlip(AssignStockModel a) async {
     try {
       // The list rows only carry totals — load the items for the slip.
-      final detail =
-          await ref.read(branchAssignProvider.notifier).loadDetail(a.id);
+      final detail = await ref
+          .read(branchAssignProvider.notifier)
+          .loadDetail(a.id);
       if (detail == null) throw Exception('Could not load items');
       String? toName;
       try {
-        toName = (await ref
-                .read(branchRepositoryProvider)
-                .getBranchById(ref.read(currentBranchIdProvider)))
-            .branchName;
+        toName =
+            (await ref
+                    .read(branchRepositoryProvider)
+                    .getBranchById(ref.read(currentBranchIdProvider)))
+                .branchName;
       } catch (_) {
         // Slip still prints without the receiving branch name.
       }
@@ -136,12 +148,14 @@ class _BranchAssignListScreenState
         fromName: a.sourceLabel,
         toName: toName ?? '-',
         lines: detail.items
-            .map((i) => StockSlipLine(
-                  name: i.productName ?? '-',
-                  sizeName: i.sizeName,
-                  colorName: i.colorName,
-                  quantity: i.quantity,
-                ))
+            .map(
+              (i) => StockSlipLine(
+                name: i.productName ?? '-',
+                sizeName: i.sizeName,
+                colorName: i.colorName,
+                quantity: i.quantity,
+              ),
+            )
             .toList(),
         footerNote: switch (a.status) {
           'accepted' => 'Accepted by the receiving branch.',
@@ -287,10 +301,15 @@ class _BranchAssignListScreenState
           const SizedBox(height: 16),
 
           // ── Status filter chips ─────────────────────────────────────
-          Builder(builder: (_) {
-            _statusOptions = buildStatusOptions(listState.assignments, (x) => x.status);
-            return const SizedBox.shrink();
-          }),
+          Builder(
+            builder: (_) {
+              _statusOptions = buildStatusOptions(
+                listState.assignments,
+                (x) => x.status,
+              );
+              return const SizedBox.shrink();
+            },
+          ),
 
           // ── Table + detail panel ────────────────────────────────────
           Expanded(
@@ -298,7 +317,7 @@ class _BranchAssignListScreenState
               children: [
                 Positioned.fill(
                   child: listState.isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const AppLoading()
                       : listState.error != null
                       ? _ErrorView(
                           error: listState.error!,
@@ -342,8 +361,6 @@ class _BranchAssignListScreenState
       ),
     );
   }
-
-  
 }
 
 String _fmtAmt(double v) =>
@@ -414,15 +431,17 @@ class _AssignTable extends ConsumerWidget {
                         child: Padding(
                           padding: EdgeInsets.only(left: c == 4 ? 16 : 0),
                           child: Text(
-                          _colLabels[c],
-                          textAlign: (c == 3 || c == 5 || c == 6) ? TextAlign.center : null,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                            letterSpacing: 0.3,
+                            _colLabels[c],
+                            textAlign: (c == 3 || c == 5 || c == 6)
+                                ? TextAlign.center
+                                : null,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              letterSpacing: 0.3,
+                            ),
                           ),
-                        ),
                         ),
                       ),
                   ],
@@ -454,8 +473,10 @@ class _AssignTable extends ConsumerWidget {
     int index,
   ) {
     final qty = a.items.fold<int>(0, (s, it) => s + it.quantity);
-    final amount =
-        a.items.fold<double>(0, (s, it) => s + it.salePrice * it.quantity);
+    final amount = a.items.fold<double>(
+      0,
+      (s, it) => s + it.salePrice * it.quantity,
+    );
     final selected = selectedId == a.id;
     return InkWell(
       onTap: () => onView(a),
@@ -504,7 +525,10 @@ class _AssignTable extends ConsumerWidget {
                 child: Text(
                   _fmtDate(a.assignedAt),
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF5A5F73)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF5A5F73),
+                  ),
                 ),
               ),
             ),
@@ -703,7 +727,7 @@ class _AssignDetailBody extends ConsumerWidget {
         if (loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            child: AppLoading(),
           )
         else if (detail == null)
           const Padding(
@@ -1033,5 +1057,3 @@ class _EmptyView extends StatelessWidget {
     ),
   );
 }
-
-

@@ -14,6 +14,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
 import 'package:safishoe_app/core/widget/refresh_icon_button.dart';
+
 class CustomersScreen extends ConsumerStatefulWidget {
   const CustomersScreen({super.key});
 
@@ -32,7 +33,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         isScrollControlled: true,
         backgroundColor: Colors.white,
         shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
         builder: (_) => DraggableScrollableSheet(
           expand: false,
           initialChildSize: 0.85,
@@ -67,28 +69,44 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Customers',
-                        style: TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Customers',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     TotalCountLabel(
-                        label: 'Customers', count: state.totalCount),
+                      label: 'Customers',
+                      count: state.totalCount,
+                    ),
                   ],
                 ),
                 const Spacer(),
-                RefreshIconButton(onRefresh: () => ref.read(customerProvider.notifier).refresh()),
+                RefreshIconButton(
+                  onRefresh: () =>
+                      ref.read(customerProvider.notifier).refresh(),
+                ),
                 const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _showForm(context),
-                  icon: const AppIcon(AppIcons.add, size: 18, color: Colors.white),
+                  icon: const AppIcon(
+                    AppIcons.add,
+                    size: 18,
+                    color: Colors.white,
+                  ),
                   label: const Text('Add Customer'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.lightPrimary,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
               ],
@@ -102,11 +120,13 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               alignment: Alignment.centerLeft,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
-                child: TextField(cursorHeight: 16, 
-              onChanged: notifier.setSearch,
-              decoration: _searchDecor(
-                  'Search by name, phone, email or address...'),
-            ),
+                child: TextField(
+                  cursorHeight: 16,
+                  onChanged: notifier.setSearch,
+                  decoration: _searchDecor(
+                    'Search by name, phone, email or address...',
+                  ),
+                ),
               ),
             ),
           ),
@@ -147,24 +167,27 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.zero,
-                            child: Stack(children: [
-                              SingleChildScrollView(
-                                child: CustomerDetailPanel(
-                                  key: ValueKey(_selected!.id),
-                                  customer: _selected!,
-                                  branchId: _currentBranchId,
+                            child: Stack(
+                              children: [
+                                SingleChildScrollView(
+                                  child: CustomerDetailPanel(
+                                    key: ValueKey(_selected!.id),
+                                    customer: _selected!,
+                                    branchId: _currentBranchId,
+                                  ),
                                 ),
-                              ),
-                              Positioned(
-                                top: 6,
-                                right: 6,
-                                child: IconButton(
-                                  tooltip: 'Close',
-                                  icon: const Icon(Icons.close, size: 20),
-                                  onPressed: () => setState(() => _selected = null),
+                                Positioned(
+                                  top: 6,
+                                  right: 6,
+                                  child: IconButton(
+                                    tooltip: 'Close',
+                                    icon: const Icon(Icons.close, size: 20),
+                                    onPressed: () =>
+                                        setState(() => _selected = null),
+                                  ),
                                 ),
-                              ),
-                            ]),
+                              ],
+                            ),
                           ),
                         ),
                     ],
@@ -211,14 +234,16 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         content: Text('Delete "${customer.name}"?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             onPressed: () async {
               Navigator.pop(context);
@@ -276,15 +301,17 @@ class _DesktopTable extends StatelessWidget {
                   color: AppColors.lightPrimary,
                   border: Border(bottom: BorderSide(color: Color(0xFFE7E9F0))),
                 ),
-                child: const Row(children: [
-                  _TH('Name', flex: 3),
-                  _TH('Phone', flex: 2),
-                  _TH('Email', flex: 3),
-                  _TH('Address', flex: 3),
-                  _TH('Opening Balance', flex: 2),
-                  _TH('Loyalty Points', flex: 2),
-                  _TH('Actions', flex: 2),
-                ]),
+                child: const Row(
+                  children: [
+                    _TH('Name', flex: 3),
+                    _TH('Phone', flex: 2),
+                    _TH('Email', flex: 3),
+                    _TH('Address', flex: 3),
+                    _TH('Opening Balance', flex: 2),
+                    _TH('Loyalty Points', flex: 2),
+                    _TH('Actions', flex: 2),
+                  ],
+                ),
               ),
               // Rows
               Expanded(
@@ -294,139 +321,178 @@ class _DesktopTable extends StatelessWidget {
                   onLoadMore: notifier.loadMore,
                   onRefresh: notifier.refresh,
                   emptyText: 'No customers found',
-                  separatorBuilder: (_, __) => const Divider(
-                      height: 1, color: Color(0xFFE7E9F0)),
+                  separatorBuilder: (_, __) =>
+                      const Divider(height: 1, color: Color(0xFFE7E9F0)),
                   itemBuilder: (_, c, __) {
                     return InkWell(
                       onTap: () => onTap(c),
                       child: DecoratedBox(
-                      decoration: BoxDecoration(
+                        decoration: BoxDecoration(
                           color: c.id == selectedId
                               ? const Color(0xFFEAEFFD)
-                              : null),
-                      child: Row(children: [
-                        // Name + avatar
-                        Expanded(
-                          flex: 3,
-                          child: _TD(child: Row(children: [
-                            CircleAvatar(
-                              radius: 15,
-                              backgroundColor: const Color(0xFFEAEFFD),
-                              child: Text(
-                                c.name.isNotEmpty
-                                    ? c.name[0].toUpperCase()
-                                    : '?',
-                                style: const TextStyle(
-                                    color: AppColors.lightPrimary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11),
+                              : null,
+                        ),
+                        child: Row(
+                          children: [
+                            // Name + avatar
+                            Expanded(
+                              flex: 3,
+                              child: _TD(
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: const Color(0xFFEAEFFD),
+                                      child: Text(
+                                        c.name.isNotEmpty
+                                            ? c.name[0].toUpperCase()
+                                            : '?',
+                                        style: const TextStyle(
+                                          color: AppColors.lightPrimary,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        c.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 13,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (c.isWalkIn) ...[
+                                      const SizedBox(width: 6),
+                                      const _SharedBadge(),
+                                    ],
+                                  ],
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            // Phone
                             Expanded(
-                              child: Text(c.name,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 13),
-                                  overflow: TextOverflow.ellipsis),
-                            ),
-                            if (c.isWalkIn) ...[
-                              const SizedBox(width: 6),
-                              const _SharedBadge(),
-                            ],
-                          ])),
-                        ),
-                        // Phone
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                              child: Text(
+                              flex: 2,
+                              child: _TD(
+                                child: Text(
                                   c.phoneNumber.isEmpty ? '—' : c.phoneNumber,
                                   style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF8A8FA3)),
-                                  overflow: TextOverflow.ellipsis)),
-                        ),
-                        // Email
-                        Expanded(
-                          flex: 3,
-                          child: _TD(
-                              child: Text(
+                                    fontSize: 12,
+                                    color: Color(0xFF8A8FA3),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            // Email
+                            Expanded(
+                              flex: 3,
+                              child: _TD(
+                                child: Text(
                                   c.email.isEmpty ? '—' : c.email,
                                   style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF8A8FA3)),
-                                  overflow: TextOverflow.ellipsis)),
-                        ),
-                        // Address
-                        Expanded(
-                          flex: 3,
-                          child: _TD(
-                              child: Text(
+                                    fontSize: 12,
+                                    color: Color(0xFF8A8FA3),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            // Address
+                            Expanded(
+                              flex: 3,
+                              child: _TD(
+                                child: Text(
                                   c.address.isEmpty ? '—' : c.address,
                                   style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF8A8FA3)),
-                                  overflow: TextOverflow.ellipsis)),
-                        ),
-                        // Opening balance
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                              child: Text(
+                                    fontSize: 12,
+                                    color: Color(0xFF8A8FA3),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            // Opening balance
+                            Expanded(
+                              flex: 2,
+                              child: _TD(
+                                child: Text(
                                   'Rs. ${c.openingBalance.toStringAsFixed(0)}',
-                                  style: const TextStyle(fontSize: 13))),
-                        ),
-                        // Loyalty points
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                              child: Row(children: [
-                                const AppIcon(AppIcons.star,
-                                    size: 14, color: Color(0xFFD4A017)),
-                                const SizedBox(width: 4),
-                                Text('${c.loyaltyPoints}',
-                                    style: const TextStyle(
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ),
+                            ),
+                            // Loyalty points
+                            Expanded(
+                              flex: 2,
+                              child: _TD(
+                                child: Row(
+                                  children: [
+                                    const AppIcon(
+                                      AppIcons.star,
+                                      size: 14,
+                                      color: Color(0xFFD4A017),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${c.loyaltyPoints}',
+                                      style: const TextStyle(
                                         fontSize: 13,
-                                        fontWeight: FontWeight.w500)),
-                              ])),
-                        ),
-                        // Actions
-                        Expanded(
-                          flex: 2,
-                          child: _TD(
-                              child: c.isWalkIn
-                                  ? Text('Shared across branches',
-                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            // Actions
+                            Expanded(
+                              flex: 2,
+                              child: _TD(
+                                child: c.isWalkIn
+                                    ? Text(
+                                        'Shared across branches',
+                                        style: TextStyle(
                                           fontSize: 11,
                                           color: Colors.grey.shade500,
-                                          fontStyle: FontStyle.italic))
-                                  : FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(children: [
-                                _IconBtn(
-                                  icon: AppIcons.starOutline,
-                                  color: const Color(0xFFD4A017),
-                                  tooltip: 'Loyalty Points',
-                                  onTap: () => onLoyalty(c),
-                                ),
-                                const SizedBox(width: 6),
-                                _IconBtn(
-                                  icon: AppIcons.editOutlined,
-                                  color: AppColors.lightPrimary,
-                                  tooltip: 'Edit',
-                                  onTap: () => onEdit(c),
-                                ),
-                                const SizedBox(width: 6),
-                                _IconBtn(
-                                  icon: AppIcons.deleteOutline,
-                                  color: Colors.redAccent,
-                                  tooltip: 'Delete',
-                                  onTap: () => onDelete(c),
-                                ),
-                              ]))),
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      )
+                                    : FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Row(
+                                          children: [
+                                            _IconBtn(
+                                              icon: AppIcons.starOutline,
+                                              color: const Color(0xFFD4A017),
+                                              tooltip: 'Loyalty Points',
+                                              onTap: () => onLoyalty(c),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            _IconBtn(
+                                              icon: AppIcons.editOutlined,
+                                              color: AppColors.lightPrimary,
+                                              tooltip: 'Edit',
+                                              onTap: () => onEdit(c),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            _IconBtn(
+                                              icon: AppIcons.deleteOutline,
+                                              color: Colors.redAccent,
+                                              tooltip: 'Delete',
+                                              onTap: () => onDelete(c),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ])),
+                      ),
                     );
                   },
                 ),
@@ -471,106 +537,142 @@ class _MobileList extends StatelessWidget {
           onTap: () => onTap(c),
           borderRadius: BorderRadius.circular(12),
           child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE7E9F0)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: const Color(0xFFEAEFFD),
-                    child: Text(c.name[0].toUpperCase(),
-                        style: const TextStyle(
-                            color: AppColors.lightPrimary,
-                            fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Text(c.name,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w600, fontSize: 15)),
-                          if (c.isWalkIn) ...[
-                            const SizedBox(width: 6),
-                            const _SharedBadge(),
-                          ],
-                        ]),
-                        if (c.phoneNumber.isNotEmpty)
-                          Text(c.phoneNumber,
-                              style: const TextStyle(
-                                  fontSize: 12, color: Color(0xFF8A8FA3))),
-                        if (c.email.isNotEmpty)
-                          Text(c.email,
-                              style: const TextStyle(
-                                  fontSize: 12, color: Color(0xFF8A8FA3))),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const AppIcon(AppIcons.star,
-                      size: 14, color: Color(0xFFD4A017)),
-                  const SizedBox(width: 4),
-                  Text('${c.loyaltyPoints} pts',
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w500)),
-                  const SizedBox(width: 16),
-                  const AppIcon(AppIcons.accountBalanceWalletOutlined,
-                      size: 14, color: Color(0xFF8A8FA3)),
-                  const SizedBox(width: 4),
-                  Text('Rs. ${c.openingBalance.toStringAsFixed(0)}',
-                      style: const TextStyle(fontSize: 13)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (c.isWalkIn)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('Shared across branches',
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey.shade500,
-                          fontStyle: FontStyle.italic)),
-                )
-              else
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE7E9F0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    _IconBtn(
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: const Color(0xFFEAEFFD),
+                      child: Text(
+                        c.name[0].toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.lightPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                c.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              if (c.isWalkIn) ...[
+                                const SizedBox(width: 6),
+                                const _SharedBadge(),
+                              ],
+                            ],
+                          ),
+                          if (c.phoneNumber.isNotEmpty)
+                            Text(
+                              c.phoneNumber,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF8A8FA3),
+                              ),
+                            ),
+                          if (c.email.isNotEmpty)
+                            Text(
+                              c.email,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF8A8FA3),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const AppIcon(
+                      AppIcons.star,
+                      size: 14,
+                      color: Color(0xFFD4A017),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${c.loyaltyPoints} pts',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    const AppIcon(
+                      AppIcons.accountBalanceWalletOutlined,
+                      size: 14,
+                      color: Color(0xFF8A8FA3),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Rs. ${c.openingBalance.toStringAsFixed(0)}',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (c.isWalkIn)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      'Shared across branches',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade500,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  )
+                else
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      _IconBtn(
                         icon: AppIcons.starOutline,
                         color: const Color(0xFFD4A017),
                         tooltip: 'Loyalty',
-                        onTap: () => onLoyalty(c)),
-                    const SizedBox(width: 8),
-                    _IconBtn(
+                        onTap: () => onLoyalty(c),
+                      ),
+                      const SizedBox(width: 8),
+                      _IconBtn(
                         icon: AppIcons.editOutlined,
                         color: AppColors.lightPrimary,
                         tooltip: 'Edit',
-                        onTap: () => onEdit(c)),
-                    const SizedBox(width: 8),
-                    _IconBtn(
+                        onTap: () => onEdit(c),
+                      ),
+                      const SizedBox(width: 8),
+                      _IconBtn(
                         icon: AppIcons.deleteOutline,
                         color: Colors.redAccent,
                         tooltip: 'Delete',
-                        onTap: () => onDelete(c)),
-                  ],
-                ),
-            ],
+                        onTap: () => onDelete(c),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
-        ));
+        );
       },
     );
   }
@@ -589,12 +691,15 @@ class _TH extends StatelessWidget {
       flex: flex,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-                letterSpacing: 0.3)),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            letterSpacing: 0.3,
+          ),
+        ),
       ),
     );
   }
@@ -618,11 +723,12 @@ class _IconBtn extends StatelessWidget {
   final Color color;
   final String tooltip;
   final VoidCallback onTap;
-  const _IconBtn(
-      {required this.icon,
-        required this.color,
-        required this.tooltip,
-        required this.onTap});
+  const _IconBtn({
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -634,8 +740,9 @@ class _IconBtn extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(6)),
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(6),
+          ),
           child: AppIcon(icon, size: 16, color: color),
         ),
       ),
@@ -654,9 +761,14 @@ class _SharedBadge extends StatelessWidget {
         color: const Color(0xFFEAEFFD),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Text('Shared',
-          style: TextStyle(
-              color: AppColors.lightPrimary, fontSize: 10, fontWeight: FontWeight.w600)),
+      child: const Text(
+        'Shared',
+        style: TextStyle(
+          color: AppColors.lightPrimary,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -664,18 +776,24 @@ class _SharedBadge extends StatelessWidget {
 InputDecoration _searchDecor(String hint) => InputDecoration(
   hintText: hint,
   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8A8FA3)),
-  prefixIcon: const TextFieldIcon(AppIcons.search, size: 18, color: Color(0xFF8A8FA3)),
+  prefixIcon: const TextFieldIcon(
+    AppIcons.search,
+    size: 18,
+    color: Color(0xFF8A8FA3),
+  ),
   filled: true,
   fillColor: Colors.white,
   contentPadding: const EdgeInsets.symmetric(vertical: 12),
   border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
   enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFFE7E9F0))),
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: Color(0xFFE7E9F0)),
+  ),
   focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide:
-      const BorderSide(color: AppColors.lightPrimary, width: 1.5)),
+    borderRadius: BorderRadius.circular(10),
+    borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
+  ),
 );

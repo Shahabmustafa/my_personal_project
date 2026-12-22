@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 
@@ -179,7 +180,7 @@ class _StockSizesBodyState<T> extends State<StockSizesBody<T>> {
     if (items == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(child: CircularProgressIndicator()),
+        child: AppLoading(),
       );
     }
     if (items.isEmpty) {

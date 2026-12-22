@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -185,7 +186,7 @@ class _PairIncentiveReportScreenState
         Expanded(
           child: async.when(
             skipLoadingOnReload: true,
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoading(),
             error: (e, _) => Center(
               child: ErrorView(error: e, onRetry: () => ref.invalidate(pairIncentiveProvider)),
             ),
@@ -366,7 +367,7 @@ class _PairIncentiveReportScreenState
     final startAsync = ref.watch(pairIncentiveStartYearProvider(e.employeeId));
     final now = DateTime.now();
     return startAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppLoading(),
       error: (err, _) => Center(
         child: ErrorView(error: err, onRetry: () => ref.invalidate(pairIncentiveStartYearProvider)),
       ),
@@ -381,7 +382,7 @@ class _PairIncentiveReportScreenState
         );
         return async.when(
           skipLoadingOnReload: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoading(),
           error: (err, _) => Center(
             child: ErrorView(error: err, onRetry: () => ref.invalidate(pairIncentiveProvider)),
           ),
@@ -420,7 +421,7 @@ class _PairIncentiveReportScreenState
     final now = DateTime.now();
     return async.when(
       skipLoadingOnReload: true,
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppLoading(),
       error: (err, _) => Center(
         child: ErrorView(error: err, onRetry: () => ref.invalidate(pairIncentiveProvider)),
       ),
@@ -460,7 +461,7 @@ class _PairIncentiveReportScreenState
     final async = ref.watch(pairIncentiveDaysProvider((e.employeeId, _month!)));
     return async.when(
       skipLoadingOnReload: true,
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppLoading(),
       error: (err, _) => Center(
         child: ErrorView(error: err, onRetry: () => ref.invalidate(pairIncentiveDaysProvider)),
       ),
