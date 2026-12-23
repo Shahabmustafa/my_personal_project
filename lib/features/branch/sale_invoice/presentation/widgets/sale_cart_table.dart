@@ -15,30 +15,34 @@ class SaleCartTable extends ConsumerWidget {
     final items = ref.watch(saleInvoiceProvider).cartItems;
 
     if (items.isEmpty) {
+      // FittedBox: chhote window mein empty-state overflow ki jagah chhota ho jata hai.
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              AppIcons.shoppingCartOutlined,
-              size: 64,
-              color: Colors.grey.shade300,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Cart is Empty',
-              style: TextStyle(
-                color: Colors.grey.shade500,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIcon(
+                AppIcons.shoppingCartOutlined,
+                size: 64,
+                color: Colors.grey.shade300,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Scan a barcode or select a product to add',
-              style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                'Cart is Empty',
+                style: TextStyle(
+                  color: Colors.grey.shade500,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Scan a barcode or select a product to add',
+                style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+              ),
+            ],
+          ),
         ),
       );
     }

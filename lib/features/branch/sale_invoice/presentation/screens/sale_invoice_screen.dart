@@ -416,6 +416,26 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                 onSelected: notifier.selectSalesman,
               ),
             ),
+            const SizedBox(width: 16),
+            // Manager branch se auto-resolve hota hai — sirf dikhane ke liye,
+            // cashier badal nahi sakta.
+            Expanded(
+              child: TextFormField(
+                cursorHeight: 16,
+                key: ValueKey('manager-${state.manager?.id}'),
+                initialValue: state.manager?.name ?? '',
+                enabled: false,
+                decoration: _decor('Manager').copyWith(
+                  hintText: 'No manager assigned',
+                  filled: true,
+                  fillColor: Colors.grey.shade100,
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Colors.grey.shade300),
+                  ),
+                ),
+              ),
+            ),
           ]),
 
           // ── Row 2: Bank / Cash Amount ──────────────────────────────

@@ -1,6 +1,8 @@
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:safishoe_app/core/widget/app_toast.dart';
 
 import 'package:safishoe_app/features/superadmin/report/presentation/widgets/report_detail_panel.dart';
 import 'package:safishoe_app/core/widget/error_view.dart';
@@ -339,6 +341,22 @@ class _StockSizesBodyState<T> extends State<StockSizesBody<T>> {
                     color: Color(0xFF8A8FA3),
                   ),
                 ),
+              ),
+              // Barcode ek click mein copy.
+              IconButton(
+                tooltip: 'Copy barcode',
+                visualDensity: VisualDensity.compact,
+                iconSize: 16,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                color: const Color(0xFF8A8FA3),
+                icon: const Icon(Icons.copy_rounded),
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: widget.barcodeOf(i)),
+                  );
+                  AppToast.success('Barcode copied');
+                },
               ),
               ?actions,
             ],
