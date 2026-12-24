@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../data/model/sale_summary_totals.dart';
 import '../../data/model/sale_transaction_row.dart';
@@ -12,6 +13,9 @@ class SaleSummaryState {
   final DateTime? endDate;
   final String? branchId;
 
+  /// employee_salary.id — null = saare salesman.
+  final String? salesmanId;
+
   /// null = All; 'sale' | 'return' | 'exchange' = sirf wahi type.
   final String? typeFilter;
   final int page;
@@ -25,6 +29,7 @@ class SaleSummaryState {
     this.startDate,
     this.endDate,
     this.branchId,
+    this.salesmanId,
     this.typeFilter,
     this.page = 1,
     this.isLoading = false,
@@ -54,6 +59,8 @@ class SaleSummaryState {
     bool clearEndDate = false,
     String? branchId,
     bool clearBranchId = false,
+    String? salesmanId,
+    bool clearSalesmanId = false,
     String? typeFilter,
     bool clearTypeFilter = false,
     int? page,
@@ -68,6 +75,7 @@ class SaleSummaryState {
         startDate: clearStartDate ? null : startDate ?? this.startDate,
         endDate: clearEndDate ? null : endDate ?? this.endDate,
         branchId: clearBranchId ? null : branchId ?? this.branchId,
+        salesmanId: clearSalesmanId ? null : salesmanId ?? this.salesmanId,
         typeFilter: clearTypeFilter ? null : typeFilter ?? this.typeFilter,
         page: page ?? this.page,
         isLoading: isLoading ?? this.isLoading,
@@ -105,6 +113,7 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         startDate: state.startDate,
         endDate: state.endDate,
         branchId: state.branchId,
+        salesmanId: state.salesmanId,
       );
       if (seq != _loadSeq) return;
       state = state.copyWith(totals: totals);
@@ -122,6 +131,7 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         endDate: state.endDate,
         branchId: state.branchId,
         type: state.typeFilter,
+        salesmanId: state.salesmanId,
         page: page,
         pageSize: SaleSummaryState.pageSize,
       );
@@ -169,9 +179,20 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
     load();
   }
 
+  void setSalesman(String? id) {
+    state = state.copyWith(
+      salesmanId: id,
+      clearSalesmanId: id == null || id.isEmpty,
+      page: 1,
+    );
+    load();
+  }
+
   void setBranch(String? branchId) {
     state = state.copyWith(
       branchId: branchId,
+      // Branch badalne par purana salesman us branch ka nahi bhi ho sakta.
+      clearSalesmanId: true,
       clearBranchId: branchId == null || branchId.isEmpty,
       page: 1,
     );
@@ -181,4 +202,17 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
 
 final saleSummaryProvider = StateNotifierProvider<SaleSummaryNotifier, SaleSummaryState>(
   (ref) => SaleSummaryNotifier(ref.read(saleReportRepositoryProvider)),
+);
+
+/// Salesman Sale Report ka apna alag state (Sale Summary ke filters se
+/// alag), taake dono screens ek doosre ke date/salesman na badlein.
+final salesmanSaleProvider = StateNotifierProvider<SaleSummaryNotifier, SaleSummaryState>(
+  (ref) => SaleSummaryNotifier(ref.read(saleReportRepositoryProvider)),
+);
+
+/// Salesman dropdown ke options — branch (null = sab) ke hisab se.
+final salesmanOptionsProvider =
+    FutureProvider.autoDispose.family<Map<String, String>, String?>(
+  (ref, branchId) =>
+      ref.read(saleReportRepositoryProvider).getSalesmanOptions(branchId),
 );

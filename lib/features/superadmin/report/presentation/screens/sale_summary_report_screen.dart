@@ -4,6 +4,7 @@ import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/pagination/load_more_list_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateNotifierProvider;
 import '../../data/model/sale_transaction_row.dart';
 import '../providers/sale_report_providers.dart' show saleReportRepositoryProvider;
 import '../providers/sale_summary_provider.dart';
@@ -31,7 +32,15 @@ class SaleSummaryReportScreen extends ConsumerStatefulWidget {
   /// hain, aur data hamesha [currentBranchIdProvider] tak restricted rehta hai.
   final bool restrictToOwnBranch;
 
-  const SaleSummaryReportScreen({super.key, this.restrictToOwnBranch = false});
+  /// true ho to "Salesman Sale Report": alag state, salesman dropdown aur
+  /// title (invoices ki wahi list + detail panel).
+  final bool salesmanMode;
+
+  const SaleSummaryReportScreen({
+    super.key,
+    this.restrictToOwnBranch = false,
+    this.salesmanMode = false,
+  });
 
   @override
   ConsumerState<SaleSummaryReportScreen> createState() => _SaleSummaryReportScreenState();
@@ -42,6 +51,11 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
   static const _returnColor = Colors.red;
   static const _exchangeColor = Color(0xFF6C4DE0);
   static const _netColor = AppColors.lightPrimary;
+
+  StateNotifierProvider<SaleSummaryNotifier, SaleSummaryState> get _provider =>
+      widget.salesmanMode ? salesmanSaleProvider : saleSummaryProvider;
+  String get _title =>
+      widget.salesmanMode ? 'Salesman Sale Report' : 'Sale Summary';
 
   SaleTransactionRow? _selectedRow;
   Widget? _selectedBody;
@@ -55,7 +69,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final branchId = ref.read(currentBranchIdProvider);
-        ref.read(saleSummaryProvider.notifier).setBranch(branchId);
+        ref.read(_provider.notifier).setBranch(branchId);
       });
     }
   }
@@ -135,8 +149,8 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(saleSummaryProvider);
-    final notifier = ref.read(saleSummaryProvider.notifier);
+    final state = ref.watch(_provider);
+    final notifier = ref.read(_provider.notifier);
     final totals = state.totals;
     final isMobile = Responsive(context).isMobile;
 
@@ -159,15 +173,34 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       onChanged: notifier.setType,
     );
 
+    final branchForOptions = widget.restrictToOwnBranch
+        ? ref.read(currentBranchIdProvider)
+        : state.branchId;
+    final salesmanDropdown = !widget.salesmanMode
+        ? const SizedBox.shrink()
+        : BranchFilterDropdown(
+            label: 'Salesman',
+            width: 220,
+            allLabel: 'All Salesmen',
+            options: ref
+                    .watch(salesmanOptionsProvider(
+                        branchForOptions == '' ? null : branchForOptions))
+                    .asData
+                    ?.value ??
+                const {},
+            value: state.salesmanId,
+            onChanged: notifier.setSalesman,
+          );
+
     final header = isMobile
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('Sale Summary',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text(_title,
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                   ),
                   IconButton(
                     icon: const AppIcon(AppIcons.refresh, size: 18),
@@ -182,6 +215,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 children: [
                   if (!widget.restrictToOwnBranch)
                     ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
+                  if (widget.salesmanMode) salesmanDropdown,
                   typeDropdown,
                   OutlinedButton.icon(
                     icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
@@ -194,12 +228,16 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
           )
         : Row(
             children: [
-              const Expanded(
-                child: Text('Sale Summary',
+              Expanded(
+                child: Text(_title,
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               ),
               if (!widget.restrictToOwnBranch) ...[
                 ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
+                const SizedBox(width: 8),
+              ],
+              if (widget.salesmanMode) ...[
+                salesmanDropdown,
                 const SizedBox(width: 8),
               ],
               typeDropdown,

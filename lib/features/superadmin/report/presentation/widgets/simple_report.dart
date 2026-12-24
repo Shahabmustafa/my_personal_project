@@ -132,6 +132,9 @@ class SimpleReportScreen extends ConsumerStatefulWidget {
   /// Branch user: sirf apni branch (branch filter nahi).
   final bool restrictToOwnBranch;
   final bool showDates;
+
+  /// true ho to default range sirf aaj ka din (warna is mahine ka).
+  final bool defaultToday;
   final String searchHint;
   final Future<SimpleReportData> Function(SimpleReportQuery q) fetch;
 
@@ -141,6 +144,7 @@ class SimpleReportScreen extends ConsumerStatefulWidget {
     required this.fetch,
     this.restrictToOwnBranch = false,
     this.showDates = true,
+    this.defaultToday = false,
     this.searchHint = 'Search…',
   });
 
@@ -158,7 +162,10 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
 
-  _Period _period = _Period.month;
+  _Period get _defaultPeriod =>
+      widget.defaultToday ? _Period.today : _Period.month;
+
+  late _Period _period = _defaultPeriod;
   late DateTime _from;
   late DateTime _to;
   String? _branchId; // admin ka filter
@@ -173,7 +180,7 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
   @override
   void initState() {
     super.initState();
-    _applyPeriod(_Period.month, load: false);
+    _applyPeriod(_defaultPeriod, load: false);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
@@ -264,13 +271,13 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
     final title = Text(widget.title,
         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold));
     final range = TextButton.icon(
-      onPressed: _period == _Period.month
+      onPressed: _period == _defaultPeriod
           ? null
           : () {
-              setState(() => _applyPeriod(_Period.month, load: false));
+              setState(() => _applyPeriod(_defaultPeriod, load: false));
               _load();
             },
-      icon: _period == _Period.month
+      icon: _period == _defaultPeriod
           ? const AppIcon(AppIcons.calendarTodayOutlined, size: 16)
           : const AppIcon(AppIcons.clear, size: 16),
       label: Text(_rangeLabel),

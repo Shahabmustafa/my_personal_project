@@ -95,6 +95,12 @@ class BranchStockDatasource {
       final v = request.filters[key];
       if (v is String && v.isNotEmpty) query = query.eq(key, v);
     }
+    // Branch screens (stock / discount / buy 1 get 1) aur unka print: 0 stock
+    // wali size nahi dikhani — sirf "Out of Stock" filter lagne par dikhegi.
+    if (branchId != allBranchesId &&
+        request.filters['stock_level'] != 'out') {
+      query = query.gt('quantity', 0);
+    }
     switch (request.filters['stock_level']) {
       case 'low':
         query = query.gte('quantity', 1).lt('quantity', 5);

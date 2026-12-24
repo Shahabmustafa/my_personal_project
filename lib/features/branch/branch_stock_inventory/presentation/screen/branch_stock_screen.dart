@@ -87,11 +87,11 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
     super.dispose();
   }
 
-  void _refresh() {
-    ref.read(_provider.notifier).refresh();
+  Future<void> _refresh() async {
     ref.invalidate(branchStockStatsProvider);
     ref.invalidate(allBranchStockStatsProvider);
     ref.invalidate(branchViewStatsProvider);
+    await ref.read(_provider.notifier).refresh();
   }
 
   bool _printing = false;
@@ -411,7 +411,7 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
           Tooltip(
             message: 'Refresh',
             child: InkWell(
-              onTap: _refresh,
+              onTap: state.isRefreshing ? null : _refresh,
               borderRadius: BorderRadius.circular(8),
               child: Container(
                 padding: const EdgeInsets.all(8),
@@ -420,11 +420,20 @@ class _BranchStockScreenState extends ConsumerState<BranchStockScreen> {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: const Color(0xFFE7E9F0)),
                 ),
-                child: const AppIcon(
-                  AppIcons.refresh,
-                  color: _primary,
-                  size: 20,
-                ),
+                child: state.isRefreshing
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Padding(
+                          padding: EdgeInsets.all(3),
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
+                      )
+                    : const AppIcon(
+                        AppIcons.refresh,
+                        color: _primary,
+                        size: 20,
+                      ),
               ),
             ),
           ),

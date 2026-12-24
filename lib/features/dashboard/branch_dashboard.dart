@@ -163,6 +163,11 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     ),
     SidebarItem(
       icon: AppIcons.listAlt,
+      label: 'Salesman Sale Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.listAlt,
       label: 'Daily Sale Report',
       group: 'Reports',
     ),
@@ -276,6 +281,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     ExpenseScreen(),
     PaySalaryScreen(branchMode: true),
     SaleSummaryReportScreen(restrictToOwnBranch: true),
+    SaleSummaryReportScreen(restrictToOwnBranch: true, salesmanMode: true),
     BranchGraphReportScreen(report: BranchGraphReport.dailySale),
     BranchGraphReportScreen(report: BranchGraphReport.hourlySale),
     BranchGraphReportScreen(report: BranchGraphReport.topArticles),

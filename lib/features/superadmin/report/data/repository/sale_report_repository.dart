@@ -65,18 +65,28 @@ class SaleReportRepository {
     DateTime? startDate,
     DateTime? endDate,
     String? branchId,
+    String? salesmanId,
   }) =>
-      _datasource.fetchSummaryTotals(startDate: startDate, endDate: endDate, branchId: branchId);
+      _datasource.fetchSummaryTotals(
+          startDate: startDate,
+          endDate: endDate,
+          branchId: branchId,
+          salesmanId: salesmanId);
+
+  Future<Map<String, String>> getSalesmanOptions(String? branchId) =>
+      _datasource.fetchSalesmanOptions(branchId);
 
   Future<List<SaleTransactionRow>> getTransactionsPage({
     DateTime? startDate,
     DateTime? endDate,
     String? branchId,
     String? type,
+    String? salesmanId,
     required int page,
     required int pageSize,
   }) =>
       _datasource.fetchTransactionsPage(
+          salesmanId: salesmanId,
           startDate: startDate,
           endDate: endDate,
           branchId: branchId,

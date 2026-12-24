@@ -234,8 +234,10 @@ class SaleReportDatasource {
   // nahi hoti, is liye bade date range mein bhi tez rehta hai.
 
   Map<String, dynamic> _summaryParams(
-          DateTime? startDate, DateTime? endDate, String? branchId) =>
+          DateTime? startDate, DateTime? endDate, String? branchId,
+          [String? salesmanId]) =>
       {
+        if (salesmanId != null && salesmanId.isNotEmpty) 'p_salesman': salesmanId,
         'p_start': startDate == null ? null : _startOfDayUtc(startDate).toIso8601String(),
         'p_end': endDate == null ? null : _startOfNextDayUtc(endDate).toIso8601String(),
         'p_branch': (branchId == null || branchId.isEmpty) ? null : branchId,
@@ -245,9 +247,10 @@ class SaleReportDatasource {
     DateTime? startDate,
     DateTime? endDate,
     String? branchId,
+    String? salesmanId,
   }) async {
     final res = await _client.rpc('sale_summary_totals',
-        params: _summaryParams(startDate, endDate, branchId));
+        params: _summaryParams(startDate, endDate, branchId, salesmanId));
     final m = (res as Map).cast<String, dynamic>();
     double d(String k) => (m[k] as num? ?? 0).toDouble();
     int i(String k) => (m[k] as num? ?? 0).toInt();
@@ -264,6 +267,24 @@ class SaleReportDatasource {
     );
   }
 
+  /// Salesman dropdown ke liye {employee_salary.id: naam} — branchId null =
+  /// saari branches.
+  Future<Map<String, String>> fetchSalesmanOptions(String? branchId) async {
+    var q = _client
+        .from('employee_salary')
+        .select('id, users!inner(username, role)')
+        .isFilter('deleted_at', null)
+        .eq('users.role', 'salesman');
+    if (branchId != null && branchId.isNotEmpty) q = q.eq('branch_id', branchId);
+    final rows = await q;
+    final out = <String, String>{
+      for (final r in rows as List)
+        r['id'].toString(): (r['users']?['username'] ?? '—').toString(),
+    };
+    return Map.fromEntries(
+        out.entries.toList()..sort((a, b) => a.value.compareTo(b.value)));
+  }
+
   // ── Combined transaction list (Sale + Return + Exchange in one feed) ────
   // Server-side pagination (RPC `sale_summary_page`) — sirf ek page aata hai.
 
@@ -272,11 +293,12 @@ class SaleReportDatasource {
     DateTime? endDate,
     String? branchId,
     String? type,
+    String? salesmanId,
     required int page,
     required int pageSize,
   }) async {
     final res = await _client.rpc('sale_summary_page', params: {
-      ..._summaryParams(startDate, endDate, branchId),
+      ..._summaryParams(startDate, endDate, branchId, salesmanId),
       // Sirf filter laga ho to bhejo (all = param nahi).
       if (type != null && type.isNotEmpty) 'p_type': type,
       'p_limit': pageSize,

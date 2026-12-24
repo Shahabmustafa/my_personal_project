@@ -274,6 +274,11 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       group: 'Reports',
     ),
     SidebarItem(
+      icon: AppIcons.listAlt,
+      label: 'Salesman Sale Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
       icon: AppIcons.shoppingCartCheckoutOutlined,
       label: 'Purchase Summary',
       shortcut: 'Shift+S',
@@ -450,6 +455,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     EmployeeSalaryScreen(),
     PaySalaryScreen(),
     SaleSummaryReportScreen(),
+    SaleSummaryReportScreen(salesmanMode: true),
     PurchaseSummaryReportScreen(),
     BranchTargetReportScreen(),
     EmployeeSalaryReportScreen(),
