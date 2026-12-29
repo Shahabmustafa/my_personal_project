@@ -13,8 +13,15 @@ class SaleSummaryState {
   final DateTime? endDate;
   final String? branchId;
 
+  /// Manager ka apna counter — null = poori branch (superadmin / single counter).
+  final String? counterId;
+
   /// employee_salary.id — null = saare salesman.
   final String? salesmanId;
+
+  /// null = sab; 'cash' | 'card' | 'cash_card' — sirf wahi sale invoices
+  /// (return/exchange nahi dikhte).
+  final String? payFilter;
 
   /// null = All; 'sale' | 'return' | 'exchange' = sirf wahi type.
   final String? typeFilter;
@@ -29,8 +36,10 @@ class SaleSummaryState {
     this.startDate,
     this.endDate,
     this.branchId,
+    this.counterId,
     this.salesmanId,
     this.typeFilter,
+    this.payFilter,
     this.page = 1,
     this.isLoading = false,
     this.isLoadingMore = false,
@@ -59,10 +68,14 @@ class SaleSummaryState {
     bool clearEndDate = false,
     String? branchId,
     bool clearBranchId = false,
+    String? counterId,
+    bool clearCounterId = false,
     String? salesmanId,
     bool clearSalesmanId = false,
     String? typeFilter,
     bool clearTypeFilter = false,
+    String? payFilter,
+    bool clearPayFilter = false,
     int? page,
     bool? isLoading,
     bool? isLoadingMore,
@@ -75,8 +88,10 @@ class SaleSummaryState {
         startDate: clearStartDate ? null : startDate ?? this.startDate,
         endDate: clearEndDate ? null : endDate ?? this.endDate,
         branchId: clearBranchId ? null : branchId ?? this.branchId,
+        counterId: clearCounterId ? null : counterId ?? this.counterId,
         salesmanId: clearSalesmanId ? null : salesmanId ?? this.salesmanId,
         typeFilter: clearTypeFilter ? null : typeFilter ?? this.typeFilter,
+        payFilter: clearPayFilter ? null : payFilter ?? this.payFilter,
         page: page ?? this.page,
         isLoading: isLoading ?? this.isLoading,
         isLoadingMore: isLoadingMore ?? this.isLoadingMore,
@@ -114,6 +129,8 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         endDate: state.endDate,
         branchId: state.branchId,
         salesmanId: state.salesmanId,
+        counterId: state.counterId,
+        payType: state.payFilter,
       );
       if (seq != _loadSeq) return;
       state = state.copyWith(totals: totals);
@@ -132,6 +149,8 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
         branchId: state.branchId,
         type: state.typeFilter,
         salesmanId: state.salesmanId,
+        counterId: state.counterId,
+        payType: state.payFilter,
         page: page,
         pageSize: SaleSummaryState.pageSize,
       );
@@ -179,6 +198,16 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
     load();
   }
 
+  void setPayment(String? pay) {
+    final none = pay == null || pay.isEmpty;
+    state = state.copyWith(
+      payFilter: none ? null : pay,
+      clearPayFilter: none,
+      page: 1,
+    );
+    load();
+  }
+
   void setSalesman(String? id) {
     state = state.copyWith(
       salesmanId: id,
@@ -188,9 +217,12 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
     load();
   }
 
-  void setBranch(String? branchId) {
+  /// [counterId] — manager ka apna counter; null = poori branch.
+  void setBranch(String? branchId, {String? counterId}) {
     state = state.copyWith(
       branchId: branchId,
+      counterId: counterId,
+      clearCounterId: counterId == null || counterId.isEmpty,
       // Branch badalne par purana salesman us branch ka nahi bhi ho sakta.
       clearSalesmanId: true,
       clearBranchId: branchId == null || branchId.isEmpty,

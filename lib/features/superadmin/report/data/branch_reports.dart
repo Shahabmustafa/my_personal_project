@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' show Color;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
+import '../../../branch/branch_counters/data/counter_filter.dart';
 import '../presentation/widgets/simple_report.dart';
 
 /// Admin + branch dono ki "Reports" screens ka data. Har function
@@ -81,6 +82,7 @@ Future<SimpleReportData> cashCounterReport(SimpleReportQuery q) async {
         .gte('created_at', q.startIso)
         .lt('created_at', q.endIso);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
+    if (q.counterId != null) b = b.eq('counter_id', q.counterId!);
     return b.order('created_at', ascending: false).order('id');
   });
   final showBranch = q.branchId == null;
@@ -199,11 +201,16 @@ Future<SimpleReportData> expenseReport(SimpleReportQuery q) async {
   final rows = await _all(() {
     var b = _c
         .from('expense_entries')
-        .select()
+        .select(q.counterId == null
+            ? '*'
+            : '*, branch_cash_counter!inner(counter_id)')
         .isFilter('deleted_at', null)
         .gte('created_at', q.startIso)
         .lt('created_at', q.endIso);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
+    if (q.counterId != null) {
+      b = b.eq('branch_cash_counter.counter_id', q.counterId!);
+    }
     return b.order('created_at', ascending: false).order('id');
   });
   final showBranch = q.branchId == null;
@@ -391,6 +398,9 @@ Future<SimpleReportData> customerReport(SimpleReportQuery q) async {
 // ── 4. Sale Claims ───────────────────────────────────────────────────────
 
 Future<SimpleReportData> saleClaimReport(SimpleReportQuery q) async {
+  final claimCounterOr = q.counterId != null && q.branchId != null
+      ? await counterOrFilter(_c, q.branchId!, q.counterId!)
+      : null;
   final rows = await _all(() {
     var b = _c
         .from('sale_claims')
@@ -398,6 +408,7 @@ Future<SimpleReportData> saleClaimReport(SimpleReportQuery q) async {
         .gte('created_at', q.startIso)
         .lt('created_at', q.endIso);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
+    if (claimCounterOr != null) b = b.or(claimCounterOr);
     return b.order('created_at', ascending: false).order('id');
   });
   final showBranch = q.branchId == null;
@@ -752,8 +763,9 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
     cards: [
       SimpleReportCard('Pairs in Stock', '${sum('pairs')}',
           AppIcons.inventory2Outlined, _blue),
-      SimpleReportCard('Purchase Value', rs(purchaseValue),
-          AppIcons.paymentsOutlined, _blue),
+      if (!q.hidePurchase)
+        SimpleReportCard('Purchase Value', rs(purchaseValue),
+            AppIcons.paymentsOutlined, _blue),
       SimpleReportCard('Stock Value', rs(value), AppIcons.paymentsOutlined, _green),
       SimpleReportCard('Low Stock Sizes', '${sum('low_skus')}',
           AppIcons.accessTimeOutlined, _orange),
@@ -769,14 +781,19 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
       'Articles',
       'Sizes',
       'Pairs',
-      'Purchase Value',
+      if (!q.hidePurchase) 'Purchase Value',
       'Value',
       'Low',
       'Out',
       'Discount',
       'B1G1',
     ],
-    numericColumns: {for (var i = showBranch ? 3 : 2; i < (showBranch ? 12 : 11); i++) i},
+    numericColumns: {
+      for (var i = showBranch ? 3 : 2;
+          i < (showBranch ? 12 : 11) - (q.hidePurchase ? 1 : 0);
+          i++)
+        i
+    },
     rows: [
       for (final r in rows)
         SimpleReportRow(
@@ -787,7 +804,7 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
             '${_i(r['articles'])}',
             '${_i(r['skus'])}',
             '${_i(r['pairs'])}',
-            rs(_n(r['purchase_value'])),
+            if (!q.hidePurchase) rs(_n(r['purchase_value'])),
             rs(_n(r['stock_value'])),
             '${_i(r['low_skus'])}',
             '${_i(r['out_skus'])}',
@@ -827,11 +844,17 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
                 ('Articles', '${_i(r['articles'])}'),
                 ('Sizes', '${_i(r['skus'])}'),
                 ('Pairs', '${_i(r['pairs'])}'),
-                ('Purchase Value', rs(_n(r['purchase_value']))),
+                if (!q.hidePurchase)
+                  ('Purchase Value', rs(_n(r['purchase_value']))),
                 ('Value', rs(_n(r['stock_value']))),
               ],
-              tableColumns: const [
-                'Article • Color • Type', 'Sizes', 'Pairs', 'Purchase Value', 'Value', 'Low/Out Sizes'
+              tableColumns: [
+                'Article • Color • Type',
+                'Sizes',
+                'Pairs',
+                if (!q.hidePurchase) 'Purchase Value',
+                'Value',
+                'Low/Out Sizes'
               ],
               tableRows: [
                 for (final e in list)
@@ -839,7 +862,7 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
                     e.key,
                     '${e.value.sizes}',
                     '${e.value.pairs}',
-                    rs(e.value.cost),
+                    if (!q.hidePurchase) rs(e.value.cost),
                     rs(e.value.value),
                     '${e.value.low}',
                   ],
@@ -854,6 +877,9 @@ Future<SimpleReportData> stockReport(SimpleReportQuery q) async {
 // ── 8. Branch Payments ───────────────────────────────────────────────────
 
 Future<SimpleReportData> branchPaymentReport(SimpleReportQuery q) async {
+  final counterOr = q.counterId != null && q.branchId != null
+      ? await counterOrFilter(_c, q.branchId!, q.counterId!)
+      : null;
   final rows = await _all(() {
     var b = _c
         .from('branch_payments')
@@ -861,6 +887,7 @@ Future<SimpleReportData> branchPaymentReport(SimpleReportQuery q) async {
         .gte('created_at', q.startIso)
         .lt('created_at', q.endIso);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
+    if (counterOr != null) b = b.or(counterOr);
     return b.order('created_at', ascending: false).order('id');
   });
   final showBranch = q.branchId == null;

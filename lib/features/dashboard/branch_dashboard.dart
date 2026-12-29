@@ -32,6 +32,8 @@ import '../branch/sale_exchange/presentation/screens/sale_exchange_invoice_picke
 import '../branch/sale_invoice/presentation/screens/sale_invoice_screen.dart';
 import '../branch/sale_return/presentation/screens/sale_return_screen.dart';
 import '../superadmin/employee_salary/presentation/screens/pay_salary_screen.dart';
+import '../superadmin/report/presentation/screens/branch_reports_screens.dart';
+import '../superadmin/report/presentation/screens/employee_salary_report_screen.dart';
 import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
 import '../superadmin/report/presentation/screens/pair_incentive_report_screen.dart';
 import '../superadmin/report/presentation/screens/sale_summary_report_screen.dart';
@@ -187,6 +189,11 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       group: 'Reports',
     ),
     SidebarItem(
+      icon: AppIcons.sellOutlined,
+      label: 'Brand Wise Sale',
+      group: 'Reports',
+    ),
+    SidebarItem(
       icon: AppIcons.apartmentOutlined,
       label: 'Size Wise Sale',
       group: 'Reports',
@@ -204,6 +211,51 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     SidebarItem(
       icon: AppIcons.peopleOutline,
       label: 'Top Customers',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.paymentsOutlined,
+      label: 'Cash Counter Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.shoppingCartCheckoutOutlined,
+      label: 'Expense Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.peopleOutline,
+      label: 'Customer Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.errorOutline,
+      label: 'Sale Claim Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.apartmentOutlined,
+      label: 'Stock Assign Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.inventory2Outlined,
+      label: 'Stock Return Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.listAlt,
+      label: 'Stock Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.accountBalanceWalletOutlined,
+      label: 'Branch Payments Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.badgeOutlined,
+      label: 'Employee Salary Report',
       group: 'Reports',
     ),
     SidebarItem(
@@ -252,6 +304,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     'Salary & Advance',
     'Staff Attendance',
     'Pair Incentive',
+    'Employee Salary Report',
   };
 
   static const _shortcutsItem = SidebarItem(
@@ -286,10 +339,20 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     BranchGraphReportScreen(report: BranchGraphReport.hourlySale),
     BranchGraphReportScreen(report: BranchGraphReport.topArticles),
     BranchGraphReportScreen(report: BranchGraphReport.category),
+    BranchGraphReportScreen(report: BranchGraphReport.brand),
     BranchGraphReportScreen(report: BranchGraphReport.size),
     BranchGraphReportScreen(report: BranchGraphReport.stockAlert),
     BranchGraphReportScreen(report: BranchGraphReport.staff),
     BranchGraphReportScreen(report: BranchGraphReport.customers),
+    CashCounterReportScreen(restrictToOwnBranch: true),
+    ExpenseReportScreen(restrictToOwnBranch: true),
+    CustomerReportScreen(restrictToOwnBranch: true),
+    SaleClaimReportScreen(restrictToOwnBranch: true),
+    StockAssignReportScreen(restrictToOwnBranch: true),
+    StockReturnReportScreen(restrictToOwnBranch: true),
+    StockReportScreen(restrictToOwnBranch: true),
+    BranchPaymentReportScreen(restrictToOwnBranch: true),
+    EmployeeSalaryReportScreen(restrictToOwnBranch: true),
     MyAttendanceScreen(),
     StaffAttendanceScreen(),
     BranchTargetReportScreen(restrictToOwnBranch: true),

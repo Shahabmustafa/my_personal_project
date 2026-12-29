@@ -2,6 +2,8 @@ import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
+import '../../../../branch/branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 import 'report_branch_filter_dropdown.dart';
 import 'report_side_panel.dart';
 import 'report_summary_card.dart';
@@ -88,7 +90,14 @@ class SimpleReportQuery {
   final DateTime from;
   final DateTime to;
   final String? branchId;
-  const SimpleReportQuery(this.from, this.to, this.branchId);
+
+  /// Manager ka apna counter — null = poori branch.
+  final String? counterId;
+
+  /// Branch user ko purchase price/value nahi dikhani.
+  final bool hidePurchase;
+  const SimpleReportQuery(this.from, this.to, this.branchId,
+      [this.counterId, this.hidePurchase = false]);
 
   /// Pakistan (UTC+5) din ki hadd — created_at jaise timestamptz columns ke
   /// liye: [start, endExclusive).
@@ -227,6 +236,9 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
       ? ref.read(currentBranchIdProvider)
       : _branchId;
 
+  String? get _effectiveCounter =>
+      widget.restrictToOwnBranch ? ref.read(myCounterIdProvider) : null;
+
   Future<void> _load() async {
     final token = ++_token;
     setState(() {
@@ -236,7 +248,8 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
     });
     try {
       final data = await widget.fetch(
-          SimpleReportQuery(_from, _to, _effectiveBranch));
+          SimpleReportQuery(_from, _to, _effectiveBranch, _effectiveCounter,
+              widget.restrictToOwnBranch));
       if (!mounted || token != _token) return;
       setState(() {
         _data = data;
@@ -322,6 +335,12 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Counters der se load hon to manager ka counter baad mein bhi lag jaye.
+    if (widget.restrictToOwnBranch) {
+      ref.listen(myCounterIdProvider, (prev, next) {
+        if (prev != next) _load();
+      });
+    }
     final isMobile = Responsive(context).isMobile;
     final data = _data;
     final filtered = _filtered;

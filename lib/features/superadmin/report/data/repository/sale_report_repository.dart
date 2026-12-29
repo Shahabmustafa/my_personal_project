@@ -66,12 +66,16 @@ class SaleReportRepository {
     DateTime? endDate,
     String? branchId,
     String? salesmanId,
+    String? counterId,
+    String? payType,
   }) =>
       _datasource.fetchSummaryTotals(
           startDate: startDate,
           endDate: endDate,
           branchId: branchId,
-          salesmanId: salesmanId);
+          salesmanId: salesmanId,
+          counterId: counterId,
+          payType: payType);
 
   Future<Map<String, String>> getSalesmanOptions(String? branchId) =>
       _datasource.fetchSalesmanOptions(branchId);
@@ -82,11 +86,15 @@ class SaleReportRepository {
     String? branchId,
     String? type,
     String? salesmanId,
+    String? counterId,
+    String? payType,
     required int page,
     required int pageSize,
   }) =>
       _datasource.fetchTransactionsPage(
           salesmanId: salesmanId,
+          counterId: counterId,
+          payType: payType,
           startDate: startDate,
           endDate: endDate,
           branchId: branchId,

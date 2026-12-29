@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../sale_invoice/data/model/sale_invoice_model.dart';
+import '../../../branch_counters/data/counter_filter.dart';
+import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
 import '../model/sale_claim_model.dart';
 
 /// Sale claim — customer ki kharab nikli hui product ka Head Office ke naam
@@ -27,68 +28,58 @@ class SaleClaimDatasource {
     return res as String;
   }
 
+  /// Branch stock se claim — invoice ki zaroorat nahi. [stock] wohi article
+  /// jo customer ne liya aur ab wapas kar raha hai; [counterId] claim banane
+  /// wale manager ka counter (counter-wise dikhane ke liye).
   Future<void> createClaim({
     required String branchId,
     required String headOfficeId,
-    required SaleInvoiceModel invoice,
-    required SaleInvoiceItemModel item,
+    required BranchStockModel stock,
     required int quantity,
     required String reason,
     required String shoeCondition,
+    required DateTime claimDate,
+    String? counterId,
     String? claimedBy,
   }) async {
     final claimNumber = await generateClaimNumber();
-    // Line ki total_price discount ke baad hai — claim ke hisse ki value.
-    final totalPrice = item.quantity == 0
-        ? 0.0
-        : item.totalPrice / item.quantity * quantity;
 
     await _client.from('sale_claims').insert({
       'claim_number': claimNumber,
       'branch_id': branchId,
       'head_office_id': headOfficeId,
-      'sale_invoice_id': invoice.id,
-      'sale_invoice_item_id': item.id,
-      'customer_id': invoice.customerId,
-      'branch_stock_id': item.branchStockId,
-      'product_id': item.productId,
-      'size_id': item.sizeId,
-      'color_id': item.colorId,
-      'brand_id': item.brandId,
-      'category_id': item.categoryId,
-      'type_id': item.typeId,
-      'barcode': item.barcode,
+      'counter_id': counterId,
+      'branch_stock_id': stock.id,
+      'product_id': stock.productId,
+      'size_id': stock.sizeId,
+      'color_id': stock.colorId,
+      'brand_id': stock.brandId,
+      'category_id': stock.categoryId,
+      'type_id': stock.typeId,
+      'barcode': stock.barcode,
       'quantity': quantity,
-      'sale_price': item.salePrice,
-      'purchase_price': item.purchasePrice,
-      'total_price': totalPrice,
+      'sale_price': stock.salePrice,
+      'purchase_price': stock.purchasePrice,
+      'total_price': stock.salePrice * quantity,
       'reason': reason,
       'shoe_condition': shoeCondition,
-      'sale_date': invoice.createdAt.toUtc().toIso8601String(),
-      'claim_date': DateTime.now().toUtc().toIso8601String(),
+      'claim_date': claimDate.toUtc().toIso8601String(),
       'claimed_by': claimedBy,
     });
   }
 
-  /// [counterId] ho to sirf us counter ki invoices ke claims (invoice par
-  /// counter_id hamesha bhara hota hai).
+  /// [counterId] ho to sirf us counter ke claims (counter_id khali = branch
+  /// ka default counter).
   Future<List<SaleClaimModel>> fetchBranchClaims(String branchId,
       {String? counterId}) async {
-    final res = counterId == null
-        ? await _client
-            .from('sale_claims')
-            .select(_claimSelect)
-            .eq('branch_id', branchId)
-            .order('created_at', ascending: false)
-        : await _client
-            .from('sale_claims')
-            .select(_claimSelect.replaceFirst(
-                'sale_invoices(invoice_number)',
-                'sale_invoices!inner(invoice_number, counter_id)'))
-            .eq('branch_id', branchId)
-            .eq('sale_invoices.counter_id', counterId)
-            .order('created_at', ascending: false);
-    return _parse(res);
+    var query = _client
+        .from('sale_claims')
+        .select(_claimSelect)
+        .eq('branch_id', branchId);
+    if (counterId != null) {
+      query = query.or(await counterOrFilter(_client, branchId, counterId));
+    }
+    return _parse(await query.order('created_at', ascending: false));
   }
 
   /// Head Office ko branches se aaye claims (approve/reject ke liye).
@@ -99,24 +90,6 @@ class SaleClaimDatasource {
         .eq('head_office_id', headOfficeId)
         .order('created_at', ascending: false);
     return _parse(res);
-  }
-
-  /// Ek invoice ki har line par ab tak claim hui quantity (pending + approved;
-  /// rejected count nahi hote) — item id -> quantity.
-  Future<Map<String, int>> fetchClaimedQuantities(String invoiceId) async {
-    final res = await _client
-        .from('sale_claims')
-        .select('sale_invoice_item_id, quantity')
-        .eq('sale_invoice_id', invoiceId)
-        .inFilter('status', ['pending', 'approved']);
-
-    final map = <String, int>{};
-    for (final row in res as List) {
-      final r = row as Map<String, dynamic>;
-      final id = r['sale_invoice_item_id'].toString();
-      map[id] = (map[id] ?? 0) + (r['quantity'] as num).toInt();
-    }
-    return map;
   }
 
   Future<void> approveClaim(

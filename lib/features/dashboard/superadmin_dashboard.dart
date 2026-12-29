@@ -7,7 +7,7 @@ import 'package:safishoe_app/features/superadmin/bank/presentation/screens/bank_
 import '../auth/presentation/providers/auth_provider.dart';
 import '../auth/presentation/screens/login_screen.dart';
 import '../branch/sale_claim/presentation/providers/sale_claim_provider.dart'
-    show incomingSaleClaimsProvider;
+    show incomingSaleClaimsProvider, incomingSaleClaimNotifyProvider;
 import '../superadmin/sale_claims/presentation/screens/incoming_sale_claims_screen.dart';
 import '../superadmin/branch/presentation/screens/branches_screen.dart';
 import '../superadmin/branch_target/presentation/screens/branch_target_screen.dart';
@@ -492,6 +492,25 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
             .length ??
         0;
     // Branch ne stock return kiya — notification + sidebar badge.
+    // Branch ne naya sale claim bheja — notification (sidebar badge pehle se hai).
+    final claimsIndex = _navItems.indexWhere(
+      (i) => i.label == 'Branch Sale Claims',
+    );
+    ref.listen(incomingSaleClaimNotifyProvider, (_, next) {
+      final number = next.value;
+      if (number == null) return;
+      showStockNotification(
+        context,
+        title: 'New sale claim from a branch',
+        subtitle: number.isEmpty
+            ? 'Approve or reject'
+            : 'Claim $number — approve or reject',
+        icon: Icons.warning_amber_rounded,
+        onView: claimsIndex < 0
+            ? null
+            : () => setState(() => _index = claimsIndex),
+      );
+    });
     final returnsIndex = _navItems.indexWhere(
       (i) => i.label == 'Incoming Branch Returns',
     );

@@ -8,16 +8,20 @@ import '../../../../../core/widget/app_icon.dart';
 import '../../../../../core/widget/text_field_icon.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../superadmin/shared/current_head_office_provider.dart';
-import '../../../sale_invoice/data/model/sale_invoice_model.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart'
+    show effectiveCounterIdProvider;
+import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
-    show saleInvoiceListProvider, saleInvoiceRepositoryProvider;
+    show branchStockCacheProvider;
 import '../../../shared/current_branch_provider.dart';
 import '../providers/sale_claim_provider.dart';
 import 'sale_claim_common.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
 
-/// Naya claim: invoice chuno -> us invoice ki product line chuno -> quantity
-/// + reason. Claim Head Office ko 'pending' jata hai.
+/// Naya claim: branch stock se article chuno (invoice ki zaroorat nahi) ->
+/// article ki detail + stock dikhti hai -> quantity, shoe condition, reason,
+/// date -> Save par confirmation. Claim Head Office ko 'pending' jata hai aur
+/// unhe notification milti hai; approve hone par customer ko naya jora milta hai.
 class NewSaleClaimDialog extends ConsumerStatefulWidget {
   const NewSaleClaimDialog({super.key});
 
@@ -28,28 +32,14 @@ class NewSaleClaimDialog extends ConsumerStatefulWidget {
 class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
   static const _accent = Color(0xFFE56A00);
 
-  final _qtyCtrl = TextEditingController();
+  final _qtyCtrl = TextEditingController(text: '1');
   final _reasonCtrl = TextEditingController();
 
-  SaleInvoiceModel? _picked; // dropdown mein selected (list row)
-  SaleInvoiceModel? _invoice; // items ke sath (detail)
-  Map<String, int> _claimed = {};
-  SaleInvoiceItemModel? _item;
+  BranchStockModel? _stock;
   String? _shoeCondition; // 'old' | 'damaged'
-  bool _detailLoading = false;
+  DateTime _claimDate = DateTime.now();
   bool _saving = false;
   String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      if (ref.read(saleInvoiceListProvider).invoices.isEmpty) {
-        ref.read(saleInvoiceListProvider.notifier).loadInvoices();
-      }
-    });
-  }
 
   @override
   void dispose() {
@@ -58,53 +48,66 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
     super.dispose();
   }
 
-  int _remaining(SaleInvoiceItemModel item) =>
-      item.quantity - (_claimed[item.id] ?? 0);
+  static String _stockLabel(BranchStockModel s) {
+    final parts = [
+      s.productName ?? 'Article',
+      if ((s.colorName ?? '').isNotEmpty) s.colorName!,
+      if ((s.sizeName ?? '').isNotEmpty) 'Size ${s.sizeName}',
+      if (s.barcode.isNotEmpty) s.barcode,
+    ];
+    return '${parts.join('  •  ')}  (Stock ${s.quantity})';
+  }
 
-  Future<void> _onInvoiceSelected(SaleInvoiceModel? listInvoice) async {
-    if (listInvoice == null) return;
-    setState(() {
-      _picked = listInvoice;
-      _invoice = null;
-      _item = null;
-      _shoeCondition = null;
-      _qtyCtrl.clear();
-      _detailLoading = true;
-      _error = null;
-    });
-    try {
-      final detail = await ref
-          .read(saleInvoiceRepositoryProvider)
-          .getInvoiceDetail(listInvoice.id);
-      final claimed = await ref
-          .read(saleClaimRepositoryProvider)
-          .getClaimedQuantities(listInvoice.id);
-      if (!mounted) return;
-      setState(() {
-        _invoice = detail;
-        _claimed = claimed;
-        _detailLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _detailLoading = false;
-        _error = friendlyError(e);
-      });
-    }
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _claimDate,
+      firstDate: DateTime(now.year - 1),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _claimDate = picked);
+  }
+
+  Future<bool> _confirm(BranchStockModel stock, int qty) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm claim'),
+        content: Text(
+          'Send a claim for $qty × ${stock.productName ?? 'article'}'
+          '${(stock.sizeName ?? '').isEmpty ? '' : ' (Size ${stock.sizeName})'}'
+          ' to Head Office?\n\nOnce Head Office approves it, $qty pair'
+          '${qty == 1 ? '' : 's'} will be deducted from this branch stock '
+          'and given to the customer as a replacement.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: _accent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
   }
 
   Future<void> _save() async {
-    final invoice = _invoice;
-    final item = _item;
-    if (invoice == null || item == null) {
-      setState(() => _error = 'Select an invoice and a product');
+    final stock = _stock;
+    if (stock == null) {
+      setState(() => _error = 'Select an article');
       return;
     }
     final qty = int.tryParse(_qtyCtrl.text.trim()) ?? 0;
-    final remaining = _remaining(item);
-    if (qty < 1 || qty > remaining) {
-      setState(() => _error = 'Quantity must be between 1 and $remaining');
+    if (qty < 1 || qty > stock.quantity) {
+      setState(
+        () => _error = 'Quantity must be between 1 and ${stock.quantity}',
+      );
       return;
     }
     if (_shoeCondition == null) {
@@ -116,6 +119,7 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
       setState(() => _error = 'Reason is required');
       return;
     }
+    if (!await _confirm(stock, qty) || !mounted) return;
 
     setState(() {
       _saving = true;
@@ -131,11 +135,12 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
           .createClaim(
             branchId: ref.read(currentBranchIdProvider),
             headOfficeId: headOfficeId,
-            invoice: invoice,
-            item: item,
+            stock: stock,
             quantity: qty,
             reason: reason,
             shoeCondition: _shoeCondition!,
+            claimDate: _claimDate,
+            counterId: ref.read(effectiveCounterIdProvider),
             claimedBy: ref.read(authProvider).user?.id,
           );
       if (mounted) Navigator.pop(context, true);
@@ -150,8 +155,12 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final invoices = ref.watch(saleInvoiceListProvider).invoices;
-    final listLoading = ref.watch(saleInvoiceListProvider).isLoading;
+    final stockAsync = ref.watch(branchStockCacheProvider);
+    final items = [
+      for (final s in stockAsync.value ?? const <BranchStockModel>[])
+        if (s.quantity > 0) s,
+    ];
+    final stock = _stock;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -192,129 +201,108 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppSearchDropdown<SaleInvoiceModel>(
-                        label: listLoading ? 'Loading invoices…' : 'Invoice',
-                        items: invoices,
-                        selectedItem: _picked,
-                        itemLabel: (i) =>
-                            '${i.invoiceNumber}  •  ${i.customerName ?? 'Walk-in'}'
-                            '  •  ${claimFmtDate(i.createdAt)}',
-                        isRequired: true,
-                        prefixIcon: const TextFieldIcon(
-                          AppIcons.receiptLongOutlined,
-                          size: 18,
-                          color: Color(0xFF8A8FA3),
-                        ),
-                        onChanged: _onInvoiceSelected,
-                      ),
-                      if (_detailLoading)
+                      if (stockAsync.isLoading && items.isEmpty)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: AppLoading(),
+                        )
+                      else
+                        AppSearchDropdown<BranchStockModel>(
+                          label: 'Article (branch stock)',
+                          items: items,
+                          selectedItem: stock,
+                          itemLabel: _stockLabel,
+                          isRequired: true,
+                          prefixIcon: const TextFieldIcon(
+                            AppIcons.inventory2Outlined,
+                            size: 18,
+                            color: Color(0xFF8A8FA3),
+                          ),
+                          onChanged: (s) => setState(() {
+                            _stock = s;
+                            _qtyCtrl.text = '1';
+                            _error = null;
+                          }),
                         ),
-                      if (_invoice != null) ...[
+                      if (stock != null) ...[
                         const SizedBox(height: 12),
-                        _InvoiceSummary(invoice: _invoice!),
+                        _StockSummary(stock: stock),
                         const SizedBox(height: 16),
-                        const _SectionTitle('Select product'),
+                        const _SectionTitle('Claim details'),
                         const SizedBox(height: 8),
-                        for (final it in _invoice!.items)
-                          _ItemTile(
-                            item: it,
-                            claimed: _claimed[it.id] ?? 0,
-                            selected: _item?.id == it.id,
-                            onTap: _remaining(it) <= 0
-                                ? null
-                                : () => setState(() {
-                                    _item = it;
-                                    _qtyCtrl.text = '1';
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: TextFormField(
+                                cursorHeight: 16,
+                                controller: _qtyCtrl,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                decoration: _decoration('Claim Quantity *')
+                                    .copyWith(
+                                      helperText: 'Max ${stock.quantity}',
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              flex: 3,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(10),
+                                onTap: _saving ? null : _pickDate,
+                                child: _ReadOnlyField(
+                                  label: 'Claim Date *',
+                                  value: claimFmtDate(_claimDate),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Shoe Condition *',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            for (final c in const ['old', 'damaged']) ...[
+                              Expanded(
+                                child: _ConditionOption(
+                                  label: c == 'damaged' ? 'Damaged' : 'Old',
+                                  icon: c == 'damaged'
+                                      ? Icons.broken_image_outlined
+                                      : Icons.history_toggle_off,
+                                  selected: _shoeCondition == c,
+                                  onTap: () => setState(() {
+                                    _shoeCondition = c;
                                     _error = null;
                                   }),
-                          ),
-                        if (_item != null) ...[
-                          const SizedBox(height: 12),
-                          const _SectionTitle('Claim details'),
-                          const SizedBox(height: 8),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: TextFormField(
-                                  cursorHeight: 16,
-                                  controller: _qtyCtrl,
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                  ],
-                                  decoration: _decoration(
-                                    'Claim Quantity *',
-                                  ).copyWith(
-                                    helperText: 'Max ${_remaining(_item!)}',
-                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                flex: 3,
-                                child: _ReadOnlyField(
-                                  label: 'Sale Date',
-                                  value: claimFmtDate(_invoice!.createdAt),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                flex: 3,
-                                child: _ReadOnlyField(
-                                  label: 'Claim Date',
-                                  value: claimFmtDate(DateTime.now()),
-                                ),
-                              ),
+                              if (c == 'old') const SizedBox(width: 12),
                             ],
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          cursorHeight: 16,
+                          controller: _reasonCtrl,
+                          minLines: 2,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _decoration(
+                            'Reason * (e.g. sole came off after 1 week)',
                           ),
-                          const SizedBox(height: 12),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Shoe Condition *',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey.shade700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              for (final c in const ['old', 'damaged']) ...[
-                                Expanded(
-                                  child: _ConditionOption(
-                                    label: c == 'damaged' ? 'Damaged' : 'Old',
-                                    icon: c == 'damaged'
-                                        ? Icons.broken_image_outlined
-                                        : Icons.history_toggle_off,
-                                    selected: _shoeCondition == c,
-                                    onTap: () => setState(() {
-                                      _shoeCondition = c;
-                                      _error = null;
-                                    }),
-                                  ),
-                                ),
-                                if (c == 'old') const SizedBox(width: 12),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            cursorHeight: 16,
-                            controller: _reasonCtrl,
-                            minLines: 2,
-                            maxLines: 4,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: _decoration(
-                              'Reason * (e.g. sole came off after 1 week)',
-                            ),
-                          ),
-                        ],
+                        ),
                       ],
                       if (_error != null) ...[
                         const SizedBox(height: 12),
@@ -341,7 +329,7 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                   const SizedBox(width: 8),
                   FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: _accent),
-                    onPressed: _saving || _item == null ? null : _save,
+                    onPressed: _saving || stock == null ? null : _save,
                     child: _saving
                         ? const SizedBox(
                             width: 18,
@@ -351,7 +339,7 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Submit Claim'),
+                        : const Text('Save'),
                   ),
                 ],
               ),
@@ -394,20 +382,22 @@ class _ReadOnlyField extends StatelessWidget {
   }
 }
 
-class _InvoiceSummary extends StatelessWidget {
-  final SaleInvoiceModel invoice;
-  const _InvoiceSummary({required this.invoice});
+/// Chuney hue article ki detail: naam, brand/category/type, size, color,
+/// barcode, available stock, sale price. (Purchase price branch ko nahi.)
+class _StockSummary extends StatelessWidget {
+  final BranchStockModel stock;
+  const _StockSummary({required this.stock});
 
   @override
   Widget build(BuildContext context) {
     Widget kv(String k, String v) => Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 8, bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(k, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
           Text(
-            v,
+            v.isEmpty ? '—' : v,
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ],
@@ -416,28 +406,42 @@ class _InvoiceSummary extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F8FC),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE7E9F0)),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(flex: 3, child: kv('Invoice', invoice.invoiceNumber)),
-          Expanded(flex: 2, child: kv('Counter', invoice.counterName ?? '—')),
-          Expanded(
-            flex: 3,
-            child: kv('Customer', invoice.customerName ?? 'Walk-in'),
+          Text(
+            stock.productName ?? 'Article',
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
-          Expanded(
-            flex: 3,
-            child: kv('Sale Date', claimFmtDate(invoice.createdAt)),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: kv('Brand', stock.brandName ?? '')),
+              Expanded(child: kv('Category', stock.categoryName ?? '')),
+              Expanded(child: kv('Type', stock.typeName ?? '')),
+              Expanded(child: kv('Size', stock.sizeName ?? '')),
+            ],
           ),
-          Expanded(
-            flex: 2,
-            child: kv('Total', 'Rs. ${invoice.totalAmount.toStringAsFixed(0)}'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: kv('Color', stock.colorName ?? '')),
+              Expanded(child: kv('Barcode', stock.barcode)),
+              Expanded(child: kv('Stock', '${stock.quantity} pairs')),
+              Expanded(
+                child: kv(
+                  'Sale Price',
+                  'Rs. ${stock.salePrice.toStringAsFixed(0)}',
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -505,112 +509,3 @@ class _ConditionOption extends StatelessWidget {
   }
 }
 
-class _ItemTile extends StatelessWidget {
-  final SaleInvoiceItemModel item;
-  final int claimed;
-  final bool selected;
-  final VoidCallback? onTap;
-  const _ItemTile({
-    required this.item,
-    required this.claimed,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final remaining = item.quantity - claimed;
-    final details = [
-      if (item.sizeName != null) 'Size ${item.sizeName}',
-      if (item.colorName != null) item.colorName!,
-      if (item.categoryName != null) item.categoryName!,
-      if (item.typeName != null) item.typeName!,
-    ].join(' · ');
-
-    return Opacity(
-      opacity: onTap == null ? 0.5 : 1,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: selected ? const Color(0xFFFFF4E8) : Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? const Color(0xFFE56A00) : Colors.grey.shade300,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.productName ?? 'Product',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (details.isNotEmpty)
-                      Text(
-                        details,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    if ((item.barcode ?? '').isNotEmpty)
-                      Text(
-                        item.barcode!,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontFamily: 'monospace',
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Rs. ${item.salePrice.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    remaining <= 0
-                        ? 'Fully claimed'
-                        : 'Sold ${item.quantity} · Can claim $remaining',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: remaining <= 0
-                          ? Colors.red.shade400
-                          : Colors.grey.shade600,
-                    ),
-                  ),
-                ],
-              ),
-              if (selected) ...[
-                const SizedBox(width: 8),
-                const AppIcon(
-                  AppIcons.checkCircleOutline,
-                  size: 20,
-                  color: Color(0xFFE56A00),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

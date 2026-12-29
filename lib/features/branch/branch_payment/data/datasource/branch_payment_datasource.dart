@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../branch_counters/data/counter_filter.dart';
 import '../model/branch_payment_model.dart';
 
 class BranchPaymentDatasource {
@@ -37,12 +38,19 @@ class BranchPaymentDatasource {
         .toList();
   }
 
-  Future<List<BranchPaymentModel>> fetchBranchPayments(String branchId) async {
-    final res = await _client
+  /// [counterId] — manager ka apna counter (null counter_id = default counter).
+  Future<List<BranchPaymentModel>> fetchBranchPayments(
+    String branchId, {
+    String? counterId,
+  }) async {
+    var query = _client
         .from('branch_payments')
         .select('*, branches(branch_name)')
-        .eq('branch_id', branchId)
-        .order('paid_at', ascending: false);
+        .eq('branch_id', branchId);
+    if (counterId != null) {
+      query = query.or(await counterOrFilter(_client, branchId, counterId));
+    }
+    final res = await query.order('paid_at', ascending: false);
 
     return (res as List)
         .map((e) => BranchPaymentModel.fromJson(e as Map<String, dynamic>))

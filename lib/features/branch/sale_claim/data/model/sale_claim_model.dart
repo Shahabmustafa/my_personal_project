@@ -4,9 +4,9 @@ class SaleClaimModel {
   final String branchId;
   final String? branchName;
   final String headOfficeId;
-  final String saleInvoiceId;
+  final String? saleInvoiceId;
   final String? invoiceNumber;
-  final String saleInvoiceItemId;
+  final String? saleInvoiceItemId;
   final String? customerId;
   final String? customerName;
   final String branchStockId;
@@ -24,7 +24,7 @@ class SaleClaimModel {
   final double totalPrice;
   final String reason;
   final String shoeCondition; // old | damaged
-  final DateTime saleDate;
+  final DateTime? saleDate;
   final DateTime claimDate;
   final String status; // pending | approved | rejected
   final DateTime? reviewedAt;
@@ -36,9 +36,9 @@ class SaleClaimModel {
     required this.branchId,
     this.branchName,
     required this.headOfficeId,
-    required this.saleInvoiceId,
+    this.saleInvoiceId,
     this.invoiceNumber,
-    required this.saleInvoiceItemId,
+    this.saleInvoiceItemId,
     this.customerId,
     this.customerName,
     required this.branchStockId,
@@ -56,7 +56,7 @@ class SaleClaimModel {
     required this.totalPrice,
     required this.reason,
     this.shoeCondition = 'old',
-    required this.saleDate,
+    this.saleDate,
     required this.claimDate,
     required this.status,
     this.reviewedAt,
@@ -87,9 +87,9 @@ class SaleClaimModel {
       branchId: json['branch_id']?.toString() ?? '',
       branchName: _name(json['branches'], 'branch_name'),
       headOfficeId: json['head_office_id']?.toString() ?? '',
-      saleInvoiceId: json['sale_invoice_id']?.toString() ?? '',
+      saleInvoiceId: json['sale_invoice_id']?.toString(),
       invoiceNumber: _name(json['sale_invoices'], 'invoice_number'),
-      saleInvoiceItemId: json['sale_invoice_item_id']?.toString() ?? '',
+      saleInvoiceItemId: json['sale_invoice_item_id']?.toString(),
       customerId: json['customer_id']?.toString(),
       customerName: _name(json['customers'], 'name'),
       branchStockId: json['branch_stock_id']?.toString() ?? '',
@@ -107,7 +107,7 @@ class SaleClaimModel {
       totalPrice: _toDouble(json['total_price']),
       reason: json['reason']?.toString() ?? '',
       shoeCondition: json['shoe_condition']?.toString() ?? 'old',
-      saleDate: _date(json['sale_date']),
+      saleDate: json['sale_date'] == null ? null : _date(json['sale_date']),
       claimDate: _date(json['claim_date']),
       status: json['status']?.toString() ?? 'pending',
       reviewedAt: json['reviewed_at'] == null

@@ -235,9 +235,13 @@ class SaleReportDatasource {
 
   Map<String, dynamic> _summaryParams(
           DateTime? startDate, DateTime? endDate, String? branchId,
-          [String? salesmanId]) =>
+          [String? salesmanId, String? counterId, String? payType]) =>
       {
         if (salesmanId != null && salesmanId.isNotEmpty) 'p_salesman': salesmanId,
+        // Manager ke liye sirf uska counter; null = poori branch.
+        if (counterId != null && counterId.isNotEmpty) 'p_counter': counterId,
+        // 'cash' | 'card' | 'cash_card' — sirf sale invoices; null = sab.
+        if (payType != null && payType.isNotEmpty) 'p_pay': payType,
         'p_start': startDate == null ? null : _startOfDayUtc(startDate).toIso8601String(),
         'p_end': endDate == null ? null : _startOfNextDayUtc(endDate).toIso8601String(),
         'p_branch': (branchId == null || branchId.isEmpty) ? null : branchId,
@@ -248,9 +252,11 @@ class SaleReportDatasource {
     DateTime? endDate,
     String? branchId,
     String? salesmanId,
+    String? counterId,
+    String? payType,
   }) async {
     final res = await _client.rpc('sale_summary_totals',
-        params: _summaryParams(startDate, endDate, branchId, salesmanId));
+        params: _summaryParams(startDate, endDate, branchId, salesmanId, counterId, payType));
     final m = (res as Map).cast<String, dynamic>();
     double d(String k) => (m[k] as num? ?? 0).toDouble();
     int i(String k) => (m[k] as num? ?? 0).toInt();
@@ -294,11 +300,13 @@ class SaleReportDatasource {
     String? branchId,
     String? type,
     String? salesmanId,
+    String? counterId,
+    String? payType,
     required int page,
     required int pageSize,
   }) async {
     final res = await _client.rpc('sale_summary_page', params: {
-      ..._summaryParams(startDate, endDate, branchId, salesmanId),
+      ..._summaryParams(startDate, endDate, branchId, salesmanId, counterId, payType),
       // Sirf filter laga ho to bhejo (all = param nahi).
       if (type != null && type.isNotEmpty) 'p_type': type,
       'p_limit': pageSize,

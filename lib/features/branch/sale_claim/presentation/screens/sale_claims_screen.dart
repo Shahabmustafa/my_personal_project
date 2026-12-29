@@ -257,8 +257,6 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
     return ReportTableShell(
       columns: const [
         DataColumn(label: Text('Claim No')),
-        DataColumn(label: Text('Invoice')),
-        DataColumn(label: Text('Customer')),
         DataColumn(label: Text('Product')),
         DataColumn(label: Text('Size')),
         DataColumn(label: Text('Color')),
@@ -284,8 +282,6 @@ class _SaleClaimsScreenState extends ConsumerState<SaleClaimsScreen> {
                   ),
                 ),
               ),
-              DataCell(Text(c.invoiceNumber ?? '—')),
-              DataCell(Text(c.customerName ?? '—')),
               DataCell(Text(claimProductLabel(c, showBrand: false))),
               DataCell(Text(c.sizeName ?? '—')),
               DataCell(Text(c.colorName ?? '—')),

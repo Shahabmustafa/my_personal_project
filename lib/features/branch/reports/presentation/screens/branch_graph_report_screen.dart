@@ -365,7 +365,12 @@ class _BranchGraphReportScreenState
               else
                 Builder(
                   builder: (_) {
-                    final (kpis, sections) = _build(widget.report, states);
+                    final (kpis, sections) = _build(
+                      widget.report,
+                      states,
+                      showPurchase:
+                          ref.read(authProvider).user?.isSuperAdmin ?? false,
+                    );
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -406,8 +411,9 @@ class _BranchGraphReportScreenState
 
 (List<_Kpi>, List<_Section>) _build(
   BranchGraphReport r,
-  Map<String, ReportPageState> st,
-) {
+  Map<String, ReportPageState> st, {
+  required bool showPurchase,
+}) {
   const hash = '#';
   const green = Color(0xFF2E7D32), blue = AppColors.lightPrimary;
   const amber = Color(0xFFE08A00), pink = Color(0xFFC2185B);
@@ -607,7 +613,8 @@ class _BranchGraphReportScreenState
         [
           _Kpi('Low Stock Articles', '${low.total}', red),
           _Kpi('Dead Stock Articles', '${dead.total}', const Color(0xFF6B7A99)),
-          _Kpi('Dead Stock Value', _rs(dead.t('amount')), amber),
+          if (showPurchase)
+            _Kpi('Dead Stock Value', _rs(dead.t('amount')), amber),
         ],
         [
           _Section(
@@ -633,21 +640,21 @@ class _BranchGraphReportScreenState
           ),
           _Section(
             title: 'Dead Stock — no sale in this period (${shown(dead)})',
-            columns: const [hash, 'Article', 'Stock', 'Stock Value'],
+            columns: [hash, 'Article', 'Stock', if (showPurchase) 'Stock Value'],
             rows: [
               for (var i = 0; i < dead.rows.length; i++)
                 [
                   '${i + 1}',
                   '${dead.rows[i]['name']}',
                   fullNum(_n(dead.rows[i], 'stock')),
-                  _rs(_n(dead.rows[i], 'amount')),
+                  if (showPurchase) _rs(_n(dead.rows[i], 'amount')),
                 ],
             ],
             footer: [
               '',
               'Total',
               fullNum(dead.t('stock')),
-              _rs(dead.t('amount')),
+              if (showPurchase) _rs(dead.t('amount')),
             ],
             textCols: const {0, 1},
           ),

@@ -20,8 +20,10 @@ class BranchPaymentRepository {
   Future<List<BranchPaymentModel>> getIncomingPayments(String headOfficeId) =>
       _datasource.fetchIncomingPayments(headOfficeId);
 
-  Future<List<BranchPaymentModel>> getBranchPayments(String branchId) =>
-      _datasource.fetchBranchPayments(branchId);
+  Future<List<BranchPaymentModel>> getBranchPayments(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.fetchBranchPayments(branchId, counterId: counterId);
 
   Future<void> acceptPayment(String paymentId) =>
       _datasource.acceptPayment(paymentId);

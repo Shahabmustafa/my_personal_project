@@ -310,10 +310,13 @@ Future<void> showSaleClaimDetail(
               kv('Claim Date', claimFmtDate(c.claimDate)),
               kv('Shoe Condition', c.shoeConditionLabel),
               kv('Reason', c.reason),
-              section('SALE'),
-              kv('Invoice', c.invoiceNumber),
-              kv('Customer', c.customerName),
-              kv('Sale Date', claimFmtDate(c.saleDate)),
+              if (c.invoiceNumber != null || c.customerName != null) ...[
+                section('SALE'),
+                kv('Invoice', c.invoiceNumber),
+                kv('Customer', c.customerName),
+                if (c.saleDate != null)
+                  kv('Sale Date', claimFmtDate(c.saleDate!)),
+              ],
               section('PRODUCT'),
               kv('Product', c.productName),
               if (showBranch) kv('Brand', c.brandName),

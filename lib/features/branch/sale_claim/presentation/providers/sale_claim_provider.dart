@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safishoe_app/core/service/realtime/insert_notification_stream.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../superadmin/shared/current_head_office_provider.dart';
@@ -34,4 +35,18 @@ final incomingSaleClaimsProvider = FutureProvider<List<SaleClaimModel>>((
   final headOfficeId = await ref.watch(headOfficeIdProvider.future);
   if (headOfficeId.isEmpty) return const [];
   return ref.watch(saleClaimRepositoryProvider).getIncomingClaims(headOfficeId);
+});
+
+/// Branch se naya claim aate hi claim number emit karta hai — Head Office
+/// dashboard isay notification ki tarah dikhata hai taake claim jaldi dekhe.
+final incomingSaleClaimNotifyProvider = StreamProvider<String>((ref) {
+  final headOfficeId = ref.watch(currentHeadOfficeIdProvider);
+  return insertNotificationStream(
+    ref,
+    channelName: 'incoming-sale-claim:$headOfficeId',
+    table: 'sale_claims',
+    column: 'head_office_id',
+    value: headOfficeId,
+    numberField: 'claim_number',
+  );
 });

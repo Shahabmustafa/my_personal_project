@@ -1,4 +1,4 @@
-import '../../../sale_invoice/data/model/sale_invoice_model.dart';
+import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
 import '../datasource/sale_claim_datasource.dart';
 import '../model/sale_claim_model.dart';
 
@@ -9,20 +9,22 @@ class SaleClaimRepository {
   Future<void> createClaim({
     required String branchId,
     required String headOfficeId,
-    required SaleInvoiceModel invoice,
-    required SaleInvoiceItemModel item,
+    required BranchStockModel stock,
     required int quantity,
     required String reason,
     required String shoeCondition,
+    required DateTime claimDate,
+    String? counterId,
     String? claimedBy,
   }) => _datasource.createClaim(
     branchId: branchId,
     headOfficeId: headOfficeId,
-    invoice: invoice,
-    item: item,
+    stock: stock,
     quantity: quantity,
     reason: reason,
     shoeCondition: shoeCondition,
+    claimDate: claimDate,
+    counterId: counterId,
     claimedBy: claimedBy,
   );
 
@@ -32,9 +34,6 @@ class SaleClaimRepository {
 
   Future<List<SaleClaimModel>> getIncomingClaims(String headOfficeId) =>
       _datasource.fetchIncomingClaims(headOfficeId);
-
-  Future<Map<String, int>> getClaimedQuantities(String invoiceId) =>
-      _datasource.fetchClaimedQuantities(invoiceId);
 
   Future<void> approveClaim(
     String claimId, {

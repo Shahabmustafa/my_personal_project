@@ -30,14 +30,26 @@ class ExpenseDatasource {
     return ExpenseHeadModel.fromJson(data);
   }
 
-  Future<List<ExpenseEntryModel>> getEntriesByBranch(String branchId) async {
+  /// [counterId] — manager ka apna counter: sirf us counter ki cash row se
+  /// juri expense. null = poori branch.
+  Future<List<ExpenseEntryModel>> getEntriesByBranch(
+    String branchId, {
+    String? counterId,
+  }) async {
     if (branchId.isEmpty) return [];
-    final data = await _client
+    var query = _client
         .from('expense_entries')
-        .select('*, expense_heads(name)')
+        .select(
+          counterId == null
+              ? '*, expense_heads(name)'
+              : '*, expense_heads(name), branch_cash_counter!inner(counter_id)',
+        )
         .isFilter('deleted_at', null)
-        .eq('branch_id', branchId)
-        .order('created_at', ascending: false);
+        .eq('branch_id', branchId);
+    if (counterId != null) {
+      query = query.eq('branch_cash_counter.counter_id', counterId);
+    }
+    final data = await query.order('created_at', ascending: false);
     return (data as List)
         .map((e) => ExpenseEntryModel.fromJson(e as Map<String, dynamic>))
         .toList();

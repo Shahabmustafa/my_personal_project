@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 import '../../data/datasource/branch_payment_datasource.dart';
 import '../../data/model/branch_payment_model.dart';
 import '../../data/repository/branch_payment_repository.dart';
@@ -15,5 +17,8 @@ final branchOwnPaymentsProvider =
       ref.watch(tableChangesProvider('branch_payments'));
       return ref
           .watch(branchPaymentRepositoryProvider)
-          .getBranchPayments(branchId);
+          .getBranchPayments(
+            branchId,
+            counterId: ref.watch(myCounterIdProvider),
+          );
     });

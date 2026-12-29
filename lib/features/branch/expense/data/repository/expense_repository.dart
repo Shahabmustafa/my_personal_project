@@ -13,8 +13,10 @@ class ExpenseRepository {
     String? description,
   }) => _datasource.addHead(name: name, description: description);
 
-  Future<List<ExpenseEntryModel>> getEntriesByBranch(String branchId) =>
-      _datasource.getEntriesByBranch(branchId);
+  Future<List<ExpenseEntryModel>> getEntriesByBranch(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.getEntriesByBranch(branchId, counterId: counterId);
 
   Future<List<ExpenseEntryModel>> getAllBranchEntries() =>
       _datasource.getAllBranchEntries();

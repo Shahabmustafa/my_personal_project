@@ -278,7 +278,9 @@ class DetailDivider extends StatelessWidget {
 /// and the combined Sale Summary screen.
 class InvoiceDetailBody extends StatelessWidget {
   final SaleInvoiceModel invoice;
-  const InvoiceDetailBody({super.key, required this.invoice});
+  /// Branch user ko purchase price nahi dikhani — false.
+  final bool showPurchase;
+  const InvoiceDetailBody({super.key, required this.invoice, this.showPurchase = true});
 
   @override
   Widget build(BuildContext context) {
@@ -306,7 +308,7 @@ class InvoiceDetailBody extends StatelessWidget {
             colorName: item.colorName,
             quantity: item.quantity,
             total: item.totalPrice,
-            purchasePrice: item.purchasePrice,
+            purchasePrice: showPurchase ? item.purchasePrice : null,
           ),
         const DetailDivider(),
         DetailKV('Sub Total', 'Rs. ${invoice.subtotal.toStringAsFixed(0)}'),
@@ -336,7 +338,9 @@ class InvoiceDetailBody extends StatelessWidget {
 /// and the combined Sale Summary screen.
 class ReturnDetailBody extends StatelessWidget {
   final SaleReturnModel saleReturn;
-  const ReturnDetailBody({super.key, required this.saleReturn});
+  /// Branch user ko purchase price nahi dikhani — false.
+  final bool showPurchase;
+  const ReturnDetailBody({super.key, required this.saleReturn, this.showPurchase = true});
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +361,7 @@ class ReturnDetailBody extends StatelessWidget {
             colorName: item.colorName,
             quantity: item.quantity,
             total: item.totalPrice,
-            purchasePrice: item.purchasePrice,
+            purchasePrice: showPurchase ? item.purchasePrice : null,
           ),
         const DetailDivider(),
         DetailKV('Sub Total', 'Rs. ${saleReturn.subtotal.toStringAsFixed(0)}'),
@@ -381,7 +385,9 @@ class ReturnDetailBody extends StatelessWidget {
 /// report and the combined Sale Summary screen.
 class ExchangeDetailBody extends StatelessWidget {
   final SaleExchangeModel exchange;
-  const ExchangeDetailBody({super.key, required this.exchange});
+  /// Branch user ko purchase price nahi dikhani — false.
+  final bool showPurchase;
+  const ExchangeDetailBody({super.key, required this.exchange, this.showPurchase = true});
 
   @override
   Widget build(BuildContext context) {
@@ -402,7 +408,7 @@ class ExchangeDetailBody extends StatelessWidget {
               colorName: item.colorName,
               quantity: item.quantity,
               total: item.totalPrice,
-              purchasePrice: item.purchasePrice,
+              purchasePrice: showPurchase ? item.purchasePrice : null,
             ),
           DetailKV('Return Total', 'Rs. ${exchange.returnTotal.toStringAsFixed(0)}'),
         ],
@@ -415,7 +421,7 @@ class ExchangeDetailBody extends StatelessWidget {
             colorName: item.colorName,
             quantity: item.quantity,
             total: item.totalPrice,
-            purchasePrice: item.purchasePrice,
+            purchasePrice: showPurchase ? item.purchasePrice : null,
           ),
         DetailKV('New Total', 'Rs. ${exchange.newTotal.toStringAsFixed(0)}'),
         const DetailDivider(),

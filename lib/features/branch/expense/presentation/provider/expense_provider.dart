@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 import '../../../shared/current_branch_provider.dart';
 import '../../data/datasource/expense_datasource.dart';
 import '../../data/model/expense_entry_model.dart';
@@ -87,7 +89,10 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
   final ExpenseRepository _repo;
   final ExpenseScope _scope;
 
-  ExpenseNotifier(this._repo, this._scope) : super(const ExpenseState()) {
+  /// Manager ka apna counter — branch scope par sirf us counter ka kharcha.
+  final String? _counterId;
+
+  ExpenseNotifier(this._repo, this._scope, [this._counterId]) : super(const ExpenseState()) {
     if (_scope.id.isNotEmpty || _scope.isAllBranches) load();
   }
 
@@ -101,7 +106,7 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
             ? _repo.getAllBranchEntries()
             : _scope.isHeadOffice
             ? _repo.getEntriesByHeadOffice(_scope.id)
-            : _repo.getEntriesByBranch(_branchId),
+            : _repo.getEntriesByBranch(_branchId, counterId: _counterId),
         _repo.getHeads(),
       ]);
       state = state.copyWith(
@@ -246,8 +251,13 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
 
 final expenseProvider =
     StateNotifierProvider.family<ExpenseNotifier, ExpenseState, ExpenseScope>(
-      (ref, scope) =>
-          ExpenseNotifier(ref.read(expenseRepositoryProvider), scope),
+      (ref, scope) => ExpenseNotifier(
+        ref.read(expenseRepositoryProvider),
+        scope,
+        scope.isHeadOffice || scope.isAllBranches
+            ? null
+            : ref.watch(myCounterIdProvider),
+      ),
     );
 
 /// Branch user ka apna scope (logged-in branch).

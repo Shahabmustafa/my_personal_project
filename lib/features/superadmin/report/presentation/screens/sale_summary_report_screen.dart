@@ -14,6 +14,8 @@ import '../widgets/report_detail_panel.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
+import '../../../../branch/branch_counters/presentation/branch_counter_providers.dart'
+    show myCounterIdProvider;
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -68,10 +70,17 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       // Build ke dauran provider modify nahi ho sakta — frame ke baad set karo.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final branchId = ref.read(currentBranchIdProvider);
-        ref.read(_provider.notifier).setBranch(branchId);
+        _applyOwnScope();
       });
     }
+  }
+
+  /// Apni branch + (manager ho to) apna counter — doosre counter ka data nahi.
+  void _applyOwnScope() {
+    ref.read(_provider.notifier).setBranch(
+          ref.read(currentBranchIdProvider),
+          counterId: ref.read(myCounterIdProvider),
+        );
   }
 
   Color _rowColor(SaleTransactionType type) => switch (type) {
@@ -115,11 +124,17 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
     try {
       final Widget body = switch (t.type) {
         SaleTransactionType.sale =>
-          InvoiceDetailBody(invoice: await repo.getInvoiceById(t.id)),
+          InvoiceDetailBody(
+              invoice: await repo.getInvoiceById(t.id),
+              showPurchase: !widget.restrictToOwnBranch),
         SaleTransactionType.saleReturn =>
-          ReturnDetailBody(saleReturn: await repo.getReturnById(t.id)),
+          ReturnDetailBody(
+              saleReturn: await repo.getReturnById(t.id),
+              showPurchase: !widget.restrictToOwnBranch),
         SaleTransactionType.exchange =>
-          ExchangeDetailBody(exchange: await repo.getExchangeById(t.id)),
+          ExchangeDetailBody(
+              exchange: await repo.getExchangeById(t.id),
+              showPurchase: !widget.restrictToOwnBranch),
       };
       if (!mounted) return;
       setState(() => _loadingId = null);
@@ -151,6 +166,12 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
   Widget build(BuildContext context) {
     final state = ref.watch(_provider);
     final notifier = ref.read(_provider.notifier);
+    // Counters der se load hon to manager ka counter baad mein bhi lag jaye.
+    if (widget.restrictToOwnBranch) {
+      ref.listen(myCounterIdProvider, (prev, next) {
+        if (prev != next) _applyOwnScope();
+      });
+    }
     final totals = state.totals;
     final isMobile = Responsive(context).isMobile;
 
@@ -171,6 +192,14 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
       options: const {'sale': 'Sale', 'return': 'Return', 'exchange': 'Exchange'},
       value: state.typeFilter,
       onChanged: notifier.setType,
+    );
+
+    final payDropdown = BranchFilterDropdown(
+      label: 'Payment',
+      allLabel: 'All',
+      options: const {'cash': 'Cash', 'card': 'Card', 'cash_card': 'Cash + Card'},
+      value: state.payFilter,
+      onChanged: notifier.setPayment,
     );
 
     final branchForOptions = widget.restrictToOwnBranch
@@ -217,6 +246,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                     ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
                   if (widget.salesmanMode) salesmanDropdown,
                   typeDropdown,
+                  payDropdown,
                   OutlinedButton.icon(
                     icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
                     label: const Text('Filter'),
@@ -241,6 +271,8 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 const SizedBox(width: 8),
               ],
               typeDropdown,
+              const SizedBox(width: 8),
+              payDropdown,
               const SizedBox(width: 8),
               OutlinedButton.icon(
                 icon: const AppIcon(AppIcons.filterAltOutlined, size: 18),
