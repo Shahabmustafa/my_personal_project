@@ -33,6 +33,7 @@ import '../branch/sale_invoice/presentation/screens/sale_invoice_screen.dart';
 import '../branch/sale_return/presentation/screens/sale_return_screen.dart';
 import '../superadmin/employee_salary/presentation/screens/pay_salary_screen.dart';
 import '../superadmin/report/presentation/screens/branch_reports_screens.dart';
+import '../superadmin/bank/presentation/screens/bank_statement_screen.dart';
 import '../superadmin/report/presentation/screens/employee_salary_report_screen.dart';
 import '../superadmin/report/presentation/screens/branch_target_report_screen.dart';
 import '../superadmin/report/presentation/screens/pair_incentive_report_screen.dart';
@@ -95,6 +96,11 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       icon: AppIcons.pointOfSaleOutlined,
       label: 'Cash Counter',
       shortcut: 'K',
+    ),
+    SidebarItem(
+      icon: AppIcons.receiptLongOutlined,
+      label: 'Bank Statement',
+      shortcut: 'B',
     ),
     SidebarItem(
       icon: AppIcons.apartmentOutlined,
@@ -219,6 +225,16 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
       group: 'Reports',
     ),
     SidebarItem(
+      icon: AppIcons.percentOutlined,
+      label: 'Discount Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.sellOutlined,
+      label: 'Buy 1 Get 1 Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
       icon: AppIcons.shoppingCartCheckoutOutlined,
       label: 'Expense Report',
       group: 'Reports',
@@ -322,6 +338,7 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     SaleExchangeInvoicePickerScreen(),
     SaleClaimsScreen(),
     BranchCashCounterScreen(),
+    BankStatementScreen(restrictToOwnBranch: true),
     BranchAssignListScreen(),
     BranchTransferScreen(),
     BranchStockReturnScreen(),
@@ -345,6 +362,8 @@ class _BranchDashboardState extends ConsumerState<BranchDashboard> {
     BranchGraphReportScreen(report: BranchGraphReport.staff),
     BranchGraphReportScreen(report: BranchGraphReport.customers),
     CashCounterReportScreen(restrictToOwnBranch: true),
+    DiscountReportScreen(restrictToOwnBranch: true),
+    B1g1ReportScreen(restrictToOwnBranch: true),
     ExpenseReportScreen(restrictToOwnBranch: true),
     CustomerReportScreen(restrictToOwnBranch: true),
     SaleClaimReportScreen(restrictToOwnBranch: true),

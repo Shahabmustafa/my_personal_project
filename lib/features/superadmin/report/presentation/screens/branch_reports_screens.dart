@@ -101,3 +101,29 @@ class BranchPaymentReportScreen extends StatelessWidget {
         searchHint: 'Search number, status…',
       );
 }
+
+class DiscountReportScreen extends StatelessWidget {
+  final bool restrictToOwnBranch;
+  const DiscountReportScreen({super.key, this.restrictToOwnBranch = false});
+  @override
+  Widget build(BuildContext context) => SimpleReportScreen(
+        title: 'Discount Report',
+        fetch: discountReport,
+        restrictToOwnBranch: restrictToOwnBranch,
+        defaultToday: true,
+        searchHint: 'Search invoice, article…',
+      );
+}
+
+class B1g1ReportScreen extends StatelessWidget {
+  final bool restrictToOwnBranch;
+  const B1g1ReportScreen({super.key, this.restrictToOwnBranch = false});
+  @override
+  Widget build(BuildContext context) => SimpleReportScreen(
+        title: 'Buy 1 Get 1 Report',
+        fetch: b1g1Report,
+        restrictToOwnBranch: restrictToOwnBranch,
+        defaultToday: true,
+        searchHint: 'Search invoice, offer, article…',
+      );
+}

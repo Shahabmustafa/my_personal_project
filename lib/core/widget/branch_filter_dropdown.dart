@@ -12,10 +12,10 @@ class BranchFilterDropdown extends StatelessWidget {
   final String? value;
   final ValueChanged<String?> onChanged;
 
-  /// true ho to parent ki poori width leta hai (dialogs mein), warna 280.
+  /// true ho to parent ki poori width leta hai (dialogs mein), warna 230.
   final bool expand;
 
-  /// expand false ho to dropdown ki chaurai (default 280).
+  /// expand false ho to dropdown ki chaurai (default 230).
   final double width;
 
   const BranchFilterDropdown({
@@ -26,7 +26,7 @@ class BranchFilterDropdown extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.expand = false,
-    this.width = 280,
+    this.width = 230,
   });
 
   @override

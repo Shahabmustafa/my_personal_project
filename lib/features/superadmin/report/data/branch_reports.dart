@@ -946,3 +946,147 @@ Future<SimpleReportData> branchPaymentReport(SimpleReportQuery q) async {
     ],
   );
 }
+
+// ── Discount Report / Buy 1 Get 1 Report ─────────────────────────────────
+
+/// Sale invoice items (date range + branch + counter) — saath invoice number.
+/// [extra] (jaise discount > 0) items query par lagta hai.
+Future<List<Map<String, dynamic>>> _saleItems(
+  SimpleReportQuery q,
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> Function(
+          PostgrestFilterBuilder<List<Map<String, dynamic>>> b)
+      extra,
+) async {
+  final counterOr = q.counterId != null && q.branchId != null
+      ? await counterOrFilter(_c, q.branchId!, q.counterId!)
+      : null;
+  return _all(() {
+    var b = _c
+        .from('sale_invoice_items')
+        .select('*, sale_invoices!inner(invoice_number, counter_id)')
+        .gte('created_at', q.startIso)
+        .lt('created_at', q.endIso);
+    b = extra(b);
+    if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
+    if (counterOr != null) {
+      b = b.or(counterOr, referencedTable: 'sale_invoices');
+    }
+    return b.order('created_at', ascending: false).order('id');
+  });
+}
+
+String _invNo(Map<String, dynamic> r) =>
+    _s((r['sale_invoices'] as Map?)?['invoice_number']);
+
+Future<SimpleReportData> discountReport(SimpleReportQuery q) async {
+  final rows = await _saleItems(q, (b) => b.gt('discount', 0));
+  final showBranch = q.branchId == null;
+  final bn = showBranch ? await _branchNames() : const <String, String>{};
+  final products =
+      await _names('products', 'article_name', rows.map((r) => r['product_id']));
+  final sizes = await _names('sizes', 'number', rows.map((r) => r['size_id']));
+
+  double gross(Map<String, dynamic> r) => _n(r['sale_price']) * _i(r['quantity']);
+  final totalGross = rows.fold(0.0, (s, r) => s + gross(r));
+  final totalDisc = rows.fold(0.0, (s, r) => s + _n(r['discount']));
+  final invoices = {for (final r in rows) _invNo(r)}.length;
+  final avgPct = totalGross == 0 ? 0.0 : totalDisc / totalGross * 100;
+
+  final base = showBranch ? 3 : 2; // Qty column ka index
+  return SimpleReportData(
+    cards: [
+      SimpleReportCard('Discounted Items', '${rows.length}', AppIcons.listAlt, _blue),
+      SimpleReportCard('Invoices', '$invoices', AppIcons.receiptLongOutlined, _green),
+      SimpleReportCard('Sale Value', rs(totalGross), AppIcons.paymentsOutlined, _blue),
+      SimpleReportCard('Total Discount', rs(totalDisc), AppIcons.paymentsOutlined, _orange),
+      SimpleReportCard('Avg Discount', '${avgPct.toStringAsFixed(1)}%', AppIcons.listAlt, _red),
+    ],
+    columns: [
+      'Invoice #',
+      'Date',
+      if (showBranch) 'Branch',
+      'Article',
+      'Size',
+      'Qty',
+      'Price',
+      'Disc %',
+      'Discount',
+      'Net Total',
+    ],
+    numericColumns: {base + 2, base + 3, base + 4, base + 5, base + 6},
+    rows: [
+      for (final r in rows)
+        SimpleReportRow([
+          _invNo(r),
+          fmtDate(_t(r['created_at'])),
+          if (showBranch) bn[r['branch_id'].toString()] ?? '—',
+          products[r['product_id'].toString()] ?? '—',
+          sizes[r['size_id'].toString()] ?? '—',
+          '${_i(r['quantity'])}',
+          rs(_n(r['sale_price'])),
+          '${_n(r['discount_pct']).toStringAsFixed(1)}%',
+          rs(_n(r['discount'])),
+          rs(_n(r['total_price'])),
+        ]),
+    ],
+  );
+}
+
+Future<SimpleReportData> b1g1Report(SimpleReportQuery q) async {
+  final rows = await _saleItems(q, (b) => b.gt('b1g1_free_qty', 0));
+  final showBranch = q.branchId == null;
+  final bn = showBranch ? await _branchNames() : const <String, String>{};
+  final products =
+      await _names('products', 'article_name', rows.map((r) => r['product_id']));
+  final sizes = await _names('sizes', 'number', rows.map((r) => r['size_id']));
+  final offers =
+      await _names('b1g1_offers', 'name', rows.map((r) => r['b1g1_offer_id']));
+
+  double freeValue(Map<String, dynamic> r) {
+    final qty = _i(r['quantity']);
+    final unitNet =
+        _n(r['sale_price']) - (qty == 0 ? 0 : _n(r['discount']) / qty);
+    return _i(r['b1g1_free_qty']) * unitNet;
+  }
+
+  final freePairs = rows.fold(0, (s, r) => s + _i(r['b1g1_free_qty']));
+  final soldPairs = rows.fold(0, (s, r) => s + _i(r['quantity']));
+  final totalFree = rows.fold(0.0, (s, r) => s + freeValue(r));
+  final invoices = {for (final r in rows) _invNo(r)}.length;
+
+  final base = showBranch ? 4 : 3; // Qty column ka index
+  return SimpleReportData(
+    cards: [
+      SimpleReportCard('Invoices', '$invoices', AppIcons.receiptLongOutlined, _blue),
+      SimpleReportCard('Pairs Sold', '$soldPairs', AppIcons.listAlt, _green),
+      SimpleReportCard('Free Pairs', '$freePairs', AppIcons.listAlt, _orange),
+      SimpleReportCard('Free Value', rs(totalFree), AppIcons.paymentsOutlined, _red),
+    ],
+    columns: [
+      'Invoice #',
+      'Date',
+      if (showBranch) 'Branch',
+      'Offer',
+      'Article',
+      'Size',
+      'Qty',
+      'Free Qty',
+      'Free Value',
+    ],
+    numericColumns: {base + 2, base + 3, base + 4},
+    rows: [
+      for (final r in rows)
+        SimpleReportRow([
+          _invNo(r),
+          fmtDate(_t(r['created_at'])),
+          if (showBranch) bn[r['branch_id'].toString()] ?? '—',
+          offers[r['b1g1_offer_id']?.toString()] ?? '—',
+          products[r['product_id'].toString()] ?? '—',
+          sizes[r['size_id'].toString()] ?? '—',
+          '${_i(r['quantity'])}',
+          '${_i(r['b1g1_free_qty'])}',
+          rs(freeValue(r)),
+        ]),
+    ],
+  );
+}

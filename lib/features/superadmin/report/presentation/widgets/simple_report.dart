@@ -282,6 +282,8 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
   /// branch, Filter, refresh.
   Widget _header(bool isMobile) {
     final title = Text(widget.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold));
     final range = TextButton.icon(
       onPressed: _period == _defaultPeriod

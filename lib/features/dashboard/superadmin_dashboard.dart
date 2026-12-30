@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/features/dashboard/shortcuts_screen.dart';
 import 'package:safishoe_app/features/dashboard/sidebar_shell.dart';
 import 'package:safishoe_app/features/superadmin/bank/presentation/screens/bank_entries_screen.dart';
+import 'package:safishoe_app/features/superadmin/bank/presentation/screens/bank_statement_screen.dart';
 import 'package:safishoe_app/features/superadmin/bank/presentation/screens/bank_heads_screen.dart';
 import '../auth/presentation/providers/auth_provider.dart';
 import '../auth/presentation/screens/login_screen.dart';
@@ -247,6 +248,12 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
       group: 'Bank',
     ),
     SidebarItem(
+      icon: AppIcons.receiptLongOutlined,
+      label: 'Bank Statement',
+      shortcut: 'Shift+K',
+      group: 'Bank',
+    ),
+    SidebarItem(
       icon: AppIcons.localPrintshopOutlined,
       label: 'Assign Print',
       shortcut: '4',
@@ -299,6 +306,16 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     SidebarItem(
       icon: AppIcons.paymentsOutlined,
       label: 'Cash Counter Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.percentOutlined,
+      label: 'Discount Report',
+      group: 'Reports',
+    ),
+    SidebarItem(
+      icon: AppIcons.sellOutlined,
+      label: 'Buy 1 Get 1 Report',
       group: 'Reports',
     ),
     SidebarItem(
@@ -450,6 +467,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     PairIncentiveReportScreen(),
     BankHeadsScreen(),
     BankEntriesScreen(),
+    BankStatementScreen(),
     AssignPrinterScreen(),
     BarcodeStickerScreen(),
     EmployeeSalaryScreen(),
@@ -460,6 +478,8 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     BranchTargetReportScreen(),
     EmployeeSalaryReportScreen(),
     CashCounterReportScreen(),
+    DiscountReportScreen(),
+    B1g1ReportScreen(),
     ExpenseReportScreen(),
     CustomerReportScreen(),
     SaleClaimReportScreen(),

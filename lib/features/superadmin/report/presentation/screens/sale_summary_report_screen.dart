@@ -188,6 +188,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
 
     final typeDropdown = BranchFilterDropdown(
       label: 'Type',
+      width: 170,
       allLabel: 'All',
       options: const {'sale': 'Sale', 'return': 'Return', 'exchange': 'Exchange'},
       value: state.typeFilter,
@@ -196,6 +197,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
 
     final payDropdown = BranchFilterDropdown(
       label: 'Payment',
+      width: 170,
       allLabel: 'All',
       options: const {'cash': 'Cash', 'card': 'Card', 'cash_card': 'Cash + Card'},
       value: state.payFilter,
@@ -260,7 +262,9 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
             children: [
               Expanded(
                 child: Text(_title,
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               ),
               if (!widget.restrictToOwnBranch) ...[
                 ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
