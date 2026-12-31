@@ -135,17 +135,19 @@ class _BankEntriesScreenState extends ConsumerState<BankEntriesScreen> {
       builder: (_) => BankEntryFormDialog(
         onSave: ({
           required bankId,
-          required branchId,
+          required branchIds,
           required accountNumber,
           required openingBalance,
         }) async {
           try {
-            await ref.read(bankRepositoryProvider).addBankEntry(
-                  bankId:         bankId,
-                  branchId:       branchId,
-                  accountNumber:  accountNumber,
-                  openingBalance: openingBalance,
-                );
+            for (var i = 0; i < branchIds.length; i++) {
+              await ref.read(bankRepositoryProvider).addBankEntry(
+                    bankId:         bankId,
+                    branchId:       branchIds[i],
+                    accountNumber:  accountNumber,
+                    openingBalance: i == 0 ? openingBalance : 0,
+                  );
+            }
             ref.invalidate(bankEntriesProvider);
             if (context.mounted) {
               _snack(context, 'Bank entry added successfully!', Colors.green);

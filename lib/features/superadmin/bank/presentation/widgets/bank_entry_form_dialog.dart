@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../branch/presentation/providers/branch_provider.dart';
 import '../../data/models/bank_head_model.dart';
 import '../providers/bank_providers.dart';
-import '../../../branch/data/model/branch_model.dart';
 
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/widget/text_field_icon.dart';
@@ -15,7 +14,7 @@ import 'package:safishoe_app/core/utils/error_text.dart';
 class BankEntryFormDialog extends ConsumerStatefulWidget {
   final void Function({
     required String bankId,
-    required String branchId,
+    required List<String> branchIds,
     required String accountNumber,
     required double openingBalance,
   }) onSave;
@@ -33,7 +32,7 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
   final _balanceCtrl = TextEditingController();
 
   String? _selectedBankId;
-  String? _selectedBranchId;
+  final Set<String> _selectedBranchIds = {};
   bool _submitted = false;
 
   @override
@@ -135,10 +134,10 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
   void _submit() {
     setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_selectedBankId == null || _selectedBranchId == null) return;
+    if (_selectedBankId == null || _selectedBranchIds.isEmpty) return;
     widget.onSave(
       bankId:         _selectedBankId!,
-      branchId:       _selectedBranchId!,
+      branchIds:      _selectedBranchIds.toList(),
       accountNumber:  _accountCtrl.text.trim(),
       openingBalance: double.parse(_balanceCtrl.text.trim()),
     );
@@ -164,27 +163,63 @@ class _BankEntryFormDialogState extends ConsumerState<BankEntryFormDialog> {
   }
 
   Widget _buildBranchDropdown() {
-    // Sirf active branches — database se, sab branches.
+    // Sirf active branches — aik account multiple branches ko assign ho sakta hai.
     final branches = ref
         .watch(branchProvider)
         .branches
         .where((b) => b.isActive)
         .toList();
-    final selected =
-        branches.where((b) => b.id == _selectedBranchId).firstOrNull;
-    return KeyboardDropdown<BranchModel>(
-      filter: (f) => branches
-          .where((b) => b.branchName.toLowerCase().contains(f.toLowerCase()))
-          .toList(),
-      selectedItem: selected,
-      itemAsString: (b) => b.branchName,
-      compareFn: (a, b) => a.id == b.id,
-      onSelected: (b) => setState(() => _selectedBranchId = b?.id),
-      searchHint: 'Search branch...',
-      decoration: _decor('Branch *', AppIcons.storeOutlined).copyWith(
-        errorText:
-            _submitted && _selectedBranchId == null ? 'Select a branch' : null,
-      ),
+    final noneSelected = _submitted && _selectedBranchIds.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Branches * (select one or more)',
+            style: TextStyle(
+                fontSize: 13,
+                color: noneSelected ? Colors.red : const Color(0xFF8A8FA3))),
+        const SizedBox(height: 6),
+        Container(
+          constraints: const BoxConstraints(maxHeight: 180),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+                color: noneSelected ? Colors.red : const Color(0xFFE7E9F0)),
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final b in branches)
+                CheckboxListTile(
+                  dense: true,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(b.branchName,
+                      style: const TextStyle(fontSize: 13)),
+                  value: _selectedBranchIds.contains(b.id),
+                  onChanged: (v) => setState(() {
+                    if (v == true) {
+                      _selectedBranchIds.add(b.id);
+                    } else {
+                      _selectedBranchIds.remove(b.id);
+                    }
+                  }),
+                ),
+            ],
+          ),
+        ),
+        if (noneSelected)
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text('Select at least one branch',
+                style: TextStyle(fontSize: 12, color: Colors.red)),
+          ),
+        if (_selectedBranchIds.length > 1)
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text(
+                'Opening balance is applied to the first selected branch; the others start at 0.',
+                style: TextStyle(fontSize: 11, color: Color(0xFF8A8FA3))),
+          ),
+      ],
     );
   }
 
