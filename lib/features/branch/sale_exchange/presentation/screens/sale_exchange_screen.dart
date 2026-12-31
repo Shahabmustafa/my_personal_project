@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/settlement_dialog.dart';
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
@@ -7,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/invoice_page_body.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/widget/adaptive_row.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../sale_invoice/data/model/sale_invoice_model.dart';
 import '../../../sale_invoice/presentation/provider/sale_invoice_provider.dart'
@@ -445,11 +445,8 @@ class _ExchangePaymentRow extends ConsumerStatefulWidget {
 }
 
 class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
-  final _cashAmountCtrl = TextEditingController();
-
   @override
   void dispose() {
-    _cashAmountCtrl.dispose();
     super.dispose();
   }
 
@@ -463,7 +460,6 @@ class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
     final showBank =
         hasPayment &&
         (state.paymentType == 'card' || state.paymentType == 'cash_card');
-    final showCash = hasPayment && state.paymentType == 'cash_card';
     if (!showBank) return const SizedBox.shrink();
 
     return Container(
@@ -509,27 +505,7 @@ class _ExchangePaymentRowState extends ConsumerState<_ExchangePaymentRow> {
               ),
         ),
         const SizedBox(width: 16),
-        Expanded(
-          child: showCash
-              ? TextField(
-                  cursorHeight: 16,
-                  controller: _cashAmountCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
-                  ],
-                  onChanged: (v) =>
-                      notifier.setCashAmount(double.tryParse(v.trim()) ?? 0),
-                  decoration: _decor('Cash Amount', required: true).copyWith(
-                    helperText:
-                        'Card: Rs. ${state.cardAmount.toStringAsFixed(0)}',
-                    helperStyle: const TextStyle(fontSize: 11),
-                  ),
-                )
-              : const SizedBox(),
-        ),
+        Expanded(child: const SizedBox()),
         const Spacer(flex: 2),
       ]),
     );
@@ -766,13 +742,8 @@ class _ExchangeFooter extends ConsumerWidget {
     } else if (state.differenceAmount != 0) {
       if (state.paymentType == 'card' && state.bankEntry == null) {
         warning = 'Please select a bank account';
-      } else if (state.paymentType == 'cash_card') {
-        if (state.bankEntry == null) {
-          warning = 'Please select a bank account for the card portion';
-        } else if (state.cashAmount <= 0 ||
-            state.cashAmount >= state.absDifference) {
-          warning = 'Enter a cash amount between 0 and the difference amount';
-        }
+      } else if (state.paymentType == 'cash_card' && state.bankEntry == null) {
+        warning = 'Please select a bank account for the card portion';
       }
     }
     if (warning != null) {
@@ -790,38 +761,35 @@ class _ExchangeFooter extends ConsumerWidget {
         ? 'Refund Rs.${state.absDifference.toStringAsFixed(0)}'
         : 'Even exchange';
 
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Row(
-          children: [
-            AppIcon(AppIcons.swapHoriz, color: Colors.green, size: 22),
-            SizedBox(width: 8),
-            Text(
-              'Confirm Exchange',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-            ),
-          ],
+    final confirm = await SettlementDialog.show(
+      context,
+      title: 'Confirm Exchange',
+      icon: AppIcons.swapHoriz,
+      color: Colors.green.shade600,
+      rows: [
+        ('New Items Total', state.newTotal),
+        ('Returned Items Total', state.returnTotal),
+        (
+          state.isCollect
+              ? 'Collect Amount'
+              : state.isRefund
+              ? 'Refund Amount'
+              : 'Difference',
+          state.absDifference,
         ),
-        content: Text(
-          'Return $returnCount item(s), add $newCount new item(s) — $diffLabel?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.green.shade600,
-            ),
-            child: const Text('Confirm & Save'),
-          ),
-        ],
-      ),
+      ],
+      summary:
+          'Return $returnCount item(s), add $newCount new item(s) — $diffLabel',
+      cashDue: state.isCollect && state.paymentType == 'cash'
+          ? state.absDifference
+          : null,
+      splitTotal:
+          state.paymentType == 'cash_card' && state.differenceAmount != 0
+          ? state.absDifference
+          : null,
+      onCashAmount: ref.read(saleExchangeProvider.notifier).setCashAmount,
     );
-    if (confirm != true || !context.mounted) return;
+    if (!confirm || !context.mounted) return;
 
     final error = await ref.read(saleExchangeProvider.notifier).saveExchange();
     if (!context.mounted) return;

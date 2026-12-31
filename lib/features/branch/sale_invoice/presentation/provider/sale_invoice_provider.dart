@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import '../../../branch_counters/presentation/branch_counter_providers.dart'
-    show myCounterIdProvider;
+    show myCounterIdProvider, branchCountersProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safishoe_app/core/service/realtime/table_changes_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -95,14 +95,19 @@ final bankEntriesForSaleProvider = FutureProvider<List<BankEntryLookupItem>>(
       .getBankEntries(ref.watch(currentBranchIdProvider)),
 );
 
-final printersForSaleProvider = FutureProvider<List<PrinterLookupItem>>(
-  (ref) => ref
+final printersForSaleProvider = FutureProvider<List<PrinterLookupItem>>((
+  ref,
+) async {
+  final branchId = ref.watch(currentBranchIdProvider);
+  // Pehle counters load hon — warna myCounterIdProvider null aata hai aur
+  // filter nahi lagta, to branch ki pehli printer (galat logo) chun li jati.
+  if (branchId.isNotEmpty) {
+    await ref.watch(branchCountersProvider(branchId).future);
+  }
+  return ref
       .read(saleInvoiceRepositoryProvider)
-      .getPrinters(
-        ref.watch(currentBranchIdProvider),
-        counterId: ref.watch(myCounterIdProvider),
-      ),
-);
+      .getPrinters(branchId, counterId: ref.watch(myCounterIdProvider));
+});
 
 /// Superadmin ki "Discount → Branch Invoice Discount" screen se set hota hai —
 /// is branch ki HAR sale invoice par itna % extra discount khud lagta hai

@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/settlement_dialog.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
 import 'package:safishoe_app/core/utils/date_format.dart' as dfmt;
@@ -277,13 +278,11 @@ class _InvoiceMetaRow extends ConsumerStatefulWidget {
 }
 
 class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
-  final _cashAmountCtrl = TextEditingController();
   final _customerKey = GlobalKey<KeyboardDropdownState<CustomerModel>>();
   final _salesmanKey = GlobalKey<KeyboardDropdownState<EmployeeLookupItem>>();
 
   @override
   void dispose() {
-    _cashAmountCtrl.dispose();
     super.dispose();
   }
 
@@ -475,29 +474,7 @@ class _InvoiceMetaRowState extends ConsumerState<_InvoiceMetaRow> {
                   ),
                 ),
               ),
-              if (state.paymentType == 'cash_card') ...[
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextField(
-                    cursorHeight: 16,
-                    controller: _cashAmountCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
-                    ],
-                    onChanged: (v) =>
-                        notifier.setCashAmount(double.tryParse(v.trim()) ?? 0),
-                    decoration: _decor('Cash Amount *').copyWith(
-                      helperText:
-                          'Card: Rs. ${state.cardAmount.toStringAsFixed(0)}',
-                      helperStyle: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                ),
-              ] else
-                const Spacer(),
+              const Spacer(),
             ]),
           ],
         ],
@@ -997,53 +974,31 @@ class _InvoiceFooterState extends ConsumerState<_InvoiceFooter> {
       warning = 'Please select a salesman';
     } else if (state.paymentType == 'card' && state.bankEntry == null) {
       warning = 'Please select a bank account for card sale';
-    } else if (state.paymentType == 'cash_card') {
-      if (state.bankEntry == null) {
-        warning = 'Please select a bank account for the card portion';
-      } else if (state.cashAmount <= 0 ||
-          state.cashAmount >= state.totalAmount) {
-        warning = 'Enter a cash amount between 0 and the net amount';
-      }
+    } else if (state.paymentType == 'cash_card' && state.bankEntry == null) {
+      warning = 'Please select a bank account for the card portion';
     }
     if (warning != null) {
       AppToast.warning(warning);
       return;
     }
 
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Row(
-          children: [
-            AppIcon(AppIcons.receiptLong, color: Colors.green, size: 22),
-            SizedBox(width: 8),
-            Text(
-              'Confirm Sale Invoice',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        content: Text(
-          'Save this invoice for Rs. ${state.totalAmount.toStringAsFixed(0)} '
-          '(${state.totalQuantity} pairs, ${state.paymentType == 'cash_card' ? 'CASH Rs.${state.cashAmount.toStringAsFixed(0)} + CARD Rs.${state.cardAmount.toStringAsFixed(0)}' : state.paymentType.toUpperCase()})?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            autofocus: true,
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.green.shade600,
-            ),
-            child: const Text('Confirm & Save'),
-          ),
-        ],
-      ),
+    final confirm = await SettlementDialog.show(
+      context,
+      title: 'Confirm Sale Invoice',
+      icon: AppIcons.receiptLong,
+      color: Colors.green.shade600,
+      rows: [
+        ('Sub Total', state.subtotal),
+        ('Discount', state.subtotal - state.totalAmount),
+        ('Total Amount', state.totalAmount),
+      ],
+      summary:
+          '${state.totalQuantity} pairs, ${state.paymentType == 'cash_card' ? 'CASH + CARD' : state.paymentType.toUpperCase()}',
+      cashDue: state.paymentType == 'cash' ? state.totalAmount : null,
+      splitTotal: state.paymentType == 'cash_card' ? state.totalAmount : null,
+      onCashAmount: ref.read(saleInvoiceProvider.notifier).setCashAmount,
     );
-    if (confirm != true || !context.mounted) return;
+    if (!confirm || !context.mounted) return;
 
     final printer = state.printer;
     final error = await ref.read(saleInvoiceProvider.notifier).saveInvoice();

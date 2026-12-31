@@ -1,3 +1,4 @@
+import 'package:safishoe_app/core/widget/settlement_dialog.dart';
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/widget/app_dropdown_style.dart';
@@ -7,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:safishoe_app/core/widget/invoice_page_body.dart';
 import 'package:safishoe_app/core/utils/responsive.dart';
 import 'package:safishoe_app/core/widget/adaptive_row.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/service/print/print_service.dart';
 import '../../../../superadmin/employee_salary/presentation/providers/employee_salary_providers.dart';
@@ -370,11 +370,8 @@ class _ReturnMetaRow extends ConsumerStatefulWidget {
 }
 
 class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
-  final _cashAmountCtrl = TextEditingController();
-
   @override
   void dispose() {
-    _cashAmountCtrl.dispose();
     super.dispose();
   }
 
@@ -534,29 +531,6 @@ class _ReturnMetaRowState extends ConsumerState<_ReturnMetaRow> {
                   showSearchBox: true,
                   constraints: BoxConstraints(maxHeight: 260),
                 ),
-              ),
-            ),
-          ),
-        ],
-
-        if (state.paymentType == 'cash_card') ...[
-          const SizedBox(width: 16),
-          Expanded(
-            flex: 2,
-            child: TextField(
-              cursorHeight: 16,
-              controller: _cashAmountCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
-              ],
-              onChanged: (v) =>
-                  notifier.setCashAmount(double.tryParse(v.trim()) ?? 0),
-              decoration: _decor('Cash Amount *').copyWith(
-                helperText: 'Card: Rs. ${state.cardAmount.toStringAsFixed(0)}',
-                helperStyle: const TextStyle(fontSize: 11),
               ),
             ),
           ),
@@ -843,54 +817,30 @@ class _ReturnFooter extends ConsumerWidget {
     String? warning;
     if (state.paymentType == 'card' && state.bankEntry == null) {
       warning = 'Please select a bank account for card refund';
-    } else if (state.paymentType == 'cash_card') {
-      if (state.bankEntry == null) {
-        warning = 'Please select a bank account for the card portion';
-      } else if (state.cashAmount <= 0 ||
-          state.cashAmount >= state.totalAmount) {
-        warning = 'Enter a cash amount between 0 and the net amount';
-      }
+    } else if (state.paymentType == 'cash_card' && state.bankEntry == null) {
+      warning = 'Please select a bank account for the card portion';
     }
     if (warning != null) {
       AppToast.warning(warning);
       return;
     }
 
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Row(
-          children: [
-            AppIcon(
-              AppIcons.assignmentReturnOutlined,
-              color: Colors.red,
-              size: 22,
-            ),
-            SizedBox(width: 8),
-            Text(
-              'Confirm Sale Return',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        content: Text(
-          'Refund Rs. ${state.totalAmount.toStringAsFixed(0)} '
-          '(${state.totalQuantity} pairs, ${state.paymentType == 'cash_card' ? 'CASH Rs.${state.cashAmount.toStringAsFixed(0)} + CARD Rs.${state.cardAmount.toStringAsFixed(0)}' : state.paymentType.toUpperCase()})?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
-            child: const Text('Confirm & Save'),
-          ),
-        ],
-      ),
+    final confirm = await SettlementDialog.show(
+      context,
+      title: 'Confirm Sale Return',
+      icon: AppIcons.assignmentReturnOutlined,
+      color: Colors.red.shade600,
+      rows: [
+        ('Sub Total', state.subtotal),
+        ('Discount', state.subtotal - state.totalAmount),
+        ('Refund Amount', state.totalAmount),
+      ],
+      summary:
+          '${state.totalQuantity} pairs, ${state.paymentType == 'cash_card' ? 'CASH + CARD' : state.paymentType.toUpperCase()}',
+      splitTotal: state.paymentType == 'cash_card' ? state.totalAmount : null,
+      onCashAmount: ref.read(saleReturnProvider.notifier).setCashAmount,
     );
-    if (confirm != true || !context.mounted) return;
+    if (!confirm || !context.mounted) return;
 
     final printer = state.printer;
     final error = await ref.read(saleReturnProvider.notifier).saveReturn();

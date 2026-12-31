@@ -23,7 +23,7 @@ jobs:
         run: flutter pub get
 
       - name: Build web
-        run: flutter build web --release
+        run: flutter build web --release --dart-define=APP_ENV=prod
 
       - name: Zip web build
         run: |
@@ -67,7 +67,7 @@ jobs:
         run: flutter pub get
 
       - name: Build windows
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define=APP_ENV=prod
 
       # Bundle the Visual C++ runtime next to the exe so it runs on PCs that
       # don't have the VC++ Redistributable installed (otherwise:
