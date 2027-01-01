@@ -195,7 +195,7 @@ class ThermalPrintService {
               ),
             pw.Center(
               child: pw.Text(
-                (shopName ?? _defaultShopName).toUpperCase(),
+                _headerName(shopName ?? _defaultShopName, printer).toUpperCase(),
                 style: pw.TextStyle(font: _boldFont, fontSize: 14, letterSpacing: 1.5),
               ),
             ),
@@ -564,6 +564,13 @@ class ThermalPrintService {
     return doc;
   }
 
+  /// Header name: assigned printer head ka naam (jaise "JCS SHOES") pehle,
+  /// warna diya gaya/default shop name.
+  static String _headerName(String shopName, PrinterLookupItem? printer) {
+    final n = printer?.label.trim() ?? '';
+    return n.isNotEmpty && n != 'Printer' ? n : shopName;
+  }
+
   /// Receipt header — logo, uske neeche name, phone, address. Position
   /// (left/center/right) aur on/off printer head ki design settings se aati
   /// hai; printer na ho to default (center, sab on).
@@ -602,7 +609,7 @@ class ThermalPrintService {
           ),
         ),
       if (printer?.showName ?? true)
-        line(shopName.toUpperCase(),
+        line(_headerName(shopName, printer).toUpperCase(),
             pw.TextStyle(font: _boldFont, fontSize: 14, letterSpacing: 1.5)),
       if (printer != null &&
           printer.showPhone &&

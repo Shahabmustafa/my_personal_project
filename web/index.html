@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <script>
+    // Supabase auth apne tabs ke beech login sync karta hai (BroadcastChannel),
+    // jis se ek tab ka login doosre tab ka session badal deta tha (superadmin
+    // tab reload par branch manager ban jata tha). Har tab ka session apna
+    // rakhne ke liye channel ko no-op kar diya hai.
+    window.BroadcastChannel = class {
+      constructor(name) { this.name = name; this.onmessage = null; this.onmessageerror = null; }
+      postMessage() {}
+      close() {}
+      addEventListener() {}
+      removeEventListener() {}
+      dispatchEvent() { return false; }
+    };
+  </script>
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.

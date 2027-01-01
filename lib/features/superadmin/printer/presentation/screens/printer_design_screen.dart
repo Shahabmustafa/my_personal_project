@@ -598,7 +598,10 @@ class _ReceiptPreview extends StatelessWidget {
                 if (showLogo) _logo(),
                 if (showName)
                   Text(
-                    ThermalPrintService.defaultShopName.toUpperCase(),
+                    (printer.name.trim().isNotEmpty
+                            ? printer.name.trim()
+                            : ThermalPrintService.defaultShopName)
+                        .toUpperCase(),
                     textAlign: _textAlign,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
