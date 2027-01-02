@@ -422,6 +422,10 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                               onLoadMore: notifier.loadMore,
                               isLoadingMore: state.isLoadingMore,
                               columns: [
+                                // View icon sab se pehle: chhoti screen par
+                                // table horizontal scroll hoti hai aur aakhri
+                                // column nazar hi nahi aata tha.
+                                const DataColumn(label: Text('View')),
                                 const DataColumn(label: Text('Type')),
                                 const DataColumn(label: Text('Number')),
                                 if (!widget.restrictToOwnBranch)
@@ -435,12 +439,36 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                 const DataColumn(label: Text('Discount'), numeric: true),
                                 const DataColumn(label: Text('Points Discount'), numeric: true),
                                 const DataColumn(label: Text('Total'), numeric: true),
-                                const DataColumn(label: Text('Actions')),
                               ],
                               rows: state.transactions
                                   .map((t) => DataRow(
                                         selected: _selectedRow?.id == t.id,
+                                        // Poori row par click bhi invoice kholta hai.
+                                        onSelectChanged: _loadingId == null
+                                            ? (_) => _viewDetail(t)
+                                            : null,
                                         cells: [
+                                          DataCell(
+                                            _loadingId == t.id
+                                                ? const SizedBox(
+                                                    width: 19,
+                                                    height: 19,
+                                                    child:
+                                                        CircularProgressIndicator(strokeWidth: 2),
+                                                  )
+                                                : Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      IconButton(
+                                                        icon: const AppIcon(
+                                                            AppIcons.visibilityOutlined,
+                                                            size: 19),
+                                                        tooltip: 'View',
+                                                        onPressed: () => _viewDetail(t),
+                                                      ),
+                                                    ],
+                                                  ),
+                                          ),
                                           DataCell(
                                               _TypeBadge(type: t.type, color: _rowColor(t.type))),
                                           DataCell(Text(t.number,
@@ -464,27 +492,6 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                                                 fontWeight: FontWeight.w700,
                                                 color: _rowColor(t.type)),
                                           )),
-                                          DataCell(
-                                            _loadingId == t.id
-                                                ? const SizedBox(
-                                                    width: 19,
-                                                    height: 19,
-                                                    child:
-                                                        CircularProgressIndicator(strokeWidth: 2),
-                                                  )
-                                                : Row(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    children: [
-                                                      IconButton(
-                                                        icon: const AppIcon(
-                                                            AppIcons.visibilityOutlined,
-                                                            size: 19),
-                                                        tooltip: 'View',
-                                                        onPressed: () => _viewDetail(t),
-                                                      ),
-                                                    ],
-                                                  ),
-                                          ),
                                         ],
                                       ))
                                   .toList(),
