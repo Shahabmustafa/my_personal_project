@@ -25,6 +25,19 @@ class BranchStockDatasource {
 
   BranchStockDatasource(this._client);
 
+  /// Only the columns [BranchStockModel.fromJson] reads (no `select *`).
+  static const _stockColumns = '''
+    id, branch_id, stock_id, barcode, product_id, size_id, color_id,
+    brand_id, category_id, type_id, quantity, sale_price, purchase_price,
+    discount, created_at, updated_at,
+    products ( article_name ),
+    sizes ( number ),
+    colors ( name ),
+    brands ( name ),
+    categories ( name ),
+    types ( name )
+  ''';
+
   Future<List<BranchStockModel>> fetchBranchStock(String branchId) async {
     // Supabase ek request mein max 1000 rows deta hai — page-by-page saari
     // rows lao, warna dropdowns mein purane articles gayab ho jate hain.
@@ -33,15 +46,7 @@ class BranchStockDatasource {
     for (var from = 0; ; from += size) {
       final page = await _client
           .from('branch_stock_inventory')
-          .select('''
-          *,
-          products   ( article_name ),
-          sizes      ( number ),
-          colors     ( name ),
-          brands     ( name ),
-          categories ( name ),
-          types      ( name )
-        ''')
+          .select(_stockColumns)
           .eq('branch_id', branchId)
           .order('created_at', ascending: false)
           .order('id', ascending: true)
@@ -53,6 +58,31 @@ class BranchStockDatasource {
       );
       if (page.length < size) return out;
     }
+  }
+
+  /// Only the given rows of this branch (after a sale/transfer/realtime
+  /// insert) — never the whole table. Ids are chunked to keep the URL short.
+  Future<List<BranchStockModel>> fetchBranchStockByIds(
+    String branchId,
+    Iterable<String> ids,
+  ) async {
+    final all = ids.where((e) => e.isNotEmpty).toSet().toList();
+    final out = <BranchStockModel>[];
+    const chunk = 100;
+    for (var i = 0; i < all.length; i += chunk) {
+      final part = all.sublist(i, i + chunk > all.length ? all.length : i + chunk);
+      final rows = await _client
+          .from('branch_stock_inventory')
+          .select(_stockColumns)
+          .eq('branch_id', branchId)
+          .inFilter('id', part);
+      out.addAll(
+        (rows as List).map(
+          (e) => BranchStockModel.fromJson(e as Map<String, dynamic>),
+        ),
+      );
+    }
+    return out;
   }
 
   static BranchStockModel _fromViewRow(Map<String, dynamic> r) =>

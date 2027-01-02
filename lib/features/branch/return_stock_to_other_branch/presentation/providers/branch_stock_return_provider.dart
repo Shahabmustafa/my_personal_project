@@ -250,7 +250,10 @@ class BranchStockReturnNotifier extends StateNotifier<BranchStockReturnState> {
       if (mounted) {
         state = state.copyWith(isSaving: false);
       }
-      _ref.invalidate(branchStockCacheProvider);
+      // Only the moved rows are re-read (realtime covers the rest).
+      _ref
+          .read(branchStockCacheProvider.notifier)
+          .refreshRows(state.cartItems.map((e) => e.stockId));
       return null;
     } catch (e) {
       // create_branch_stock_return raises a plain exception (e.g.

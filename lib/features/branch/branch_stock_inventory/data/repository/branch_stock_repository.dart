@@ -10,6 +10,11 @@ class BranchStockRepository {
   Future<List<BranchStockModel>> getBranchStock(String branchId) =>
       _datasource.fetchBranchStock(branchId);
 
+  Future<List<BranchStockModel>> getBranchStockByIds(
+    String branchId,
+    Iterable<String> ids,
+  ) => _datasource.fetchBranchStockByIds(branchId, ids);
+
   Future<PageResult<BranchStockModel>> fetchStockPage(
     PageRequest request, {
     required String branchId,

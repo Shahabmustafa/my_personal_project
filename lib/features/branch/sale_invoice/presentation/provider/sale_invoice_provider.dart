@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import '../../../branch_counters/presentation/branch_counter_providers.dart'
@@ -13,16 +14,20 @@ import '../../../../superadmin/discount/data/model/sale_discount_tier_model.dart
 import '../../../../superadmin/discount/presentation/providers/b1g1_offer_provider.dart';
 import '../../../../superadmin/discount/presentation/providers/sale_discount_tier_provider.dart';
 import '../../../shared/current_branch_provider.dart';
-import '../../../branch_stock_inventory/data/datasource/branch_stock_datasource.dart';
 import '../../../branch_stock_inventory/data/model/branch_stock_model.dart';
-import '../../../branch_stock_inventory/data/repository/branch_stock_repository.dart';
+import '../../../branch_stock_inventory/presentation/povider/branch_stock_store.dart';
 import '../../../customer/data/model/customer_model.dart';
 import '../../../customer/presentation/providers/customer_provider.dart';
+import 'employee_changes_provider.dart';
 import '../../data/datasource/sale_invoice_datasource.dart';
 import '../../data/model/sale_invoice_model.dart';
 import '../../data/repository/sale_invoice_repository.dart';
 import 'package:safishoe_app/core/utils/money.dart';
 import 'package:safishoe_app/core/utils/error_text.dart';
+
+// Selectors import `show branchStockCacheProvider` from this file.
+export '../../../branch_stock_inventory/presentation/povider/branch_stock_store.dart'
+    show branchStockCacheProvider;
 
 // ── Infrastructure ────────────────────────────────────────────────────────
 
@@ -34,45 +39,41 @@ final saleInvoiceRepositoryProvider = Provider<SaleInvoiceRepository>(
   (ref) => SaleInvoiceRepository(ref.read(saleInvoiceDatasourceProvider)),
 );
 
-final _branchStockRepoForSaleProvider = Provider<BranchStockRepository>(
-  (ref) =>
-      BranchStockRepository(BranchStockDatasource(Supabase.instance.client)),
-);
-
-// ── Branch stock cache (product selector ke liye) ─────────────────────────
-final branchStockCacheProvider = FutureProvider<List<BranchStockModel>>((ref) {
-  // Realtime — sale, return, exchange, accept ya doosre counter ki sale se
-  // stock badalte hi list reload (page refresh ki zaroorat nahi).
-  ref.watch(tableChangesProvider('branch_stock_inventory'));
-  return ref
-      .read(_branchStockRepoForSaleProvider)
-      .getBranchStock(ref.watch(currentBranchIdProvider));
-});
-
 // ── Lookups ───────────────────────────────────────────────────────────────
 
-final salesmenProvider = FutureProvider<List<EmployeeLookupItem>>((ref) {
-  // Realtime — admin Employees mein salary add/edit/delete kare to list turant.
-  ref.watch(tableChangesProvider('employee_salary'));
-  return ref
-      .read(saleInvoiceRepositoryProvider)
-      .getSalesmen(ref.watch(currentBranchIdProvider));
-});
+/// Salesmen of the current branch. Loaded once per branch and reloaded only
+/// when an employee really changes (see [employeeChangesProvider]) or on a
+/// manual refresh — NOT on every sale (which only updates salary totals).
+/// `retry` is off so a failure never loops.
+final salesmenProvider = FutureProvider<List<EmployeeLookupItem>>((ref) async {
+  final branchId = ref.watch(currentBranchIdProvider);
+  if (branchId.isEmpty) return const [];
+  ref.watch(employeeChangesProvider(branchId));
+  final list = await ref.read(saleInvoiceRepositoryProvider).getSalesmen(branchId);
+  ref.read(employeeSignaturesProvider(branchId)).seed(list, branchId);
+  return list;
+}, retry: (_, _) => null);
 
 /// Current branch ka (ek hi) manager — role='manager', employee_salary se.
 /// Null = branch ko koi manager assign nahi → sale block ho jati hai.
-final branchManagerProvider = FutureProvider<EmployeeLookupItem?>((ref) {
-  // Realtime — manager ki salary add hote hi banner khud hat jaye.
-  ref.watch(tableChangesProvider('employee_salary'));
+final branchManagerProvider = FutureProvider<EmployeeLookupItem?>((ref) async {
+  final branchId = ref.watch(currentBranchIdProvider);
+  if (branchId.isEmpty) return null;
+  // Reloads only on a real employee change (manager added / removed).
+  ref.watch(employeeChangesProvider(branchId));
   // Manager khud login ho to sale usi ke counter/commission par jati hai.
   final user = ref.watch(authProvider).user;
-  return ref
+  final manager = await ref
       .read(saleInvoiceRepositoryProvider)
       .getBranchManager(
-        ref.watch(currentBranchIdProvider),
+        branchId,
         preferUserId: (user?.isManager ?? false) ? user!.id : null,
       );
-});
+  if (manager != null) {
+    ref.read(employeeSignaturesProvider(branchId)).seed([manager], branchId);
+  }
+  return manager;
+}, retry: (_, _) => null);
 
 /// Users screen se is branch ko assign hua manager (naam) — salary set na ho
 /// tab bhi. Banner mein "salary missing" aur "manager nahi" ka farq batata hai.
@@ -831,7 +832,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     try {
       final saved = await attemptSave(state.invoiceNumber);
       final counterName = await _repo.getCounterName(saved.id);
-      _ref.invalidate(branchStockCacheProvider);
+      _refreshSoldStockRows();
       _refreshCustomers();
       if (mounted) {
         state = state.copyWith(
@@ -847,7 +848,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
           final retryNumber = await _repo.generateInvoiceNumber();
           final saved = await attemptSave(retryNumber);
           final counterName = await _repo.getCounterName(saved.id);
-          _ref.invalidate(branchStockCacheProvider);
+          _refreshSoldStockRows();
           _refreshCustomers();
           if (mounted) {
             state = state.copyWith(
@@ -867,6 +868,13 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
       if (mounted) state = state.copyWith(isSaving: false, error: errMsg);
       return errMsg;
     }
+  }
+
+  /// After a sale only the sold rows are re-read (by id) — never the whole
+  /// branch stock. Realtime also delivers these rows; merging is idempotent.
+  void _refreshSoldStockRows() {
+    final ids = state.cartItems.map((e) => e.branchStockId).toList();
+    unawaited(_ref.read(branchStockCacheProvider.notifier).refreshRows(ids));
   }
 
   /// Sale ke baad DB customer ke loyalty points badal deta hai — customers
@@ -992,7 +1000,7 @@ class SaleInvoiceNotifier extends StateNotifier<SaleInvoiceState> {
     if (state.cartItems.isNotEmpty) heldNotifier.add(_snapshotCurrent());
 
     final snap = held.snapshot;
-    final stockList = _ref.read(branchStockCacheProvider).value ?? const [];
+    final stockList = _ref.read(branchStockCacheProvider.notifier).currentRows;
     final byId = {for (final s in stockList) s.id: s};
     final kept = <SaleCartItem>[];
     final notes = <String>[];

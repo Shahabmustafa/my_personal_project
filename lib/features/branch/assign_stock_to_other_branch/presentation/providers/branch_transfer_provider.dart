@@ -219,7 +219,10 @@ class BranchTransferNotifier extends StateNotifier<BranchTransferState> {
       if (mounted) {
         state = state.copyWith(isSaving: false, transferNumber: freshNumber);
       }
-      _ref.invalidate(branchStockCacheProvider);
+      // Only the moved rows are re-read (realtime covers the rest).
+      _ref
+          .read(branchStockCacheProvider.notifier)
+          .refreshRows(state.cartItems.map((e) => e.stockId));
       return null;
     } catch (e) {
       if (mounted) {

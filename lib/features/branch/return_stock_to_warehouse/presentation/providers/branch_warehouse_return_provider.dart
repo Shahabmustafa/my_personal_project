@@ -233,7 +233,10 @@ class BranchWarehouseReturnNotifier
       if (mounted) {
         state = state.copyWith(isSaving: false);
       }
-      _ref.invalidate(branchStockCacheProvider);
+      // Only the moved rows are re-read (realtime covers the rest).
+      _ref
+          .read(branchStockCacheProvider.notifier)
+          .refreshRows(state.cartItems.map((e) => e.stockId));
       return null;
     } catch (e) {
       final message = e is PostgrestException ? e.message : friendlyError(e);

@@ -1,3 +1,4 @@
+import '../helpers/fake_branch_stock_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -65,7 +66,7 @@ void main() {
       branchManagerProvider.overrideWith((ref) async => mgr),
       saleDiscountTiersProvider.overrideWith((ref) async => tiers),
       runningB1g1OffersProvider.overrideWith((ref) async => offers),
-      branchStockCacheProvider.overrideWith((ref) async => stocks),
+      branchStockCacheProvider.overrideWith(() => FakeBranchStockStore(stocks)),
       currentBranchMaxInvoiceDiscountPctProvider.overrideWith((ref) async => branchPct),
     ]);
     addTearDown(c.dispose);
