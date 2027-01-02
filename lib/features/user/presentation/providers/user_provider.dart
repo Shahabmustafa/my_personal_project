@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../data/datasource/user_remote_datasource.dart';
 import '../../data/repository/user_repository.dart';
 import 'user_state.dart';
@@ -140,6 +141,22 @@ class UserNotifier extends StateNotifier<UserState> {
       return null;
     } catch (e) {
       return friendlyError(e);
+    }
+  }
+
+  /// Permanently deletes a user. Returns null on success, else the reason
+  /// (e.g. the user has sales history and must be deactivated instead).
+  Future<String?> deleteUser(String userId) async {
+    try {
+      await _repo.deleteUser(userId);
+      state = state.copyWith(
+        status: UserStatus.success,
+        users: state.users.where((u) => u.id != userId).toList(),
+      );
+      return null;
+    } catch (e) {
+      // RPC ke apne saaf messages (RAISE EXCEPTION) seedha dikhao.
+      return e is PostgrestException ? e.message : friendlyError(e);
     }
   }
 

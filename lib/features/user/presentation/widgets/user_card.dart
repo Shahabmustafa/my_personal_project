@@ -14,6 +14,7 @@ class UserCard extends StatelessWidget {
   final VoidCallback onToggleActive;
   final VoidCallback onAssign;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   const UserCard({
     super.key,
@@ -24,6 +25,7 @@ class UserCard extends StatelessWidget {
     required this.onToggleActive,
     required this.onAssign,
     required this.onEdit,
+    required this.onDelete,
   });
 
   @override
@@ -137,6 +139,12 @@ class UserCard extends StatelessWidget {
                       label: 'Edit',
                       color: AppColors.lightPrimary,
                       onTap: onEdit,
+                    ),
+                    _OutlineBtn(
+                      icon: AppIcons.deleteOutline,
+                      label: 'Delete',
+                      color: Colors.red.shade700,
+                      onTap: onDelete,
                     ),
                   ],
                 ),

@@ -70,6 +70,8 @@ class UserRepository {
     phoneNumber: phoneNumber,
   );
 
+  Future<void> deleteUser(String userId) => remoteDatasource.deleteUser(userId);
+
   Future<void> changeUserPassword({
     required String userId,
     required String newPassword,

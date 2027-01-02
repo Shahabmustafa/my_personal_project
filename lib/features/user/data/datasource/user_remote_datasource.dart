@@ -325,6 +325,14 @@ class UserRemoteDatasource {
     }
   }
 
+  /// Head office: user ko hamesha ke liye delete (login + profile).
+  /// Server RPC `admin_delete_user` check karta hai: sirf superadmin, apna ya
+  /// kisi superadmin ka account nahi, aur jis user ki sale/return/attendance/
+  /// salary history ho use delete nahi karta (Deactivate karna hota hai).
+  Future<void> deleteUser(String userId) async {
+    await _client.rpc('admin_delete_user', params: {'p_user_id': userId});
+  }
+
   /// Head office (superadmin) kisi user ka password badalta hai — server-side
   /// Edge Function `admin-change-password` ke zariye (role check wahan hota hai).
   Future<void> changeUserPassword({

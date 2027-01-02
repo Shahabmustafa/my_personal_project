@@ -40,6 +40,42 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     AppToast.error(error);
   }
 
+  /// Confirm, then permanently delete. The server refuses users that have
+  /// sales / attendance / salary history (they must be deactivated instead).
+  Future<void> _confirmDelete(UserModel u) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete user?'),
+        content: Text(
+          'Delete "${u.username}" permanently? Their login is removed and '
+          'this cannot be undone.\n\nUsers who already have sales, returns, '
+          'attendance or salary records cannot be deleted — deactivate them '
+          'instead.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final error = await ref.read(userProvider.notifier).deleteUser(u.id);
+    if (!mounted) return;
+    if (error == null) {
+      AppToast.success('User "${u.username}" deleted');
+    } else {
+      AppToast.error(error);
+    }
+  }
+
   String _searchQuery = '';
 
   static const _roles = [
@@ -192,6 +228,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                       context: context,
                       builder: (_) => EditUserDialog(user: u),
                     ),
+                    onDelete: _confirmDelete,
                   )
                 : _DesktopTable(
                     users: filtered,
@@ -218,6 +255,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                       context: context,
                       builder: (_) => EditUserDialog(user: u),
                     ),
+                    onDelete: _confirmDelete,
                   ),
           ),
         ],
@@ -236,6 +274,7 @@ class _DesktopTable extends StatelessWidget {
   final Function(UserModel) onToggleActive;
   final Function(UserModel) onAssign;
   final Function(UserModel) onEdit;
+  final Function(UserModel) onDelete;
 
   const _DesktopTable({
     required this.users,
@@ -245,6 +284,7 @@ class _DesktopTable extends StatelessWidget {
     required this.onToggleActive,
     required this.onAssign,
     required this.onEdit,
+    required this.onDelete,
   });
 
   @override
@@ -499,6 +539,13 @@ class _DesktopTable extends StatelessWidget {
                                       tooltip: 'Assign',
                                       onTap: () => onAssign(u),
                                     ),
+                                    const SizedBox(width: 8),
+                                    _IconBtn(
+                                      icon: AppIcons.deleteOutline,
+                                      color: Colors.red.shade700,
+                                      tooltip: 'Delete',
+                                      onTap: () => onDelete(u),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -527,6 +574,7 @@ class _MobileList extends StatelessWidget {
   final Function(UserModel) onToggleActive;
   final Function(UserModel) onAssign;
   final Function(UserModel) onEdit;
+  final Function(UserModel) onDelete;
 
   const _MobileList({
     required this.users,
@@ -536,6 +584,7 @@ class _MobileList extends StatelessWidget {
     required this.onToggleActive,
     required this.onAssign,
     required this.onEdit,
+    required this.onDelete,
   });
 
   @override
@@ -551,6 +600,7 @@ class _MobileList extends StatelessWidget {
         onToggleActive: () => onToggleActive(users[i]),
         onAssign: () => onAssign(users[i]),
         onEdit: () => onEdit(users[i]),
+        onDelete: () => onDelete(users[i]),
       ),
     );
   }
