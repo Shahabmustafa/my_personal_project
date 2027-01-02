@@ -18,6 +18,14 @@ final branchStockRepositoryProvider = Provider<BranchStockRepository>(
   (ref) => BranchStockRepository(ref.read(branchStockDatasourceProvider)),
 );
 
+/// Realtime tick for ONE branch's stock (server-side `branch_id` filter).
+StreamProvider<int> branchStockChangesProvider(String branchId) =>
+    filteredTableChangesProvider((
+      table: 'branch_stock_inventory',
+      column: 'branch_id',
+      value: branchId,
+    ));
+
 // ── Server-paginated branch stock list ────────────────────────────────────
 class BranchStockNotifier extends PaginatedListNotifier<BranchStockModel> {
   final BranchStockRepository _repo;
@@ -41,15 +49,17 @@ _stockProviderFor(BranchStockView view) =>
       BranchStockNotifier,
       PaginatedListState<BranchStockModel>
     >((ref) {
+      final branchId = ref.watch(currentBranchIdProvider);
       final notifier = BranchStockNotifier(
         ref.read(branchStockRepositoryProvider),
-        ref.watch(currentBranchIdProvider),
+        branchId,
         view,
       );
       // Realtime — sale, return, exchange, claim, transfer ya assign
       // accept se quantity badalte hi list update (bina Refresh).
+      // Sirf apni branch ke events (doosri branches ki sale se reload nahi).
       ref.listen(
-        tableChangesProvider('branch_stock_inventory'),
+        branchStockChangesProvider(branchId),
         (_, _) => notifier.reloadLoaded(),
       );
       return notifier;
@@ -108,8 +118,8 @@ class BranchStockStats {
 final branchStockStatsProvider = FutureProvider.autoDispose<BranchStockStats>((
   ref,
 ) async {
-  ref.watch(tableChangesProvider('branch_stock_inventory'));
   final bid = ref.watch(currentBranchIdProvider);
+  ref.watch(branchStockChangesProvider(bid));
   if (bid.isEmpty) return const BranchStockStats();
   // Low / Out of Stock button aur dropdown filters lagein to cards bhi unhi
   // filters ke totals.
@@ -172,8 +182,8 @@ Future<BranchStockStats> _branchStats(
 /// Buy 1 Get 1 / Discount screen ke cards — us view ke saare stock ka total.
 final branchViewStatsProvider = FutureProvider.autoDispose
     .family<BranchStockStats, BranchStockView>((ref, view) async {
-      ref.watch(tableChangesProvider('branch_stock_inventory'));
       final bid = ref.watch(currentBranchIdProvider);
+      ref.watch(branchStockChangesProvider(bid));
       if (bid.isEmpty) return const BranchStockStats();
       final rows = await ref
           .read(branchStockRepositoryProvider)
