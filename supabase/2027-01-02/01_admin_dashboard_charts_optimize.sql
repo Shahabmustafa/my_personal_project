@@ -1,8 +1,16 @@
 -- admin_dashboard_charts — faster, same JSON output.
 --
--- NOT applied to production. Apply to the TESTING project first.
+-- NOT applied to production. DO NOT APPLY TO PRODUCTION YET.
 --
--- Verified on Testing (2027-01-02), function created under a temporary name,
+-- Production check (2027-01-02): the old function takes ~9.5 s there
+-- (30 days, all branches, 50k invoices) which explains the statement
+-- timeouts. An atomic swap attempt on production compared old vs new output
+-- and found a MISMATCH for "today, all branches", so it rolled back and
+-- nothing changed. The cause is not found yet (Testing data is too small to
+-- show it). Find the difference with read-only queries first, fix this file,
+-- and only then apply it.
+--
+-- On Testing only (2027-01-02, 48 invoices): function created under a temporary name,
 -- compared with the old one, then dropped:
 --  * identical jsonb output for 7 parameter sets (all branches / one branch /
 --    counter-scoped, weekly / monthly / today, 2020-2030 and calendar 2026);
