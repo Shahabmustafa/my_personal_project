@@ -217,6 +217,16 @@ class SaleSummaryNotifier extends StateNotifier<SaleSummaryState> {
     load();
   }
 
+  /// Head office: chuni hui branch ke ek counter ka data; null = poori branch.
+  void setCounter(String? id) {
+    state = state.copyWith(
+      counterId: id,
+      clearCounterId: id == null || id.isEmpty,
+      page: 1,
+    );
+    load();
+  }
+
   /// [counterId] — manager ka apna counter; null = poori branch.
   void setBranch(String? branchId, {String? counterId}) {
     state = state.copyWith(

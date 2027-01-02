@@ -15,7 +15,7 @@ import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
 import '../../../../branch/branch_counters/presentation/branch_counter_providers.dart'
-    show myCounterIdProvider;
+    show myCounterIdProvider, branchCountersProvider;
 
 import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
@@ -223,6 +223,24 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
             onChanged: notifier.setSalesman,
           );
 
+    // Branch chuni ho aur uske 1 se zyada counters hon to Counter dropdown.
+    final counterBranchId = widget.restrictToOwnBranch ? null : state.branchId;
+    final counters = counterBranchId == null
+        ? const []
+        : (ref.watch(branchCountersProvider(counterBranchId)).asData?.value ??
+            const []);
+    final showCounter = counters.length > 1;
+    final counterDropdown = !showCounter
+        ? const SizedBox.shrink()
+        : BranchFilterDropdown(
+            label: 'Counter',
+            width: 220,
+            allLabel: 'All Counters',
+            options: {for (final c in counters) c.id as String: c.label as String},
+            value: state.counterId,
+            onChanged: notifier.setCounter,
+          );
+
     final header = isMobile
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,6 +264,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 children: [
                   if (!widget.restrictToOwnBranch)
                     ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
+                  if (showCounter) counterDropdown,
                   if (widget.salesmanMode) salesmanDropdown,
                   typeDropdown,
                   payDropdown,
@@ -268,6 +287,10 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
               ),
               if (!widget.restrictToOwnBranch) ...[
                 ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
+                const SizedBox(width: 8),
+              ],
+              if (showCounter) ...[
+                counterDropdown,
                 const SizedBox(width: 8),
               ],
               if (widget.salesmanMode) ...[
