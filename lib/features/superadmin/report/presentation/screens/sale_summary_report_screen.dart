@@ -11,6 +11,7 @@ import '../providers/sale_summary_provider.dart';
 import '../widgets/report_branch_filter_dropdown.dart';
 import '../widgets/report_date_filter_dialog.dart';
 import '../widgets/report_detail_panel.dart';
+import '../widgets/report_page.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 import '../../../../branch/shared/current_branch_provider.dart';
@@ -174,6 +175,9 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
     }
     final totals = state.totals;
     final isMobile = Responsive(context).isMobile;
+    // Mobile par filters do-do ek row mein (pehle har dropdown alag row le
+    // leta tha aur screen filters se bhar jati thi).
+    final halfW = (MediaQuery.of(context).size.width - 24 - 8) / 2;
 
     Future<void> openDateFilter() async {
       final result = await showDialog<(DateTime?, DateTime?)?>(
@@ -188,7 +192,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
 
     final typeDropdown = BranchFilterDropdown(
       label: 'Type',
-      width: 170,
+      width: isMobile ? halfW : 170,
       allLabel: 'All',
       options: const {'sale': 'Sale', 'return': 'Return', 'exchange': 'Exchange'},
       value: state.typeFilter,
@@ -197,7 +201,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
 
     final payDropdown = BranchFilterDropdown(
       label: 'Payment',
-      width: 170,
+      width: isMobile ? halfW : 170,
       allLabel: 'All',
       options: const {'cash': 'Cash', 'card': 'Card', 'cash_card': 'Cash + Card'},
       value: state.payFilter,
@@ -211,7 +215,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
         ? const SizedBox.shrink()
         : BranchFilterDropdown(
             label: 'Salesman',
-            width: 220,
+            width: isMobile ? halfW : 220,
             allLabel: 'All Salesmen',
             options: ref
                     .watch(salesmanOptionsProvider(
@@ -234,7 +238,7 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
         ? const SizedBox.shrink()
         : BranchFilterDropdown(
             label: 'Counter',
-            width: 220,
+            width: isMobile ? halfW : 220,
             allLabel: 'All Counters',
             options: {for (final c in counters) c.id as String: c.label as String},
             value: state.counterId,
@@ -263,7 +267,10 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
                 runSpacing: 8,
                 children: [
                   if (!widget.restrictToOwnBranch)
-                    ReportBranchFilterDropdown(value: state.branchId, onChanged: notifier.setBranch),
+                    ReportBranchFilterDropdown(
+                        width: halfW,
+                        value: state.branchId,
+                        onChanged: notifier.setBranch),
                   if (showCounter) counterDropdown,
                   if (widget.salesmanMode) salesmanDropdown,
                   typeDropdown,
@@ -536,23 +543,19 @@ class _SaleSummaryReportScreenState extends ConsumerState<SaleSummaryReportScree
             ],
           );
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          header,
-          const SizedBox(height: 16),
-          summaryCards,
-          if (state.error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ErrorView(error: state.error, onRetry: notifier.load),
-            ),
-          const SizedBox(height: 16),
-          Expanded(child: content),
-        ],
-      ),
+    return ReportPage(
+      top: [
+        header,
+        const SizedBox(height: 16),
+        summaryCards,
+        if (state.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ErrorView(error: state.error, onRetry: notifier.load),
+          ),
+        const SizedBox(height: 16),
+      ],
+      content: content,
     );
   }
 

@@ -12,6 +12,7 @@ import '../../data/model/purchase_transaction_row.dart';
 import '../providers/purchase_summary_provider.dart';
 import '../widgets/report_date_filter_dialog.dart';
 import '../widgets/report_detail_panel.dart';
+import '../widgets/report_page.dart';
 import '../widgets/report_summary_card.dart';
 import '../widgets/report_table_shell.dart';
 
@@ -353,23 +354,19 @@ class _PurchaseSummaryReportScreenState
             ],
           );
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          header,
-          const SizedBox(height: 16),
-          summaryCards,
-          if (state.error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ErrorView(error: state.error, onRetry: notifier.load),
-            ),
-          const SizedBox(height: 16),
-          Expanded(child: content),
-        ],
-      ),
+    return ReportPage(
+      top: [
+        header,
+        const SizedBox(height: 16),
+        summaryCards,
+        if (state.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ErrorView(error: state.error, onRetry: notifier.load),
+          ),
+        const SizedBox(height: 16),
+      ],
+      content: content,
     );
   }
 }

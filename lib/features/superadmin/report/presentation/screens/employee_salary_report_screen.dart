@@ -1,3 +1,4 @@
+import '../widgets/report_page.dart';
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -105,11 +106,8 @@ class _EmployeeSalaryReportScreenState
       ),
     ];
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return ReportPage(
+      top: [
           Row(
             children: [
               const Expanded(
@@ -181,8 +179,8 @@ class _EmployeeSalaryReportScreenState
               child: ErrorView(error: state.error, onRetry: notifier.load),
             ),
           const SizedBox(height: 16),
-          Expanded(
-            child: state.isLoading
+      ],
+      content: state.isLoading
                 ? const AppLoading()
                 : state.rows.isEmpty
                     ? Center(
@@ -220,9 +218,6 @@ class _EmployeeSalaryReportScreenState
                               ],
                             ),
                           ),
-          ),
-        ],
-      ),
     );
   }
 

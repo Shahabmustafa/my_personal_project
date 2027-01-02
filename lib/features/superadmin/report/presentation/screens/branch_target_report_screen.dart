@@ -1,3 +1,4 @@
+import '../widgets/report_page.dart';
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
 import 'package:flutter/material.dart';
@@ -78,11 +79,8 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
     final myTarget = restrictToOwnBranch && rows.isNotEmpty ? rows.first : null;
     final label = state.periodLabel;
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return ReportPage(
+      top: [
           Row(
             children: [
               Expanded(
@@ -147,8 +145,8 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
               child: ErrorView(error: state.error, onRetry: notifier.load),
             ),
           const SizedBox(height: 16),
-          Expanded(
-            child: state.isLoading
+      ],
+      content: state.isLoading
                 ? const AppLoading()
                 : rows.isEmpty
                     ? const Center(child: Text('No branches found'))
@@ -181,9 +179,6 @@ class _BranchTargetReportScreenState extends ConsumerState<BranchTargetReportScr
                                     state.period == TargetPeriod.today ? null : label))
                                 .toList(),
                           ),
-          ),
-        ],
-      ),
     );
   }
 

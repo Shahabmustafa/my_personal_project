@@ -8,8 +8,10 @@ import 'package:safishoe_app/core/widget/branch_filter_dropdown.dart';
 class ReportBranchFilterDropdown extends ConsumerStatefulWidget {
   final String? value;
   final ValueChanged<String?> onChanged;
+  final double width;
 
-  const ReportBranchFilterDropdown({super.key, required this.value, required this.onChanged});
+  const ReportBranchFilterDropdown(
+      {super.key, required this.value, required this.onChanged, this.width = 230});
 
   @override
   ConsumerState<ReportBranchFilterDropdown> createState() => _ReportBranchFilterDropdownState();
@@ -32,6 +34,7 @@ class _ReportBranchFilterDropdownState extends ConsumerState<ReportBranchFilterD
 
     return BranchFilterDropdown(
       label: 'Branch',
+      width: widget.width,
       allLabel: 'All Branches',
       options: {for (final b in branches) b.id: b.branchName},
       value: widget.value,

@@ -1,3 +1,4 @@
+import '../widgets/report_page.dart';
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:safishoe_app/core/widget/app_toast.dart';
 import 'package:safishoe_app/core/color/app_color.dart';
@@ -88,24 +89,15 @@ class _PairIncentiveReportScreenState
     final isAdmin = ref.watch(authProvider).user?.isSuperAdmin ?? false;
     final ownBranch = isAdmin ? '' : ref.watch(currentBranchIdProvider);
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _header(),
-          const SizedBox(height: 14),
-          Expanded(
-            child: _emp == null
-                ? _employeesLevel(isAdmin, ownBranch)
-                : _year == null
-                ? _yearsLevel(isAdmin)
-                : _month == null
-                ? _monthsLevel(isAdmin)
-                : _daysLevel(),
-          ),
-        ],
-      ),
+    return ReportPage(
+      top: [_header(), const SizedBox(height: 14)],
+      content: _emp == null
+          ? _employeesLevel(isAdmin, ownBranch)
+          : _year == null
+          ? _yearsLevel(isAdmin)
+          : _month == null
+          ? _monthsLevel(isAdmin)
+          : _daysLevel(),
     );
   }
 

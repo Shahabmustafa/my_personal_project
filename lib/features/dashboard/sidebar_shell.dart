@@ -5,6 +5,7 @@ import 'package:safishoe_app/core/widget/app_icon.dart';
 import 'package:safishoe_app/core/widget/logout_dialog.dart';
 import 'package:safishoe_app/core/constants/app_icons.dart';
 import 'package:safishoe_app/core/constants/app_constants.dart';
+import 'package:safishoe_app/core/color/app_color.dart';
 
 class SidebarItem {
   final String icon;
@@ -176,7 +177,10 @@ class _SidebarShellState extends State<SidebarShell> {
     if (isMobile) {
       return Scaffold(
         key: _scaffoldKey,
-        backgroundColor: _bg,
+        // Body light hi rehti hai (pages dark text ke sath bante hain) — sirf
+        // AppBar aur drawer dark navy hain. Pehle poora Scaffold navy tha to
+        // mobile par titles / text nazar hi nahi aate the.
+        backgroundColor: AppColors.lightBackground,
         appBar: AppBar(
           backgroundColor: _bg,
           foregroundColor: _textDark,

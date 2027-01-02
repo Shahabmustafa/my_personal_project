@@ -1,3 +1,4 @@
+import 'report_page.dart';
 import 'package:safishoe_app/core/widget/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -350,9 +351,8 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
     final page = _page.clamp(0, pages - 1);
     final shown = filtered.skip(page * _pageSize).take(_pageSize).toList();
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return ReportPage(
+      top: [
         _header(isMobile),
         const SizedBox(height: 10),
         Wrap(
@@ -394,8 +394,8 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
                   ],
                 ]),
         const SizedBox(height: 14),
-        Expanded(
-          child: _loading && data == null
+      ],
+      content: _loading && data == null
               ? const AppLoading()
               : _error != null
                   ? Center(
@@ -458,8 +458,6 @@ class _SimpleReportScreenState extends ConsumerState<SimpleReportScreen> {
                             ),
                           ]),
                         ]),
-        ),
-      ]),
     );
   }
 
