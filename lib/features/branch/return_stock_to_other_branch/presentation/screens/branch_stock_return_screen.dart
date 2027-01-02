@@ -1168,10 +1168,7 @@ class _ReturnFooter extends ConsumerWidget {
     );
 
     final sendButton = state.isSaving
-        ? const SizedBox(
-            width: 180,
-            child: AppLoading(),
-          )
+        ? const SizedBox(width: 180, child: AppLoading())
         : FilledButton.icon(
             icon: const AppIcon(AppIcons.assignmentReturnOutlined, size: 18),
             label: const Text('Send Return'),

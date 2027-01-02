@@ -640,7 +640,12 @@ class _BranchGraphReportScreenState
           ),
           _Section(
             title: 'Dead Stock — no sale in this period (${shown(dead)})',
-            columns: [hash, 'Article', 'Stock', if (showPurchase) 'Stock Value'],
+            columns: [
+              hash,
+              'Article',
+              'Stock',
+              if (showPurchase) 'Stock Value',
+            ],
             rows: [
               for (var i = 0; i < dead.rows.length; i++)
                 [

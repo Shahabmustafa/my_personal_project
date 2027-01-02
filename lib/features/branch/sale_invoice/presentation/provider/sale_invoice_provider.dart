@@ -49,7 +49,9 @@ final salesmenProvider = FutureProvider<List<EmployeeLookupItem>>((ref) async {
   final branchId = ref.watch(currentBranchIdProvider);
   if (branchId.isEmpty) return const [];
   ref.watch(employeeChangesProvider(branchId));
-  final list = await ref.read(saleInvoiceRepositoryProvider).getSalesmen(branchId);
+  final list = await ref
+      .read(saleInvoiceRepositoryProvider)
+      .getSalesmen(branchId);
   ref.read(employeeSignaturesProvider(branchId)).seed(list, branchId);
   return list;
 }, retry: (_, _) => null);

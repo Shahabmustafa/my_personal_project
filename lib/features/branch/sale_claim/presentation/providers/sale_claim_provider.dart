@@ -17,8 +17,14 @@ final saleClaimRepositoryProvider = Provider<SaleClaimRepository>(
 /// Is branch ke apne claims.
 final branchSaleClaimsProvider = FutureProvider<List<SaleClaimModel>>((ref) {
   // Realtime — Head Office approve/reject kare to reload.
-  ref.watch(tableChangesProvider('sale_claims'));
   final branchId = ref.watch(currentBranchIdProvider);
+  ref.watch(
+    filteredTableChangesProvider((
+      table: 'sale_claims',
+      column: 'branch_id',
+      value: branchId,
+    )),
+  );
   if (branchId.isEmpty) return const [];
   // Counter par assign manager ko sirf apne counter ke claims.
   return ref

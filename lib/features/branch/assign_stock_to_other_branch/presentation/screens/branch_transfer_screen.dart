@@ -765,10 +765,7 @@ class _TransferFooter extends ConsumerWidget {
     );
 
     final sendButton = state.isSaving
-        ? const SizedBox(
-            width: 180,
-            child: AppLoading(),
-          )
+        ? const SizedBox(width: 180, child: AppLoading())
         : FilledButton.icon(
             icon: const AppIcon(AppIcons.sendOutlined, size: 18),
             label: const Text('Send Stock'),

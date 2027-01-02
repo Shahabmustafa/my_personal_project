@@ -90,7 +90,11 @@ final branchCashCounterProvider =
       // Realtime — sale, return, exchange ya expense se counter row badalte hi
       // list aur summary cards update (bina Refresh).
       ref.listen(
-        tableChangesProvider('branch_cash_counter'),
+        filteredTableChangesProvider((
+          table: 'branch_cash_counter',
+          column: 'branch_id',
+          value: ref.watch(currentBranchIdProvider),
+        )),
         (_, _) => notifier.reloadLive(),
       );
       return notifier;

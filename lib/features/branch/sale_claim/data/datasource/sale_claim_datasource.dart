@@ -70,8 +70,10 @@ class SaleClaimDatasource {
 
   /// [counterId] ho to sirf us counter ke claims (counter_id khali = branch
   /// ka default counter).
-  Future<List<SaleClaimModel>> fetchBranchClaims(String branchId,
-      {String? counterId}) async {
+  Future<List<SaleClaimModel>> fetchBranchClaims(
+    String branchId, {
+    String? counterId,
+  }) async {
     var query = _client
         .from('sale_claims')
         .select(_claimSelect)

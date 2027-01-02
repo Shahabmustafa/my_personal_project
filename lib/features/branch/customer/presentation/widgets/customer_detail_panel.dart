@@ -108,10 +108,7 @@ class CustomerDetailPanel extends ConsumerWidget {
           _section('Monthly sales (last 12 months)'),
           const SizedBox(height: 8),
           salesAsync.when(
-            loading: () => const SizedBox(
-              height: 220,
-              child: AppLoading(),
-            ),
+            loading: () => const SizedBox(height: 220, child: AppLoading()),
             error: (e, _) => Text(
               friendlyError(e),
               style: const TextStyle(color: Colors.redAccent, fontSize: 12),

@@ -39,10 +39,17 @@ final returnHeadOfficeProvider = FutureProvider<HeadOfficeModel?>(
 final sentWarehouseReturnsProvider =
     FutureProvider<List<BranchWarehouseReturnModel>>((ref) {
       // Realtime — Admin accept/reject kare to reload.
-      ref.watch(tableChangesProvider('branch_return_to_warehouse'));
+      final branchId = ref.watch(currentBranchIdProvider);
+      ref.watch(
+        filteredTableChangesProvider((
+          table: 'branch_return_to_warehouse',
+          column: 'branch_id',
+          value: branchId,
+        )),
+      );
       return ref
           .watch(branchWarehouseReturnRepositoryProvider)
-          .getSentReturns(ref.watch(currentBranchIdProvider));
+          .getSentReturns(branchId);
     });
 
 // ── Cart / active return state ─────────────────────────────────────────────

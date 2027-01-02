@@ -14,7 +14,13 @@ final branchPaymentRepositoryProvider = Provider<BranchPaymentRepository>(
 final branchOwnPaymentsProvider =
     FutureProvider.family<List<BranchPaymentModel>, String>((ref, branchId) {
       // Realtime — Head Office accept/reject kare to reload.
-      ref.watch(tableChangesProvider('branch_payments'));
+      ref.watch(
+        filteredTableChangesProvider((
+          table: 'branch_payments',
+          column: 'branch_id',
+          value: branchId,
+        )),
+      );
       return ref
           .watch(branchPaymentRepositoryProvider)
           .getBranchPayments(

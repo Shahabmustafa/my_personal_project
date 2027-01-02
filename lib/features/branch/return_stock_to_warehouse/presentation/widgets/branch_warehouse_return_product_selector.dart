@@ -145,8 +145,7 @@ class _BranchWarehouseReturnProductSelectorState
     return stockAsync.when(
       // Realtime reload par purani list dikhti rahe — spinner/focus loss nahi.
       skipLoadingOnReload: true,
-      loading: () =>
-          const AppLoading(),
+      loading: () => const AppLoading(),
       error: (e, _) => ErrorView(
         error: e,
         onRetry: () => ref.invalidate(branchStockCacheProvider),

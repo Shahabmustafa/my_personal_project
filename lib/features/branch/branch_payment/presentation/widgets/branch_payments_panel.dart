@@ -144,10 +144,7 @@ class _BranchPaymentsPanelState extends State<BranchPaymentsPanel> {
             ),
             const Divider(height: 1, color: Color(0xFFE7E9F0)),
             if (payments.isLoading && !payments.hasValue)
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: AppLoading(),
-              )
+              const Padding(padding: EdgeInsets.all(32), child: AppLoading())
             else if (payments.hasError && !payments.hasValue)
               Padding(
                 padding: const EdgeInsets.all(24),

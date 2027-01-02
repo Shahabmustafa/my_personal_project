@@ -70,7 +70,10 @@ class BranchStockDatasource {
     final out = <BranchStockModel>[];
     const chunk = 100;
     for (var i = 0; i < all.length; i += chunk) {
-      final part = all.sublist(i, i + chunk > all.length ? all.length : i + chunk);
+      final part = all.sublist(
+        i,
+        i + chunk > all.length ? all.length : i + chunk,
+      );
       final rows = await _client
           .from('branch_stock_inventory')
           .select(_stockColumns)
@@ -127,8 +130,7 @@ class BranchStockDatasource {
     }
     // Branch screens (stock / discount / buy 1 get 1) aur unka print: 0 stock
     // wali size nahi dikhani — sirf "Out of Stock" filter lagne par dikhegi.
-    if (branchId != allBranchesId &&
-        request.filters['stock_level'] != 'out') {
+    if (branchId != allBranchesId && request.filters['stock_level'] != 'out') {
       query = query.gt('quantity', 0);
     }
     switch (request.filters['stock_level']) {

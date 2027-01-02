@@ -92,7 +92,8 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
   /// Manager ka apna counter — branch scope par sirf us counter ka kharcha.
   final String? _counterId;
 
-  ExpenseNotifier(this._repo, this._scope, [this._counterId]) : super(const ExpenseState()) {
+  ExpenseNotifier(this._repo, this._scope, [this._counterId])
+    : super(const ExpenseState()) {
     if (_scope.id.isNotEmpty || _scope.isAllBranches) load();
   }
 
@@ -176,11 +177,14 @@ class ExpenseNotifier extends StateNotifier<ExpenseState> {
   }) async {
     state = state.copyWith(isSaving: true, clearError: true);
     try {
-      await Supabase.instance.client.rpc('give_salary_advance', params: {
-        'p_employee_salary_id': employeeSalaryId,
-        'p_amount': amount,
-        'p_note': note,
-      });
+      await Supabase.instance.client.rpc(
+        'give_salary_advance',
+        params: {
+          'p_employee_salary_id': employeeSalaryId,
+          'p_amount': amount,
+          'p_note': note,
+        },
+      );
       await load();
       state = state.copyWith(isSaving: false);
       return null;
@@ -276,19 +280,19 @@ class AdvanceEmployee {
 /// Is branch ke employees (advance ke liye).
 final advanceEmployeesProvider = FutureProvider.autoDispose
     .family<List<AdvanceEmployee>, String>((ref, branchId) async {
-  if (branchId.isEmpty) return const [];
-  final res = await Supabase.instance.client
-      .from('employee_salary')
-      .select('id, users(username, role)')
-      .eq('branch_id', branchId)
-      .isFilter('deleted_at', null);
-  final list = [
-    for (final r in res as List)
-      AdvanceEmployee(
-        (r as Map)['id'] as String,
-        ((r['users'] as Map?)?['username'] as String?) ?? '—',
-        ((r['users'] as Map?)?['role'] as String?) ?? '',
-      ),
-  ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-  return list;
-});
+      if (branchId.isEmpty) return const [];
+      final res = await Supabase.instance.client
+          .from('employee_salary')
+          .select('id, users(username, role)')
+          .eq('branch_id', branchId)
+          .isFilter('deleted_at', null);
+      final list = [
+        for (final r in res as List)
+          AdvanceEmployee(
+            (r as Map)['id'] as String,
+            ((r['users'] as Map?)?['username'] as String?) ?? '—',
+            ((r['users'] as Map?)?['role'] as String?) ?? '',
+          ),
+      ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      return list;
+    });

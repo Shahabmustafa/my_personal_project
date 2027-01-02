@@ -272,7 +272,11 @@ Future<SimpleReportData> expenseReport(SimpleReportQuery q) async {
 
 Future<SimpleReportData> customerReport(SimpleReportQuery q) async {
   final customers = await _all(() {
-    var b = _c.from('customers').select().isFilter('deleted_at', null);
+    var b = _c
+        .from('customers')
+        .select(
+            'id, name, phone_number, address, branch_id, is_walkin, loyalty_points, opening_balance')
+        .isFilter('deleted_at', null);
     if (q.branchId != null) b = b.eq('branch_id', q.branchId!);
     return b.order('name').order('id');
   });

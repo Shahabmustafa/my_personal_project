@@ -1029,10 +1029,7 @@ class _ReturnFooter extends ConsumerWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: state.isSaving
-                          ? const SizedBox(
-                              width: 180,
-                              child: AppLoading(),
-                            )
+                          ? const SizedBox(width: 180, child: AppLoading())
                           : FilledButton.icon(
                               icon: const AppIcon(
                                 AppIcons.assignmentReturnOutlined,
@@ -1124,10 +1121,7 @@ class _ReturnFooter extends ConsumerWidget {
                 ),
                 const SizedBox(width: 12),
                 state.isSaving
-                    ? const SizedBox(
-                        width: 180,
-                        child: AppLoading(),
-                      )
+                    ? const SizedBox(width: 180, child: AppLoading())
                     : FilledButton.icon(
                         icon: const AppIcon(
                           AppIcons.assignmentReturnOutlined,

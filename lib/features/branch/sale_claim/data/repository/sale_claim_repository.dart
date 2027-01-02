@@ -28,9 +28,10 @@ class SaleClaimRepository {
     claimedBy: claimedBy,
   );
 
-  Future<List<SaleClaimModel>> getBranchClaims(String branchId,
-          {String? counterId}) =>
-      _datasource.fetchBranchClaims(branchId, counterId: counterId);
+  Future<List<SaleClaimModel>> getBranchClaims(
+    String branchId, {
+    String? counterId,
+  }) => _datasource.fetchBranchClaims(branchId, counterId: counterId);
 
   Future<List<SaleClaimModel>> getIncomingClaims(String headOfficeId) =>
       _datasource.fetchIncomingClaims(headOfficeId);

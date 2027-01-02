@@ -442,25 +442,28 @@ class _AddExpenseDialogState extends ConsumerState<_AddExpenseDialog> {
               ),
               if (_isAdvance) ...[
                 const SizedBox(height: 12),
-                ref.watch(advanceEmployeesProvider(_targetBranchId)).when(
-                  loading: () => const LinearProgressIndicator(minHeight: 2),
-                  error: (e, _) => Text(
-                    friendlyError(e),
-                    style: const TextStyle(color: Colors.red, fontSize: 12),
-                  ),
-                  data: (emps) => AppSearchDropdown<AdvanceEmployee>(
-                    label: 'Employee',
-                    items: emps,
-                    selectedItem: _advanceEmployee,
-                    itemLabel: (e) => '${e.name} (${e.role})',
-                    errorText: _employeeError,
-                    isRequired: true,
-                    onChanged: (e) => setState(() {
-                      _advanceEmployee = e;
-                      _employeeError = null;
-                    }),
-                  ),
-                ),
+                ref
+                    .watch(advanceEmployeesProvider(_targetBranchId))
+                    .when(
+                      loading: () =>
+                          const LinearProgressIndicator(minHeight: 2),
+                      error: (e, _) => Text(
+                        friendlyError(e),
+                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                      ),
+                      data: (emps) => AppSearchDropdown<AdvanceEmployee>(
+                        label: 'Employee',
+                        items: emps,
+                        selectedItem: _advanceEmployee,
+                        itemLabel: (e) => '${e.name} (${e.role})',
+                        errorText: _employeeError,
+                        isRequired: true,
+                        onChanged: (e) => setState(() {
+                          _advanceEmployee = e;
+                          _employeeError = null;
+                        }),
+                      ),
+                    ),
               ],
               const SizedBox(height: 12),
               TextFormField(

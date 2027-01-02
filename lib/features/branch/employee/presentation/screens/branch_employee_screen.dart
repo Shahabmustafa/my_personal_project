@@ -305,8 +305,7 @@ class _BranchEmployeeScreenState extends ConsumerState<BranchEmployeeScreen> {
                     onRetry: () => ref.invalidate(employeeRangeTotalsProvider),
                   )
                 : salariesAsync.when(
-                    loading: () =>
-                        const AppLoading(),
+                    loading: () => const AppLoading(),
                     error: (e, _) => _ErrorView(
                       message: friendlyError(e),
                       onRetry: () =>

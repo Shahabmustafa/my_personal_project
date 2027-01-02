@@ -24,7 +24,13 @@ final myAttendanceProvider = FutureProvider.autoDispose<List<AttendanceRecord>>(
 final staffAttendanceProvider = FutureProvider.autoDispose
     .family<List<StaffAttendanceRow>, (String, DateTime)>((ref, key) {
       // Realtime — koi bhi check in / out kare to list foran update.
-      ref.watch(tableChangesProvider('branch_attendance'));
+      ref.watch(
+        filteredTableChangesProvider((
+          table: 'branch_attendance',
+          column: 'branch_id',
+          value: key.$1,
+        )),
+      );
       if (key.$1.isEmpty) return Future.value(const []);
       return ref
           .read(attendanceDatasourceProvider)

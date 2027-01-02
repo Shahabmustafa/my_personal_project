@@ -242,10 +242,9 @@ class _NewSaleClaimDialogState extends ConsumerState<NewSaleClaimDialog> {
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
                                 ],
-                                decoration: _decoration('Claim Quantity *')
-                                    .copyWith(
-                                      helperText: 'Max ${stock.quantity}',
-                                    ),
+                                decoration: _decoration(
+                                  'Claim Quantity *',
+                                ).copyWith(helperText: 'Max ${stock.quantity}'),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -508,4 +507,3 @@ class _ConditionOption extends StatelessWidget {
     );
   }
 }
-

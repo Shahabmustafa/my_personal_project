@@ -251,8 +251,7 @@ class _StaffAttendanceScreenState extends ConsumerState<StaffAttendanceScreen> {
                 ? _allBranchesList(branches, isToday)
                 : async.when(
                     skipLoadingOnReload: true,
-                    loading: () =>
-                        const AppLoading(),
+                    loading: () => const AppLoading(),
                     error: (e, _) => Center(
                       child: ErrorView(
                         error: e,

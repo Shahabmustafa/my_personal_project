@@ -68,7 +68,9 @@ class _NoInvoiceReturnPickerState extends ConsumerState<NoInvoiceReturnPicker> {
       AppToast.warning('Enter a valid quantity');
       return;
     }
-    ref.read(saleExchangeProvider.notifier).addManualReturnItem(s, quantity: qty);
+    ref
+        .read(saleExchangeProvider.notifier)
+        .addManualReturnItem(s, quantity: qty);
     setState(() {
       _selected = null;
       _qtyCtrl.text = '1';
@@ -80,8 +82,7 @@ class _NoInvoiceReturnPickerState extends ConsumerState<NoInvoiceReturnPicker> {
     final stockAsync = ref.watch(branchStockCacheProvider);
     return stockAsync.when(
       skipLoadingOnReload: true,
-      loading: () =>
-          const AppLoading(),
+      loading: () => const AppLoading(),
       error: (e, _) => ErrorView(
         error: e,
         onRetry: () => ref.invalidate(branchStockCacheProvider),
@@ -138,10 +139,9 @@ class _NoInvoiceReturnPickerState extends ConsumerState<NoInvoiceReturnPicker> {
         // Chuni hui item ki qeemat (wapsi ki hadd) — sale selector ke
         // "In Stock" box jaisa.
         final priceInfo = InputDecorator(
-          decoration: decor('Max Price').copyWith(
-            filled: true,
-            fillColor: Colors.grey.shade50,
-          ),
+          decoration: decor(
+            'Max Price',
+          ).copyWith(filled: true, fillColor: Colors.grey.shade50),
           child: Text(
             sel == null ? '—' : 'Rs ${sel.salePrice.toStringAsFixed(0)}',
             style: TextStyle(
