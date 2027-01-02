@@ -217,6 +217,18 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
   /// hai (warna poori list price wapas ho jati).
   double _branchDiscountPct = 0;
 
+  /// Har cart line ka head-office article discount % (Stock Inventory se) —
+  /// sale invoice mein yeh item discount ban kar lagta hai, to invoice ke
+  /// bina return mein bhi lagna chahiye (warna 4800 ki sale par 6000 refund).
+  final Map<String, double> _articlePct = {};
+
+  /// Article % aur branch % ko sale invoice ki tarah stack karo.
+  double _returnPct(String branchStockId) {
+    final art = (_articlePct[branchStockId] ?? 0).clamp(0, 100).toDouble();
+    final pct = 100 - (100 - art) * (1 - _branchDiscountPct / 100);
+    return (pct * 100).round() / 100;
+  }
+
   SaleReturnNotifier(this._ref, this._repo, this._branchId)
     : super(const SaleReturnState()) {
     _loadReturnNumber();
@@ -426,6 +438,7 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       return;
     }
 
+    _articlePct[stock.id] = stock.discount;
     final item = SaleCartItem(
       branchStockId: stock.id,
       barcode: stock.barcode,
@@ -445,8 +458,8 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
       quantity: qty,
       salePrice: stock.salePrice,
       purchasePrice: stock.purchasePrice,
-      // Invoice ke bina return: branch ka discount % maan kar refund banta hai.
-      discountPct: _branchDiscountPct,
+      // Invoice ke bina return: article discount + branch % maan kar refund.
+      discountPct: _returnPct(stock.id),
     );
 
     state = state.copyWith(
@@ -489,7 +502,7 @@ class SaleReturnNotifier extends StateNotifier<SaleReturnState> {
     state = state.copyWith(
       cartItems: [
         for (final i in state.cartItems)
-          i.copyWith(discountPct: _branchDiscountPct),
+          i.copyWith(discountPct: _returnPct(i.branchStockId)),
       ],
     );
   }
